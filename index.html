@@ -27,7 +27,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 #map canvas{width:132px;height:132px;border-radius:12px;image-rendering:pixelated}
 #help{left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;font-size:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 28px)}
 #help kbd{font-family:inherit;background:#2b2140;color:#fff;border-radius:6px;padding:1px 7px;margin-right:4px;font-size:13px}
-#toast{left:50%;top:22%;transform:translate(-50%,-10px);padding:12px 22px;font-size:22px;color:#C2255C;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
+#toast{left:50%;top:22%;transform:translate(-50%,-10px);padding:12px 22px;font-size:22px;color:#C2255C;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;width:max-content;max-width:calc(100% - 28px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
 #joy,#jump{display:none}
@@ -62,6 +62,36 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 #lockon i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;border:3px dashed #ffd45a;box-shadow:0 0 0 2px rgba(43,33,64,.35);animation:lk 1.6s linear infinite}
 #lockon.foe i{border-color:#FF6FA0}
 @keyframes lk{to{transform:rotate(360deg)}}
+#modeBtn{position:fixed;top:14px;right:178px;border:3px solid #fff;font:15px Jua,sans-serif;background:#FF6FA0;color:#fff;border:0;border-radius:12px;padding:8px 12px;min-height:40px;cursor:pointer;box-shadow:0 3px 0 #d6457e}
+body.stairs #modeBtn,body.stairs #pop,body.stairs #hpc,body.stairs #wpn,body.stairs #help,body.stairs #cross,body.stairs #lock,body.stairs #lockon,body.stairs #hitm,body.stairs #joy,body.stairs #jump,body.stairs #fire,body.stairs #aim,body.stairs #swap,body.stairs #map{display:none!important}
+#sky2{position:fixed;inset:0;background:linear-gradient(#ff8f8b 0%,#ffb99a 55%,#ffe6c0 100%);opacity:0}
+#sky3{position:fixed;inset:0;background:linear-gradient(#0f1035 0%,#2a2360 60%,#5b3f86 100%);opacity:0}
+body.stairs #toast{top:auto;bottom:140px}
+#stHud{display:none;top:76px;left:14px;padding:10px 14px;width:230px}
+body.stairs #stHud{display:block}
+#stHud .big{font-size:42px;line-height:1.05;color:#C2255C;font-variant-numeric:tabular-nums}
+#stHud .big small{font-size:18px;color:#7a6f8c}
+#stHud .sub{font-size:14px;color:#7a6f8c;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#stHud .sub b{font-weight:400;color:#2b2140}
+#stHud .foot{margin-top:8px}
+#toIsland{font:13px Jua,sans-serif;border:0;border-radius:10px;padding:6px 10px;min-height:32px;background:#2b2140;color:#fff;cursor:pointer}
+#gauge{height:16px;border-radius:9px;background:#f1e6ee;overflow:hidden;margin-top:6px;border:2px solid #fff;box-shadow:inset 0 0 0 1px #e5d5e0}
+#gauge i{display:block;height:100%;width:100%;background:#7ed957;transition:background .2s}
+#stBtns{display:none}
+body.stairs #stBtns{display:flex;position:fixed;left:0;right:0;bottom:18px;justify-content:space-between;padding:0 18px;pointer-events:none}
+#stBtns button{pointer-events:auto;width:min(42vw,230px);height:96px;border-radius:24px;border:4px solid #fff;font:22px Jua,sans-serif;color:#fff;box-shadow:0 5px 0 rgba(43,33,64,.25);touch-action:none;cursor:pointer}
+#stBtns button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(43,33,64,.25)}
+#stBtns kbd{display:block;font:14px Jua,sans-serif;opacity:.85;margin-top:2px}
+#stTurn{background:#7c8cf8}#stUp{background:#FF6FA0}
+#stOver{display:none;left:50%;top:46%;transform:translate(-50%,-50%);padding:22px 26px;text-align:center;width:min(360px,calc(100% - 28px))}
+#stOver.on{display:block}
+#stOver h2{margin:0;font-size:34px;line-height:1.1;font-weight:400;color:#C2255C}
+#stOver p{margin:8px 0 12px;color:#7a6f8c;font-size:15px}
+#stOver .keys{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:14px;margin-bottom:14px}
+#stOver kbd{font-family:inherit;background:#2b2140;color:#fff;border-radius:6px;padding:1px 7px;margin-right:3px;font-size:13px}
+#stOver .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#stOver button{font:17px Jua,sans-serif;border:0;border-radius:14px;padding:12px 20px;min-height:46px;cursor:pointer;color:#fff;background:#FF6FA0;box-shadow:0 3px 0 #d6457e}
+#stOver button.alt{background:#2b2140;box-shadow:0 3px 0 #000}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #fx span{position:absolute;font-size:20px;color:#fff;-webkit-text-stroke:1px #2b2140;text-shadow:0 2px 0 #2b2140;white-space:nowrap;transform:translate(-50%,-50%)}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(224,69,58,.65);opacity:0;transition:opacity .35s}
@@ -77,30 +107,40 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 .touch #jump{bottom:40px;right:24px;width:80px;height:80px}
 @media(max-width:600px){#map canvas{width:96px;height:96px}#hud h1{font-size:17px}#hud p{display:none}#pop{top:70px}#hpc{top:116px;width:170px}.touch #wpn{top:116px}}
 #help{left:14px;transform:none;justify-content:flex-start;max-width:calc(100% - 290px)}
+@media(max-width:760px){#help{display:none}#hud p{display:none}}
+@media(max-width:600px){#modeBtn{top:128px;right:14px}.touch #wpn{top:184px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}#lockon i{animation:none}}
 </style>
 </head>
 <body>
-<div id="sky"></div>
+<div id="sky"></div><div id="sky2"></div><div id="sky3"></div>
 <div id="load">냥치가 섬을 쌓는 중…</div>
 <canvas id="gl" tabindex="0"></canvas>
 <div id="hud" class="card">
   <div class="face"><svg width="34" height="30" viewBox="0 0 34 30"><path d="M4 12 6 2l7 6h8l7-6 2 10v8c0 5-5 8-13 8S4 25 4 20z" fill="#fff" stroke="#2b2140" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 5l1 5 3-2zM27 5l-1 5-3-2z" fill="#ffa3bd"/><circle cx="12" cy="17" r="1.6" fill="#2b2140"/><circle cx="22" cy="17" r="1.6" fill="#2b2140"/><path d="M14 20q1.5 2 3 0 1.5 2 3 0" fill="none" stroke="#2b2140" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-  <div><h1>냥치 3D 월드</h1><p>투네랜드 블록섬 · 2차 전투 프로토타입</p></div>
+  <div><h1>냥치 3D 월드</h1><p>투네랜드 블록섬 · 3차 모드 프로토타입</p></div>
 </div>
 <div id="pop" class="card"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="9" cy="11" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="17" cy="10" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="13" cy="17" r="6" fill="#ffe08a" stroke="#e9b949" stroke-width="2"/></svg>강냉이 <b id="cnt">0 / 0</b></div>
+<button id="modeBtn">하늘 계단 M</button>
 <div id="map" class="card"><canvas id="mm" width="144" height="144"></canvas></div>
 <div id="hpc" class="card"><div class="row"><span>냥치 체력</span><b id="hpt">100</b></div><div id="hpbar"><i id="hpi"></i></div>
   <div class="row"><span>웨이브 <b id="wave">-</b></span><span>처치 <b id="kills">0</b></span><span>점수 <b id="score">0</b></span></div></div>
 <div id="wpn" class="card"><div class="nm" id="wname">팝콘 블래스터</div><div class="am"><span id="ammo">20</span> <small>/ <span id="amax">20</span></small></div><div class="rl"><i id="rlb"></i></div>
   <div class="sl"><span id="sl1" class="on">1 블래스터</span><span id="sl2">2 강냉이 대포</span><span id="aa" class="on">T 자동조준 ON</span></div></div>
-<div id="help" class="card"><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>Space</kbd>점프</span><span><kbd>클릭</kbd>발사</span><span><kbd>우클릭</kbd>조준</span><span><kbd>1·2·Q</kbd>무기</span><span><kbd>R</kbd>재장전</span><span><kbd>T</kbd>자동 조준</span><span><kbd>H</kbd>광장으로</span><span><kbd>Esc</kbd>마우스 풀기</span></div>
+<div id="help" class="card"><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>Space</kbd>점프</span><span><kbd>클릭</kbd>발사</span><span><kbd>우클릭</kbd>조준</span><span><kbd>1·2·Q</kbd>무기</span><span><kbd>R</kbd>재장전</span><span><kbd>T</kbd>자동 조준</span><span><kbd>H</kbd>광장으로</span><span><kbd>M</kbd>하늘 계단</span><span><kbd>Esc</kbd>마우스 풀기</span></div>
 <div id="fx"></div>
 <div id="hurt"></div>
 <div id="lockon"><i></i></div>
 <div id="cross"><i></i><i></i><i></i><i></i><b></b></div>
 <svg id="hitm" viewBox="0 0 26 26"><path d="M3 3l6 6M23 3l-6 6M3 23l6-6M23 23l-6-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
 <div id="lock" class="card">화면을 클릭하면 마우스로 조준해요</div>
+<div id="stHud" class="card"><div class="sub"><span>하늘 계단</span><span>최고 <b id="stBest">0</b></span></div>
+  <div class="big"><span id="stN">0</span><small> 계단</small></div><div id="gauge"><i id="gi"></i></div>
+  <div class="sub foot"><span>강냉이 <b id="stK">0</b></span><button id="toIsland">섬으로 (M)</button></div></div>
+<div id="stOver" class="card"><h2 id="stTitle">냥치 하늘 계단</h2><p id="stMsg"></p>
+  <div class="keys"><span><kbd>F</kbd><kbd>←</kbd> 방향 바꾸기</span><span><kbd>J</kbd><kbd>→</kbd> 오르기</span></div>
+  <div class="row"><button id="stGo">오르기 시작</button><button id="stBack" class="alt">섬으로</button></div></div>
+<div id="stBtns"><button id="stTurn">방향 바꾸기<kbd>F · ←</kbd></button><button id="stUp">오르기<kbd>J · →</kbd></button></div>
 <div id="toast" class="card"></div>
 <div id="joy"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
@@ -593,11 +633,140 @@ function pickLock() {
   }
 }
 
+/* ---------- 하늘 계단 모드 ---------- */
+let mode = 'island';
+const SB = { x: C + .5, y: 34, z: C + .5 }, SH = .85;
+const stMats = ['#FF6FA0', '#ffd45a', '#7cc8f2', '#b18cff', '#7ed957'].map(c => { const side = L(new T.Color(c).multiplyScalar(.82).getHex()), tp = L(new T.Color(c).getHex()); return [side, side, tp, side, side, side]; });
+const ST = { steps: [], mesh: new Map(), i: 0, dir: 1, gauge: 1, state: 'ready', kern: 0, best: 0, hop: 1, from: new T.Vector3(), to: new T.Vector3(), fallV: new T.Vector3(), fallT: 0, camP: new T.Vector3(), camFirst: true, newBest: false };
+try { ST.best = +localStorage.getItem('nyang-stairs-best') || 0; } catch (e) {}
+const stairsGroup = new T.Group(); stairsGroup.visible = false; scene.add(stairsGroup);
+const hemi = scene.children.find(o => o.isHemisphereLight);
+const stars = (() => { const n = 500, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const u = rnd(), th = rnd() * Math.PI * 2, r = 85, s = Math.sqrt(1 - u * u); pos[i * 3] = Math.cos(th) * s * r; pos[i * 3 + 1] = u * r; pos[i * 3 + 2] = Math.sin(th) * s * r; }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3));
+  return new T.Points(g, new T.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); })();
+scene.add(stars);
+const stepPos = (k, v = new T.Vector3()) => { const s = ST.steps[k]; return v.set(SB.x + s.x, SB.y + s.y * SH, SB.z); };
+function genTo(n) {
+  while (ST.steps.length <= n) {
+    const k = ST.steps.length; if (!k) { ST.steps.push({ x: 0, y: 0, d: 1, run: 0 }); continue; }
+    const p = ST.steps[k - 1]; let d = p.d; if (k > 3 && (rnd() < .38 || p.run > 6)) d = -d;
+    ST.steps.push({ x: p.x + d, y: p.y + 1, d, run: d === p.d ? p.run + 1 : 0, kern: k % 12 === 0 });
+  }
+}
+function syncSteps() {
+  const lo = Math.max(0, ST.i - 10), hi = ST.i + 28; genTo(hi);
+  ST.mesh.forEach((m, k) => { if (k < lo || k > hi) { stairsGroup.remove(m); ST.mesh.delete(k); } });
+  for (let k = lo; k <= hi; k++) if (!ST.mesh.has(k)) {
+    const g = new T.Group(), b = new T.Mesh(box, stMats[Math.floor(k / 5) % stMats.length]); b.scale.set(1, .3, 1.3); b.position.y = -.15; b.castShadow = b.receiveShadow = true; g.add(b);
+    const s = ST.steps[k];
+    if (s.kern && !s.got) { const kg = new T.Group(); part(.24, .24, .24, kMat, -.07, 0, 0, kg); part(.22, .22, .22, kMat, .09, .07, .03, kg); part(.2, .2, .2, kMat2, 0, -.08, .1, kg); kg.position.y = .45; kg.name = 'kern'; g.add(kg); }
+    if (k && k % 50 === 0) { part(.06, 1.3, .06, white, .38, .65, -.5, g); part(.42, .28, .03, pinkM, .6, 1.12, -.5, g); }
+    stepPos(k, g.position); stairsGroup.add(g); ST.mesh.set(k, g);
+  }
+}
+function updSt() { setTxt('stN', ST.i); setTxt('stBest', ST.best); setTxt('stK', ST.kern); const gi = $('gi'); gi.style.width = (ST.gauge * 100) + '%'; gi.style.background = ST.gauge < .3 ? '#e0453a' : ST.gauge < .6 ? '#ffb347' : '#7ed957'; }
+function stOverlay(kind) {
+  const o = $('stOver'); if (!kind) { o.classList.remove('on'); return; }
+  o.classList.add('on');
+  if (kind === 'ready') { setTxt('stTitle', '냥치 하늘 계단'); setTxt('stMsg', '다음 계단이 놓인 쪽을 보고 오르세요. 시간 막대가 다 떨어지기 전에!'); setTxt('stGo', '오르기 시작'); }
+  else { setTxt('stTitle', `${ST.i}계단!`); setTxt('stMsg', (ST.newBest ? '새 최고 기록이에요! · ' : `최고 ${ST.best}계단 · `) + `강냉이 ${ST.kern}개`); setTxt('stGo', '다시 오르기'); }
+}
+function stReset() {
+  ST.steps = []; ST.mesh.forEach(m => stairsGroup.remove(m)); ST.mesh.clear();
+  Object.assign(ST, { i: 0, dir: 1, gauge: 1, state: 'ready', kern: 0, hop: 1, fallT: 0, camFirst: true, newBest: false });
+  syncSteps(); stepPos(0, ST.to); ST.from.copy(ST.to); cat.position.copy(ST.to); cat.rotation.z = 0;
+  stOverlay('ready'); updSt();
+  clouds.forEach(c => { c.position.set(SB.x - 30 + rnd() * 60, SB.y - 6 + rnd() * 40, SB.z - 10 - rnd() * 30); });
+}
+function stFail() {
+  if (ST.state !== 'play' && ST.state !== 'ready') return;
+  ST.state = 'fall'; ST.fallT = 0; ST.fallV.set(ST.dir * 2.5, 5, 1.5); blip(500, 80, .5, 'sawtooth', .07); shake = .3;
+  ST.newBest = ST.i > ST.best; if (ST.newBest) { ST.best = ST.i; try { localStorage.setItem('nyang-stairs-best', ST.best); } catch (e) {} }
+  updSt();
+}
+function stAct(turn) {
+  if (ST.state === 'over' || ST.state === 'fall') return;
+  if (ST.state === 'ready') { ST.state = 'play'; stOverlay(null); }
+  if (turn) ST.dir = -ST.dir;
+  const next = ST.steps[ST.i + 1];
+  if (next.d !== ST.dir) { stFail(); return; }
+  ST.i++; ST.from.copy(stepPos(ST.i - 1)); stepPos(ST.i, ST.to); ST.hop = 0;
+  ST.gauge = Math.min(1, ST.gauge + .11);
+  blip(440 + Math.min(ST.i % 40, 39) * 14, 900 + Math.min(ST.i % 40, 39) * 14, .06, 'triangle', .05);
+  const s = ST.steps[ST.i];
+  if (s.kern && !s.got) {
+    s.got = true; ST.kern++; ST.gauge = Math.min(1, ST.gauge + .25);
+    const m = ST.mesh.get(ST.i), kg = m && m.getObjectByName('kern'); if (kg) m.remove(kg);
+    burst(ST.to.clone().setY(ST.to.y + .5)); impactFx(ST.to.clone().setY(ST.to.y + .5), 'hit'); blip(700, 1400, .15, 'triangle', .08);
+  }
+  if (ST.i % 50 === 0) { toast(`${ST.i}계단 돌파!`); popFx(ST.to.clone().setY(ST.to.y + 1)); }
+  syncSteps(); updSt();
+}
+const lerpC = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k);
+function setSky(k2, k3) {
+  $('sky2').style.opacity = k2 * (1 - k3); $('sky3').style.opacity = k3;
+  scene.fog.color.copy(lerpC(0xcfeaff, 0xffd2bd, k2).lerp(new T.Color(0x2a2350), k3));
+  stars.material.opacity = k3; hemi.intensity = .75 - .25 * k3; sun.intensity = .85 - .45 * k3;
+}
+function setMode(m) {
+  if (mode === m) return; mode = m;
+  document.body.classList.toggle('stairs', m === 'stairs'); stairsGroup.visible = m === 'stairs';
+  if (document.pointerLockElement) document.exitPointerLock();
+  for (const k in keys) keys[k] = false; firing = aiming = false; jx = jz = 0;
+  if (m === 'stairs') {
+    guns.forEach(g => g.visible = false); stReset(); camera.fov = 62; camera.updateProjectionMatrix();
+    toast('하늘 계단 · J·→ 오르기, F·← 방향 바꾸기');
+  } else {
+    stOverlay(null); guns[cur].visible = true; cat.rotation.z = 0; setSky(0, 0); first = true; P.hurtT = 1.5;
+    clouds.forEach(c => c.position.set(rnd() * N * 1.6 - N * .3, 24 + rnd() * 6, rnd() * N * 1.6 - N * .3));
+    toast('블록섬으로 돌아왔어요');
+  }
+}
+function stairsUpdate(dt, now) {
+  if (ST.state === 'play') { ST.gauge -= dt * Math.min(1.3, .3 + ST.i * .0045); if (ST.gauge <= 0) { ST.gauge = 0; stFail(); } updSt(); }
+  if (ST.state === 'fall' || ST.state === 'over') {
+    ST.fallT += dt; ST.fallV.y -= 22 * dt; cat.position.addScaledVector(ST.fallV, dt); cat.rotation.z += dt * 8 * ST.dir;
+    if (ST.state === 'fall' && ST.fallT > 1.1) { ST.state = 'over'; stOverlay('over'); }
+  } else {
+    ST.hop = Math.min(1, ST.hop + dt / .09); const a = Math.sin(ST.hop * Math.PI);
+    cat.position.lerpVectors(ST.from, ST.to, ST.hop); cat.position.y += a * .35;
+    hipL.rotation.x = -a * .8; hipR.rotation.x = a * .5; armL.rotation.set(0, 0, -a * 2.2); armR.rotation.set(0, 0, a * 2.2);
+    body.position.y = (1 - a) * Math.sin(now / 400) * .02; tail.rotation.x = -.7 + Math.sin(now / 260) * .15; head.rotation.z = 0;
+  }
+  cat.rotation.y += (ST.dir * 1.1 - cat.rotation.y) * Math.min(1, dt * 20);
+  // 카메라: 지금 계단을 기준으로 앞쪽에서 비스듬히
+  const base = stepPos(ST.i), zf = Math.pow(Math.min(2.4, Math.max(1, 900 / innerWidth)), .55), want = tmp.set(base.x + ST.dir * 1.2, base.y + 4.2 * zf, base.z + 9 * zf);
+  if (ST.camFirst) { ST.camP.copy(want); ST.camFirst = false; } else ST.camP.lerp(want, Math.min(1, dt * 6));
+  camera.position.copy(ST.camP); camera.lookAt(base.x + ST.dir * 1.2, base.y + 2.2, base.z);
+  if (shake > 0) { shake -= dt; camera.position.x += (rnd() - .5) * shake * .3; camera.position.y += (rnd() - .5) * shake * .3; }
+  sun.position.set(base.x + 22, base.y + 40, base.z + 14); sun.target.position.copy(base);
+  stars.position.copy(camera.position);
+  setSky(Math.min(1, Math.max(0, (ST.i - 60) / 80)), Math.min(1, Math.max(0, (ST.i - 170) / 100)));
+  ST.mesh.forEach(m => { const kg = m.children.find(o => o.name === 'kern'); if (kg) { kg.rotation.y += dt * 2; kg.position.y = .45 + Math.sin(now / 300) * .08; } });
+  clouds.forEach(c => { c.position.x += dt * .8; if (c.position.y < camera.position.y - 22 || c.position.x > base.x + 40) c.position.set(base.x - 35 + rnd() * 30, camera.position.y + 6 + rnd() * 18, SB.z - 10 - rnd() * 30); });
+  for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t -= dt; s.v.y -= 14 * dt; s.s.position.addScaledVector(s.v, dt); if (s.t <= 0) { scene.remove(s.s); sparks.splice(i, 1); } }
+  for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { scene.remove(f.obj); f.obj.material.dispose(); fx.splice(i, 1); continue; } f.v.y -= f.g * dt; f.obj.position.addScaledVector(f.v, dt); f.obj.scale.setScalar(f.s0 + (f.s1 - f.s0) * k); f.obj.material.opacity = f.op0 * (1 - k * k); if (f.spin) f.obj.material.rotation += f.spin * dt; }
+  flashL.intensity *= Math.exp(-dt * 16);
+  if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
+  renderer.render(scene, camera);
+}
+
 /* ---------- 입력 ---------- */
 const keys = {}; let jumpReq = false, yaw = 0, pitch = .3, dist = 6;
 let locked = false, lockFailed = false;
 const home = () => { Object.assign(P, { x: C + .5, y: 8, z: C + 2.5, vx: 0, vy: 0, vz: 0 }); toast('광장으로 돌아왔어요'); };
 addEventListener('keydown', e => {
+  if (mode === 'stairs') {
+    const c = e.code;
+    if (c === 'KeyJ' || c === 'ArrowRight') { if (!e.repeat) stAct(false); }
+    else if (c === 'KeyF' || c === 'ArrowLeft') { if (!e.repeat) stAct(true); }
+    else if ((c === 'Space' || c === 'Enter') && ST.state === 'over') { stReset(); stOverlay(null); }
+    else if (c === 'KeyM') setMode('island');
+    if (c.startsWith('Arrow') || c === 'Space') e.preventDefault();
+    return;
+  }
+  if (e.code === 'KeyM') { setMode('stairs'); return; }
   keys[e.code] = true;
   if (e.code === 'Space') { jumpReq = true; e.preventDefault(); }
   if (e.code === 'KeyH') home();
@@ -614,6 +783,7 @@ document.addEventListener('mousemove', e => { if (!locked) return; const k = aim
 let look = null, joy = null, jx = 0, jz = 0;
 canvas.addEventListener('pointerdown', e => {
   canvas.focus();
+  if (mode === 'stairs') return;
   if (e.pointerType === 'touch') {
     if (e.clientX < innerWidth * .45 && !joy) { joy = { id: e.pointerId, x: e.clientX, y: e.clientY }; const j = $('joy'); j.style.left = (e.clientX - 62) + 'px'; j.style.top = (e.clientY - 62) + 'px'; j.style.bottom = 'auto'; }
     else if (!look) look = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
@@ -642,6 +812,10 @@ btn('jump', () => jumpReq = true);
 btn('fire', () => { firing = true; fireReq = true; }, () => firing = false);
 btn('aim', () => { aiming = !aiming; $('aim').classList.toggle('on', aiming); });
 btn('swap', () => swapTo(1 - cur));
+btn('stUp', () => stAct(false)); btn('stTurn', () => stAct(true));
+$('stGo').addEventListener('click', () => { if (ST.state === 'over') stReset(); stOverlay(null); });
+$('stBack').addEventListener('click', () => setMode('island')); $('toIsland').addEventListener('click', () => setMode('island'));
+$('modeBtn').addEventListener('click', () => setMode('stairs'));
 
 /* ---------- 루프 ---------- */
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -650,6 +824,7 @@ const camPos = new T.Vector3(), tgt = new T.Vector3(); let walkPh = 0, last = pe
 const lerpA = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; };
 function update(now) {
   const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = Math.max(now, last);
+  if (mode === 'stairs') { stairsUpdate(dt, now); return; }
   // 입력 → 목표 속도
   let ix = jx, iz = jz;
   if (keys.KeyW || keys.ArrowUp) iz += 1; if (keys.KeyS || keys.ArrowDown) iz -= 1;
@@ -798,7 +973,7 @@ function update(now) {
   renderer.render(scene, camera);
 }
 function frame(now) { update(now); requestAnimationFrame(frame); }
-if (location.search.includes('debug')) window.__g = { P, camera, tgt, ray, enemies, targets, WPN, cam: () => ({ yaw, pitch }), setCam: (y, p) => { yaw = y; pitch = p; }, press: v => { fireReq = v; }, step: n => { for (let i = 0; i < n; i++) update(last + 33); last = performance.now(); } };
+if (location.search.includes('debug')) window.__g = { P, camera, tgt, ray, ST, setMode, stAct, enemies, targets, WPN, cam: () => ({ yaw, pitch }), setCam: (y, p) => { yaw = y; pitch = p; }, press: v => { fireReq = v; }, step: n => { for (let i = 0; i < n; i++) update(last + 33); last = performance.now(); } };
 $('load').remove();
 updHP(); updW(); updStats();
 toast('과녁으로 연습하세요 · 곧 심술 젤리가 몰려와요!');
