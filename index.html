@@ -221,7 +221,7 @@ body.crew.lobby #hud{background:rgba(16,20,44,.9);border-color:#2f3768;color:#ff
 #emoteBar,#cheerCard{display:none}
 body.crew:not(.lobby) #emoteBar{display:flex}body.crew:not(.lobby) #cheerCard{display:block}body.crew:not(.lobby) #crHelp{display:none!important}
 body.crew:not(.lobby) #crPrompt{bottom:96px}body.crew:not(.lobby) #toast{bottom:150px}
-#crWal .kern{margin-top:2px}#crWal #crDex.new{background:#FF6FA0;color:#fff}
+#crWal .kern{margin-top:2px}#crKern{display:inline-block;color:#C2255C}#crKern.pop{animation:kp .35s}@keyframes kp{40%{transform:scale(1.5)}}#crWal #crDex.new{background:#FF6FA0;color:#fff}
 #emoteBar{left:14px;bottom:14px;padding:6px;gap:4px}
 #emoteBar button{position:relative;font:13px Jua,sans-serif;border:0;border-radius:12px;width:58px;min-height:56px;padding:4px 2px;cursor:pointer;background:#f4eef5;color:#2b2140}
 #emoteBar button span{display:block;font-size:22px;line-height:1.1}#emoteBar button small{display:block;font-size:12px}
@@ -312,7 +312,7 @@ body.crew:not(.lobby) #crPrompt{bottom:96px}body.crew:not(.lobby) #toast{bottom:
 <div id="stBtns"><button id="stTurn">방향 바꾸기<kbd>F · ←</kbd></button><button id="stUp">오르기<kbd>J · →</kbd></button></div>
 <div id="bubbles"></div>
 <div id="crWal" class="card"><div class="sub"><span>내 캐시</span><span>닉네임 <b>냥치</b></span></div><div class="big"><span id="crCash">0</span><small> 캐시</small></div>
-  <div class="sub kern"><span>강냉이 <b id="crKern">0</b></span><span>머물면 6초마다 +1</span></div>
+  <div class="sub kern"><span>강냉이 <b id="crKern">0</b></span><span>무대 바닥에서 주워 모아요</span></div>
   <div class="btns"><button id="crDex">🃏 포토카드 도감</button><button id="crCharge">테스트 충전 +5만</button><button id="crTts" aria-pressed="true">음성 읽기 켬</button><button id="crHome">섬으로 B</button></div></div>
 <div id="crRank" class="card"><div class="xl-t"><span id="crRankT">투네 크루 후원 순위</span><em>● LIVE</em></div>
   <table class="xl"><thead><tr><th class="w0"></th><th class="w1">A</th><th>B</th><th class="w3">C</th><th class="w4 d">D</th></tr>
@@ -2037,6 +2037,21 @@ const FUN = (() => {
     lastShot.toBlob(blob => { if (!blob) return; dlNS.save({ filename: `nyangchi-${curLabel.id}-photo.png`, data: blob }).then(() => toast('사진을 저장했어요'))
       .catch(err => { const c = err && err.code; if (c === 'declined') return; toast(c === 'host_unavailable' ? '이 앱에서는 저장할 수 없어요 · 브라우저에서 열어 주세요' : '지금은 저장할 수 없어요 · 사진을 길게 눌러 저장해 주세요'); }); }, 'image/png');
   });
+  /* 바닥 강냉이 */
+  const kernG = new T.Group(); crewGroup.add(kernG); const picks = []; let spawnT = 0; const plusCache = {};
+  const plusTex = v => plusCache[v] || (plusCache[v] = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
+    g.font = 'bold 50px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#2b2140'; g.strokeText('+' + v, 64, 34); g.fillStyle = v > 1 ? '#ffd45a' : '#ffffff'; g.fillText('+' + v, 64, 34); return new T.CanvasTexture(c); })());
+  function spawnPick() {
+    const gold = rnd() < .12; let x, z, n = 0, ok;
+    do { x = CB.x + (rnd() - .5) * 28; z = CB.z - 3 + rnd() * 17.5;
+      ok = crowd.every(c => Math.hypot(c.hx - x, c.hz - z) > 1.3) && Math.hypot(x - P.x, z - P.z) > 2.5 && Math.hypot(x - (CB.x - 13.8), z - (CB.z - 3.2)) > 1.8 && picks.every(k => Math.hypot(k.x - x, k.z - z) > 2);
+    } while (!ok && ++n < 40);
+    const g = new T.Group(), a = gold ? L(0xffe08a) : kMat, b = gold ? L(0xffcf3a) : kMat2;
+    part(.28, .28, .28, a, -.08, 0, 0, g); part(.26, .26, .26, a, .1, .08, .04, g); part(.22, .22, .22, b, 0, -.1, .12, g);
+    const gl = glow(gold ? 0xffd45a : 0xfff2c0, gold ? 1.3 : .8, glowTex, true, gold ? .7 : .45); g.add(gl);
+    g.position.set(x, .55, z); g.scale.setScalar(.01); kernG.add(g); picks.push({ g, x, z, gold, ph: rnd() * 6, t: 0 });
+  }
+  function clearPicks() { picks.forEach(k => kernG.remove(k.g)); picks.length = 0; }
   /* 포토카드 */
   const cardKey = c => c.lb.id + ':' + c.name;
   function drawDex() {
@@ -2164,6 +2179,7 @@ const FUN = (() => {
     groundY(x, z) { return lbFan() >= 5 && z < CB.z - 4.95 && Math.abs(x - CB.x) < 9.9 ? STAGE_Y : 0; },
     onEnter(lb) {
       gauge = 0; waved = false; fever = 0; stayT = 0; quizIdleT = 35; photo = null; const lv = lbFan();
+      clearPicks(); for (let i = 0; i < 6; i++) spawnPick(); spawnT = 2;
       if (lv >= 3) { P.z = CB.z - 2.4; toast(`팬 레벨 ${lv} 혜택 · 앞줄로 입장했어요${lv >= 5 ? ' · 무대 위에도 올라갈 수 있어요' : ''}`); }
       if (lv >= 4) setTimeout(() => { if (crScene === 'house') showBanner(`VIP ${ME}님 입장!`, '#e9b949'); }, 600);
       renderEmotes(); updKern();
@@ -2182,7 +2198,7 @@ const FUN = (() => {
     reset() {
       if (rh) rhythmEnd(); if (quiz) { zones.forEach(z => z.m.visible = false); $('quizCard').classList.remove('on'); crowd.forEach(c => c.qt = null); quiz = null; }
       photo = null; $('photoCnt').classList.remove('on'); emote = null; stickG.visible = false; banner.visible = false; fever = 0; fxT = {}; lzG.visible = false;
-      $('shop').classList.remove('on'); if (curLabel) SFX.setLabel(curLabel);
+      $('shop').classList.remove('on'); if (curLabel) SFX.setLabel(curLabel); clearPicks();
       crowd.forEach(c => { c.x = c.hx; c.z = c.hz; c.root.position.x = c.x; c.root.position.z = c.z; c.copy = null; });
     },
     cam() {
@@ -2206,7 +2222,22 @@ const FUN = (() => {
     },
     update(dt, now) {
       // 체류 보상
-      stayT += dt; if (stayT >= 6) { stayT -= 6; kern++; updKern(); }
+      // 바닥 강냉이 줍기
+      spawnT -= dt * (fever > 0 ? 3 : 1);
+      if (spawnT <= 0 && picks.length < (fever > 0 ? 16 : 9)) { spawnPick(); spawnT = 2.4 + rnd() * 2.2; }
+      for (let i = picks.length - 1; i >= 0; i--) {
+        const k = picks[i]; k.t += dt; const sc = Math.min(1, k.t * 3); k.g.scale.setScalar(sc * (k.gold ? 1.5 : 1));
+        k.g.rotation.y += dt * (k.gold ? 3 : 1.8); k.g.position.y = .55 + Math.sin(now / 350 + k.ph) * .12;
+        if (Math.hypot(k.x - P.x, k.z - P.z) < 1 && P.y < 1.6) {
+          const v = k.gold ? 5 : 1, p_ = k.g.position.clone(); kern += v; updKern(); kernG.remove(k.g); picks.splice(i, 1);
+          burst(p_, k.gold ? [L(0xffcf3a), kMat2, white] : [kMat, kMat2], k.gold ? 16 : 8, k.gold ? 5 : 3.5, .1);
+          addFx(glow(k.gold ? 0xffd45a : 0xfff2c0, .6, starTex), { pos: p_, life: .35, s1: k.gold ? 2.6 : 1.6, spin: 5 });
+          flo.add(plusTex(v), 0xffffff, .7, p_.clone().setY(p_.y + .6), new T.Vector3(0, 1.4, 0), .9);
+          blip(k.gold ? 900 : 700, k.gold ? 1800 : 1400, .12, 'triangle', .06);
+          const w = $('crKern'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop');
+          if (k.gold) toast('황금 강냉이! +5');
+        }
+      }
       // 피버
       if (fever > 0) { fever -= dt; dc().hype = 1; crews.forEach(c => { if (!c.react) startReact(c, 'fever'); }); if (fever <= 0) { gauge = 0; waved = false; toast('피버 타임 끝! 다시 응원을 모아 볼까요?'); } }
       setTxt('chTxt', fever > 0 ? `FEVER ${Math.ceil(fever)}초` : `${Math.floor(gauge)}%`);
