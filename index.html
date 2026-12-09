@@ -2049,9 +2049,16 @@ const FUN = (() => {
     const g = new T.Group(), a = gold ? L(0xffe08a) : kMat, b = gold ? L(0xffcf3a) : kMat2;
     part(.28, .28, .28, a, -.08, 0, 0, g); part(.26, .26, .26, a, .1, .08, .04, g); part(.22, .22, .22, b, 0, -.1, .12, g);
     const gl = glow(gold ? 0xffd45a : 0xfff2c0, gold ? 1.3 : .8, glowTex, true, gold ? .7 : .45); g.add(gl);
-    g.position.set(x, .55, z); g.scale.setScalar(.01); kernG.add(g); picks.push({ g, x, z, gold, ph: rnd() * 6, t: 0 });
+    g.position.set(x, .9, z); g.scale.setScalar(.01); kernG.add(g);
+    const pil = new T.Mesh(pillarGeoK, new T.MeshBasicMaterial({ color: gold ? 0xffd45a : 0xfff2c0, transparent: true, opacity: .3, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+    pil.position.set(x, 4, z); pil.scale.set(gold ? 1.5 : 1, 1, gold ? 1.5 : 1); kernG.add(pil);
+    const star = glow(gold ? 0xffd45a : 0xffffff, gold ? 1.4 : 1, starTex, true, .9); star.position.set(x, 7.6, z); kernG.add(star);
+    const sh = new T.Mesh(shGeoK, new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(x, .03, z); kernG.add(sh);
+    picks.push({ g, pil, star, sh, x, z, gold, ph: rnd() * 6, t: 0 });
   }
-  function clearPicks() { picks.forEach(k => kernG.remove(k.g)); picks.length = 0; }
+  const pillarGeoK = new T.CylinderGeometry(.22, .45, 8, 14, 1, true), shGeoK = new T.CircleGeometry(.6, 20);
+  const dropPick = k => { [k.g, k.pil, k.star, k.sh].forEach(o => kernG.remove(o)); [k.pil, k.star, k.sh].forEach(o => o.material.dispose()); };
+  function clearPicks() { picks.forEach(dropPick); picks.length = 0; }
   /* 포토카드 */
   const cardKey = c => c.lb.id + ':' + c.name;
   function drawDex() {
@@ -2226,10 +2233,14 @@ const FUN = (() => {
       spawnT -= dt * (fever > 0 ? 3 : 1);
       if (spawnT <= 0 && picks.length < (fever > 0 ? 16 : 9)) { spawnPick(); spawnT = 2.4 + rnd() * 2.2; }
       for (let i = picks.length - 1; i >= 0; i--) {
-        const k = picks[i]; k.t += dt; const sc = Math.min(1, k.t * 3); k.g.scale.setScalar(sc * (k.gold ? 1.5 : 1));
-        k.g.rotation.y += dt * (k.gold ? 3 : 1.8); k.g.position.y = .55 + Math.sin(now / 350 + k.ph) * .12;
-        if (Math.hypot(k.x - P.x, k.z - P.z) < 1 && P.y < 1.6) {
-          const v = k.gold ? 5 : 1, p_ = k.g.position.clone(); kern += v; updKern(); kernG.remove(k.g); picks.splice(i, 1);
+        const k = picks[i]; k.t += dt; const sc = Math.min(1, k.t * 3); k.g.scale.setScalar(sc * (k.gold ? 3 : 2));
+        const bh = Math.abs(Math.sin(now / 260 + k.ph)); k.g.rotation.y += dt * (k.gold ? 3 : 1.8); k.g.position.y = .75 + bh * .8;
+        k.g.scale.y = sc * (k.gold ? 3 : 2) * (bh < .15 ? .8 : 1);
+        k.pil.material.opacity = (k.gold ? .38 : .26) * sc * (.75 + .25 * Math.sin(now / 200 + k.ph)); k.pil.rotation.y += dt;
+        k.star.material.rotation += dt * 2; k.star.scale.setScalar((k.gold ? 1.4 : 1) * (.8 + .3 * Math.sin(now / 160 + k.ph)) * sc);
+        k.sh.scale.setScalar((k.gold ? 1.5 : 1) * (1.1 - bh * .45));
+        if (Math.hypot(k.x - P.x, k.z - P.z) < 1.25 && P.y < 1.8) {
+          const v = k.gold ? 5 : 1, p_ = k.g.position.clone(); kern += v; updKern(); dropPick(k); picks.splice(i, 1);
           burst(p_, k.gold ? [L(0xffcf3a), kMat2, white] : [kMat, kMat2], k.gold ? 16 : 8, k.gold ? 5 : 3.5, .1);
           addFx(glow(k.gold ? 0xffd45a : 0xfff2c0, .6, starTex), { pos: p_, life: .35, s1: k.gold ? 2.6 : 1.6, spin: 5 });
           flo.add(plusTex(v), 0xffffff, .7, p_.clone().setY(p_.y + .6), new T.Vector3(0, 1.4, 0), .9);
