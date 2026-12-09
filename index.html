@@ -261,7 +261,21 @@ body.crew:not(.lobby) #crPrompt{bottom:96px}body.crew:not(.lobby) #toast{bottom:
 #photoModal{width:min(640px,calc(100% - 24px))}#photoModal img{display:block;width:100%;border-radius:12px}
 #photoModal .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 #photoModal a,#photoModal button{font:16px Jua,sans-serif;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none;background:#FF6FA0;color:#fff;display:inline-flex;align-items:center}#photoModal button{background:#2b2140}
-#dexModal{width:min(560px,calc(100% - 24px))}#dexModal h2{margin:0;font-size:22px;font-weight:400}#dexModal .dh b{font-weight:400;color:#C2255C}
+#dexModal,#badgeModal{width:min(560px,calc(100% - 24px))}
+#badgeModal h2{margin:0;font-size:22px;font-weight:400}#badgeModal .dh{display:flex;align-items:center;gap:8px}#badgeModal .dh b{font-weight:400;color:#C2255C}
+#badgeModal .x{margin-left:auto;width:36px;height:36px;border:0;border-radius:10px;background:#f4eef5;font:20px Jua,sans-serif;cursor:pointer}
+#badgeModal .dnote{margin:4px 0 8px;font-size:12px;color:#7a6f8c}
+#badgeModal .brw{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}#badgeModal .brw span{font-size:12px;border-radius:8px;padding:3px 8px;background:#f4eef5;color:#9a90ab}#badgeModal .brw span.ok{background:#ffd1e1;color:#C2255C}
+#badgeModal .blb{border-top:2px dashed #efe4ee;padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+#badgeModal .bh b{font-weight:400;font-size:16px;display:block}#badgeModal .bh small{font-size:12px;color:#7a6f8c}
+#badgeModal .bg{display:flex;gap:6px;grid-column:1/-1}
+#badgeModal .bd{flex:1;border-radius:12px;background:#ece6f0;padding:6px 4px;text-align:center;border:3px solid #fff;box-shadow:0 2px 0 rgba(43,33,64,.12)}
+#badgeModal .bd span{display:block;font-size:22px;color:#b9b0c6}#badgeModal .bd small{font-size:11px;color:#9a90ab}#badgeModal .bd.on small{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+#badgeModal .blb button{grid-row:1;grid-column:2;font:13px Jua,sans-serif;border:0;border-radius:9px;padding:6px 10px;min-height:32px;cursor:pointer;background:#FF6FA0;color:#fff}
+#crWal #crBadge.new{background:#FF6FA0;color:#fff}
+#cheerCard .gd{font-size:13px;color:#7a6f8c;margin:-2px 0 8px;display:flex;gap:6px;align-items:center}#cheerCard .gd b{font-weight:400;color:#C2255C}#cheerCard .gd span{font-size:11px;color:#9a90ab;margin-left:auto}
+#cheerCard .gd.done b{color:#3f9b5b}#cheerCard .gd.done span{display:none}
+.touch #cheerCard .gd span{display:none}#dexModal h2{margin:0;font-size:22px;font-weight:400}#dexModal .dh b{font-weight:400;color:#C2255C}
 #dexModal .dnote{margin:4px 0 6px;font-size:12px;color:#7a6f8c}#dexModal h3{margin:10px 0 4px;font-size:15px;font-weight:400}
 #dexModal .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
 #dexModal .pc{position:relative;aspect-ratio:3/4;border-radius:10px;background:#ece6f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:3px solid #fff;box-shadow:0 2px 0 rgba(43,33,64,.15)}
@@ -313,7 +327,7 @@ body.crew:not(.lobby) #crPrompt{bottom:96px}body.crew:not(.lobby) #toast{bottom:
 <div id="bubbles"></div>
 <div id="crWal" class="card"><div class="sub"><span>내 캐시</span><span>닉네임 <b>냥치</b></span></div><div class="big"><span id="crCash">0</span><small> 캐시</small></div>
   <div class="sub kern"><span>강냉이 <b id="crKern">0</b></span><span>무대 바닥에서 주워 모아요</span></div>
-  <div class="btns"><button id="crDex">🃏 포토카드 도감</button><button id="crCharge">테스트 충전 +5만</button><button id="crTts" aria-pressed="true">음성 읽기 켬</button><button id="crHome">섬으로 B</button></div></div>
+  <div class="btns"><button id="crDex">🃏 포토카드 도감</button><button id="crBadge">🏅 배지판</button><button id="crCharge">테스트 충전 +5만</button><button id="crTts" aria-pressed="true">음성 읽기 켬</button><button id="crHome">섬으로 B</button></div></div>
 <div id="crRank" class="card"><div class="xl-t"><span id="crRankT">투네 크루 후원 순위</span><em>● LIVE</em></div>
   <table class="xl"><thead><tr><th class="w0"></th><th class="w1">A</th><th>B</th><th class="w3">C</th><th class="w4 d">D</th></tr>
   <tr class="lab"><th>1</th><td>순위</td><td>크루</td><td class="n">누적 캐시</td><td class="n d">내 후원</td></tr></thead><tbody id="crRows"></tbody></table>
@@ -324,6 +338,7 @@ body.crew:not(.lobby) #crPrompt{bottom:96px}body.crew:not(.lobby) #toast{bottom:
 <div id="crAlert" class="card" aria-live="polite"><svg width="40" height="40" viewBox="0 0 26 26"><circle cx="9" cy="11" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="17" cy="10" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="13" cy="17" r="6" fill="#ffe08a" stroke="#e9b949" stroke-width="2"/></svg><div><div class="who" id="alWho"></div><div class="amt" id="alAmt"></div><div class="msg" id="alMsg"></div></div></div>
 <div id="emoteBar" class="card" aria-label="응원 이모트"></div>
 <div id="cheerCard" class="card"><div class="row"><span>응원 게이지</span><b id="chTxt">0%</b></div><div class="bar"><i id="chBar"></i></div>
+  <div class="gd" id="gdRow">🔍 숨은 굿즈 <b id="gdTxt">0/5</b><span>가까이 가면 반짝여요</span></div>
   <div class="btns"><button id="bRhythm">🎵 리듬 응원</button><button id="bQuiz">❓ 퀴즈·투표</button><button id="bPhoto">📷 포토존</button><button id="bShop">🛍️ 해금</button></div>
   <p class="hlp">WASD 이동 · 드래그 시점 · E 후원 · 1~6 응원 · B 나가기</p></div>
 <div id="rhythm" class="card"><div class="rh"><b>리듬 응원</b><span id="rhJudge"></span><span id="rhTime"></span></div><div class="track"><div class="lane" id="ln0"><kbd>F</kbd></div><div class="lane" id="ln1"><kbd>J</kbd></div></div></div>
@@ -351,6 +366,7 @@ body.crew:not(.lobby) #crPrompt{bottom:96px}body.crew:not(.lobby) #toast{bottom:
 </div>
 <div id="mDim"></div>
 <div id="photoModal" class="card modal" role="dialog" aria-label="포토존 사진"><img id="phImg" alt="포토존 사진"><div class="mrow"><button id="phSave">사진 저장</button><button id="phClose">닫기</button></div></div>
+<div id="badgeModal" class="card modal" role="dialog" aria-labelledby="bdT"><div class="dh"><h2 id="bdT">참석 배지판</h2><b id="bdCnt"></b><button id="bdClose" class="x" aria-label="닫기">×</button></div><p class="dnote">하우스 첫 입장 · 피버 함께하기 · 숨은 굿즈 5개 찾기로 배지를 모아요 · 배지는 이 기기에 저장돼요</p><div id="bdBody"></div></div>
 <div id="dexModal" class="card modal" role="dialog" aria-labelledby="dexT"><div class="dh"><h2 id="dexT">포토카드 도감</h2><b id="dexCnt"></b><button id="dexClose" class="x" aria-label="닫기">×</button></div><p class="dnote">후원한 크루의 포토카드를 확정으로 받아요 · 한 크루에 5만 캐시 이상이면 골드 카드</p><div id="dexBody"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1932,7 +1948,7 @@ const FUN = (() => {
     { k: 'clap', icon: '👏', name: '박수' }, { k: 'heart', icon: '💗', name: '하트' }, { k: 'stick', icon: '🔦', name: '응원봉' },
     { k: 'jump', icon: '⬆️', name: '점프' }, { k: 'cracker', icon: '🎉', name: '폭죽', cost: 30 }, { k: 'dance', icon: '💃', name: '춤', cost: 50 }];
   const STICKS = [{ id: 'pink', name: '핑크', col: 0xff6fa0, cost: 0 }, { id: 'sky', name: '하늘', col: 0x7cc8f2, cost: 20, lv: 2 },
-    { id: 'gold', name: '골드', col: 0xffcf3a, cost: 60, lv: 4 }, { id: 'rainbow', name: '무지개', col: -1, cost: 120 }];
+    { id: 'gold', name: '골드', col: 0xffcf3a, cost: 60, lv: 4 }, { id: 'mint', name: '민트', col: 0x7ee8c8, cost: 40, badge: 3 }, { id: 'rainbow', name: '무지개', col: -1, cost: 120, badge: 10 }];
   const QUIZ = [['판다는 고양이과 동물이다', 'X'], ['개구리는 양서류다', 'O'], ['귤은 겨울이 제철이다', 'O'], ['달은 스스로 빛을 낸다', 'X'],
     ['1분은 100초다', 'X'], ['픽셀은 화면을 이루는 아주 작은 점이다', 'O'], ['시바견은 일본 원산 견종이다', 'O'], ['음표 ♪ 하나는 8분음표다', 'O'],
     ['무지개는 일곱 가지 색으로 부른다', 'O'], ['펭귄은 날 수 있는 새다', 'X']];
@@ -2088,6 +2104,7 @@ const FUN = (() => {
     if (gauge >= 100) startFever();
   }
   function startFever() {
+    award(curLabel, 'fever');
     fever = 9; gauge = 100; waveT = 0; crews.forEach(c => startReact(c, 'fever')); crowd.forEach(c => c.cheer = 9);
     SFX.pyro(4); dc().hype = 1; showBanner('FEVER TIME!', '#ff6fa0'); toast('피버 타임! 크루 전원 특별 무대 · 강냉이 +5'); kern += 5; updKern();
     for (let i = 0; i < 8; i++) setTimeout(() => { if (mode === 'crew' && crScene === 'house') popFx(new T.Vector3(CB.x + (rnd() - .5) * 18, 8 + rnd() * 3, CB.z - 6 + rnd() * 3)); }, i * 260);
@@ -2122,13 +2139,111 @@ const FUN = (() => {
     const row = (icon, name, sub, state, act) => { const r = document.createElement('div'); r.className = 'sr'; const a = document.createElement('span'); a.textContent = icon; const t = document.createElement('div'); t.textContent = name; const s_ = document.createElement('small'); s_.textContent = sub; t.appendChild(s_);
       const b = document.createElement('button'); b.textContent = state; b.disabled = !act; if (act) b.addEventListener('click', act); r.append(a, t, b); box_.appendChild(r); };
     const h = (txt) => { const e = document.createElement('h4'); e.textContent = txt; box_.appendChild(e); };
-    h('이모트'); EMOTES.filter(e => e.cost).forEach(e => row(e.icon, e.name, `강냉이 ${e.cost}`, ownE.has(e.k) ? '보유' : kern >= e.cost ? '해금' : '부족', !ownE.has(e.k) && kern >= e.cost ? () => { kern -= e.cost; ownE.add(e.k); updKern(); renderShop(); renderEmotes(); toast(`${e.name} 이모트 해금!`); } : null));
+    h('이모트'); EMOTES.filter(e => e.cost).forEach(e => row(e.icon, e.name, e.k === 'cracker' ? `강냉이 ${e.cost} · 배지 6개 무료` : `강냉이 ${e.cost}`, ownE.has(e.k) ? '보유' : kern >= e.cost ? '해금' : '부족', !ownE.has(e.k) && kern >= e.cost ? () => { kern -= e.cost; ownE.add(e.k); updKern(); renderShop(); renderEmotes(); toast(`${e.name} 이모트 해금!`); } : null));
     h('응원봉 색');
-    STICKS.forEach(s => { const free = s.lv && lv >= s.lv; if (free) ownS.add(s.id); const own = ownS.has(s.id);
-      row('🔦', s.name, s.cost ? (s.lv ? `강냉이 ${s.cost} · 팬 Lv${s.lv} 무료` : `강냉이 ${s.cost}`) : '기본', stick === s.id ? '사용 중' : own ? '사용' : kern >= s.cost ? '해금' : '부족',
+    STICKS.forEach(s => { const free = (s.lv && lv >= s.lv) || (s.badge && badgeCount() >= s.badge); if (free) ownS.add(s.id); const own = ownS.has(s.id);
+      row('🔦', s.name, s.cost ? (s.lv ? `강냉이 ${s.cost} · 팬 Lv${s.lv} 무료` : s.badge ? `강냉이 ${s.cost} · 배지 ${s.badge}개 무료` : `강냉이 ${s.cost}`) : '기본', stick === s.id ? '사용 중' : own ? '사용' : kern >= s.cost ? '해금' : '부족',
         stick === s.id ? null : own ? () => { stick = s.id; renderShop(); } : kern >= s.cost ? () => { kern -= s.cost; ownS.add(s.id); stick = s.id; updKern(); renderShop(); toast(`${s.name} 응원봉 해금!`); } : null); });
   }
 
+  /* 숨은 굿즈 보물찾기 · 참석 배지 */
+  const GOODS = {
+    toone: [['🎤', '핑크 마이크'], ['📜', '토크 대본'], ['💗', '하트 쿠션'], ['🎀', '크루 리본'], ['📣', '응원 메가폰']],
+    melody: [['🎼', '악보'], ['🎧', '헤드폰'], ['🎸', '기타 피크'], ['💿', '데뷔 CD'], ['🎹', '미니 건반']],
+    pixel: [['🕹️', '조이스틱'], ['👾', '픽셀 몬스터'], ['🪙', '게임 코인'], ['🎮', '게임 패드'], ['💾', '세이브 디스크']],
+    yum: [['🍜', '컵라면'], ['🥄', '황금 숟가락'], ['🍩', '도넛'], ['🧁', '컵케이크'], ['🥢', '젓가락']],
+    step: [['👟', '댄스화'], ['🧢', '캡모자'], ['🪩', '미러볼 키링'], ['🎽', '응원 수건'], ['🔊', '미니 스피커']],
+    moon: [['🌙', '달 램프'], ['⭐', '별 쿠션'], ['😴', '수면 안대'], ['🍵', '찻잔'], ['🎐', '풍경']]
+  };
+  const SPOTS = [[-15.2, -3.4], [15.3, -3.2], [-15.3, 15.2], [15.2, 15.3], [.6, 15.6], [-9.5, 13.8], [9.8, -1.2], [-6.5, -3.6], [12.6, 8.5], [-12.8, 7.2]];
+  const BADGES = [['visit', '🚪', '첫 입장'], ['fever', '🔥', '피버 함께'], ['hunt', '🔍', '보물찾기 완료']];
+  const BREWARD = [[3, '민트 응원봉'], [6, '폭죽 이모트'], [10, '무지개 응원봉']];
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const found = load('nyang-goods', {}), badges = load('nyang-badges', {}); let ribbon = load('nyang-ribbon', null);
+  const badgeCount = () => Object.keys(badges).length;
+  const goodsG = new T.Group(); crewGroup.add(goodsG); let goods = [];
+  const gTex = {}; const emojiTex = e => gTex[e] || (gTex[e] = glyphTex(e, '#ffffff'));
+  let ribbonG = null;
+  function wearRibbon(lbId) {
+    if (ribbonG) head.remove(ribbonG); ribbonG = null; if (!lbId) return;
+    const lb = LABELS.find(l => l.id === lbId); if (!lb) return; const c = new T.Color(lb.col).getHex();
+    ribbonG = new T.Group(); ribbonG.position.set(.22, .38, .1); ribbonG.rotation.z = -.35; head.add(ribbonG);
+    [-1, 1].forEach(s => { const w = part(.2, .16, .06, L(c), s * .12, 0, 0, ribbonG); w.rotation.z = s * .3; });
+    part(.08, .09, .08, L(new T.Color(lb.col).multiplyScalar(.75).getHex()), 0, 0, 0, ribbonG);
+    const gl = glow(c, .5, starTex, true, .7); gl.position.set(0, .05, .06); ribbonG.add(gl);
+  }
+  function applyBadgeRewards() {
+    const n = badgeCount(); if (n >= 6) ownE.add('cracker');
+    STICKS.forEach(s => { if (s.badge && n >= s.badge) ownS.add(s.id); }); renderEmotes();
+  }
+  function award(lb, k) {
+    const key = lb.id + ':' + k; if (badges[key]) return; const before = badgeCount();
+    badges[key] = Date.now(); save('nyang-badges', badges);
+    const b = BADGES.find(x => x[0] === k); setTimeout(() => toast(`🏅 배지 획득 · ${lb.name} ${b[2]}`), k === 'visit' ? 1600 : 300);
+    $('crBadge').classList.add('new');
+    const n = badgeCount(); BREWARD.forEach(([t, name]) => { if (before < t && n >= t) setTimeout(() => { toast(`배지 ${t}개 달성! ${name} 해금`); }, 2600); });
+    applyBadgeRewards();
+  }
+  function spawnGoods(lb) {
+    goods.forEach(g => goodsG.remove(g.g)); goods = [];
+    const li = LABELS.indexOf(lb), list = GOODS[lb.id], have = found[lb.id] || [];
+    list.forEach(([em, name], k) => {
+      if (have.includes(k)) return;
+      const [sx, sz] = SPOTS[(li * 3 + k * 2) % SPOTS.length], g = new T.Group(), col = new T.Color(lb.col).getHex();
+      part(.5, .5, .5, L(col), 0, 0, 0, g); part(.52, .1, .52, white, 0, 0, 0, g); part(.1, .52, .52, white, 0, 0, 0, g);
+      part(.12, .12, .2, white, -.08, .3, 0, g); part(.12, .12, .2, white, .08, .3, 0, g);
+      const ic = new T.Sprite(new T.SpriteMaterial({ map: emojiTex(em), transparent: true, depthWrite: false })); ic.scale.setScalar(.9); ic.position.y = 1; g.add(ic);
+      const tw = glow(0xffffff, .6, starTex, true, .9); tw.position.y = .4; g.add(tw);
+      g.position.set(CB.x + sx, .3, CB.z + sz); goodsG.add(g);
+      goods.push({ g, ic, tw, k, em, name, x: CB.x + sx, z: CB.z + sz, ph: rnd() * 6 });
+    });
+    updGoods();
+  }
+  function updGoods() { const lb = curLabel, n = (found[lb.id] || []).length; setTxt('gdTxt', `${n}/5`); $('gdRow').classList.toggle('done', n >= 5); }
+  function tickGoods(dt, now) {
+    for (let i = goods.length - 1; i >= 0; i--) {
+      const o = goods[i], d = Math.hypot(o.x - P.x, o.z - P.z), near = d < 7;
+      o.g.position.y = .3 + Math.abs(Math.sin(now / 400 + o.ph)) * (near ? .25 : .06); o.g.rotation.y += dt * (near ? 2 : .6);
+      o.ic.visible = near; o.ic.material.opacity = Math.min(1, (7 - d) / 2);
+      const blink = near ? 1 : Math.max(0, Math.sin(now / 900 + o.ph) - .85) * 6;
+      o.tw.material.opacity = blink * .9; o.tw.scale.setScalar(near ? .9 + Math.sin(now / 150) * .3 : .7);
+      if (d < 1.2 && P.y < 1.8) {
+        const lb = curLabel, arr = found[lb.id] = found[lb.id] || []; arr.push(o.k); save('nyang-goods', found);
+        goodsG.remove(o.g); goods.splice(i, 1);
+        const p_ = o.g.position.clone().setY(1); popFx(p_); burst(p_, [pinkM, kMat2, skyM, white], 14, 4, .12);
+        flo.add(emojiTex(o.em), 0xffffff, 1.1, p_.clone().setY(1.6), new T.Vector3(0, 1.2, 0), 1.4);
+        kern += 5; updKern(); blip(660, 1320, .15, 'triangle', .06);
+        toast(`숨은 굿즈 발견! ${o.em} ${o.name} (${arr.length}/5) · 강냉이 +5`); updGoods();
+        if (arr.length >= 5) {
+          kern += 30; updKern(); ribbon = lb.id; save('nyang-ribbon', ribbon); wearRibbon(ribbon); award(lb, 'hunt');
+          setTimeout(() => { if (crScene === 'house') { showBanner(`보물찾기 완료! ${lb.name} 한정 리본`, lb.col); toast(`${lb.name} 한정 리본 획득 · 강냉이 +30`); } }, 1500);
+          crews.forEach(c => startReact(c, 'cheer')); SFX.pyro(3);
+        }
+      }
+    }
+  }
+  function drawBadges() {
+    const body = $('bdBody'); body.textContent = ''; const n = badgeCount(), all = LABELS.length * BADGES.length;
+    setTxt('bdCnt', `${n} / ${all}`);
+    const tr = document.createElement('div'); tr.className = 'brw';
+    BREWARD.forEach(([t, name]) => { const e = document.createElement('span'); e.className = n >= t ? 'ok' : ''; e.textContent = `${t}개 · ${name}`; tr.appendChild(e); }); body.appendChild(tr);
+    LABELS.forEach(lb => {
+      const row = document.createElement('div'); row.className = 'blb';
+      const h = document.createElement('div'); h.className = 'bh'; const nm = document.createElement('b'); nm.textContent = lb.name; nm.style.color = lb.col;
+      const gd = document.createElement('small'); gd.textContent = `숨은 굿즈 ${(found[lb.id] || []).length}/5` + (ribbon === lb.id ? ' · 리본 착용 중' : (found[lb.id] || []).length >= 5 ? ' · 리본 보유' : ''); h.append(nm, gd); row.appendChild(h);
+      const g = document.createElement('div'); g.className = 'bg';
+      BADGES.forEach(([k, ic, name]) => { const on = !!badges[lb.id + ':' + k], e = document.createElement('div'); e.className = 'bd' + (on ? ' on' : ''); if (on) e.style.background = lb.col;
+        const i = document.createElement('span'); i.textContent = on ? ic : '?'; const t = document.createElement('small'); t.textContent = name; e.append(i, t); g.appendChild(e); });
+      row.appendChild(g);
+      if ((found[lb.id] || []).length >= 5 && ribbon !== lb.id) { const w = document.createElement('button'); w.textContent = '이 리본 달기'; w.addEventListener('click', () => { ribbon = lb.id; save('nyang-ribbon', ribbon); wearRibbon(ribbon); drawBadges(); }); row.appendChild(w); }
+      body.appendChild(row);
+    });
+  }
+  $('crBadge').addEventListener('click', () => { drawBadges(); $('crBadge').classList.remove('new'); $('badgeModal').classList.add('on'); $('mDim').classList.add('on'); });
+  $('bdClose').addEventListener('click', () => { $('badgeModal').classList.remove('on'); $('mDim').classList.remove('on'); canvas.focus(); });
+  $('mDim').addEventListener('click', () => $('badgeModal').classList.remove('on'));
+  wearRibbon(ribbon); applyBadgeRewards();
   /* DOM 연결 */
   $('bRhythm').addEventListener('click', () => rh ? rhythmEnd() : rhythmStart());
   $('bQuiz').addEventListener('click', () => startQuiz());
@@ -2185,6 +2300,7 @@ const FUN = (() => {
     onStageOK: () => lbFan() >= 5,
     groundY(x, z) { return lbFan() >= 5 && z < CB.z - 4.95 && Math.abs(x - CB.x) < 9.9 ? STAGE_Y : 0; },
     onEnter(lb) {
+      award(lb, 'visit'); spawnGoods(lb);
       gauge = 0; waved = false; fever = 0; stayT = 0; quizIdleT = 35; photo = null; const lv = lbFan();
       clearPicks(); for (let i = 0; i < 6; i++) spawnPick(); spawnT = 2;
       if (lv >= 3) { P.z = CB.z - 2.4; toast(`팬 레벨 ${lv} 혜택 · 앞줄로 입장했어요${lv >= 5 ? ' · 무대 위에도 올라갈 수 있어요' : ''}`); }
@@ -2205,7 +2321,7 @@ const FUN = (() => {
     reset() {
       if (rh) rhythmEnd(); if (quiz) { zones.forEach(z => z.m.visible = false); $('quizCard').classList.remove('on'); crowd.forEach(c => c.qt = null); quiz = null; }
       photo = null; $('photoCnt').classList.remove('on'); emote = null; stickG.visible = false; banner.visible = false; fever = 0; fxT = {}; lzG.visible = false;
-      $('shop').classList.remove('on'); if (curLabel) SFX.setLabel(curLabel); clearPicks();
+      $('shop').classList.remove('on'); if (curLabel) SFX.setLabel(curLabel); clearPicks(); goods.forEach(g => goodsG.remove(g.g)); goods = [];
       crowd.forEach(c => { c.x = c.hx; c.z = c.hz; c.root.position.x = c.x; c.root.position.z = c.z; c.copy = null; });
     },
     cam() {
@@ -2229,6 +2345,7 @@ const FUN = (() => {
     },
     update(dt, now) {
       // 체류 보상
+      tickGoods(dt, now);
       // 바닥 강냉이 줍기
       spawnT -= dt * (fever > 0 ? 3 : 1);
       if (spawnT <= 0 && picks.length < (fever > 0 ? 16 : 9)) { spawnPick(); spawnT = 2.4 + rnd() * 2.2; }
@@ -2339,7 +2456,7 @@ addEventListener('keydown', e => {
   if (mode === 'crew') {
     const tg = e.target, typing = tg && (tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT');
     if (e.code === 'Escape' && panelCr) { closePanel(); return; }
-    if (e.code === 'Escape') { ['dexModal', 'photoModal', 'shop'].forEach(id => $(id).classList.remove('on')); $('mDim').classList.remove('on'); }
+    if (e.code === 'Escape') { ['dexModal', 'photoModal', 'shop', 'badgeModal'].forEach(id => $(id).classList.remove('on')); $('mDim').classList.remove('on'); }
     if (typing || panelCr) return;
     if (e.code === 'KeyB') { if (crScene === 'house') goScene('lobby'); else setMode('island'); return; }
     if (e.code === 'KeyE') { if (crScene === 'lobby') { if (nearLb) goScene('house', nearLb); } else if (nearCr) openPanel(nearCr); return; }
