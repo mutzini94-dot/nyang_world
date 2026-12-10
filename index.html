@@ -692,6 +692,7 @@ body.rmbuild #bdPanel.on{display:block;position:fixed;right:12px;top:76px;width:
 #reBody .rsts{display:grid;grid-template-columns:1fr 1fr;gap:6px}#reBody .rsts button{font:13px Jua,sans-serif;border:0;border-radius:10px;background:#f4eef5;color:#2b2140;min-height:44px;cursor:pointer;padding:4px 8px}#reBody .rsts button.arm{background:#ff6b6b;color:#fff}
 #reReset{font:13px Jua,sans-serif;border:0;border-radius:10px;background:#fff0f0;color:#c92a2a;min-height:38px;padding:0 10px;cursor:pointer;white-space:nowrap}#reReset.arm{background:#ff6b6b;color:#fff}
 @media(max-width:700px){#reReset{font-size:12px;min-height:34px;padding:0 8px}}
+#bdPanel .spec{background:#f3f0ff;border-radius:8px;padding:6px 8px;color:#5f3dc4!important}#bdPanel .spec b{font-weight:400;color:#2b2140}#bdPanel .it i.dl{top:auto;bottom:2px;right:6px;font-size:13px;opacity:.85}#bdPanel .up.exp{border-color:#4fb8ee;background:#e7f5ff;color:#1864ab;margin-top:8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -786,6 +787,7 @@ body.rmbuild #bdPanel.on{display:block;position:fixed;right:12px;top:76px;width:
 </div>
 <div id="bdPanel" class="card"></div>
 <input id="bdFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+<input id="bdGlb" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" multiple hidden>
 
 <button id="rmUse" class="card"></button>
 <div id="rmConfirm" class="card" aria-label="가구 놓기 확정"><span id="rcName"></span><button id="rcL" aria-label="왼쪽으로 돌리기">⟲</button><button id="rcR" aria-label="오른쪽으로 돌리기">⟳</button><button id="rcOk" class="ok">✓ 확정 <kbd>Enter</kbd></button><button id="rcNo" class="no">✕ 취소</button></div>
@@ -4145,11 +4147,11 @@ const ROOM = (() => {
     function assetTex(id) {
       let e = ACACHE.get(id); if (e) return e;
       const c = document.createElement('canvas'); c.width = c.height = 4; const tex = new T.CanvasTexture(c); tex.minFilter = T.LinearFilter;
-      e = { c, tex, frames: null, i: 0, t: 0 }; ACACHE.set(id, e);
+      let done; e = { c, tex, frames: null, i: 0, t: 0, ready: new Promise(r => done = r) }; ACACHE.set(id, e);
       IDB.get(id).then(v => {
-        if (!v) return;
-        if (v.gif) { try { const g = decodeGif(v.buf); c.width = g.w; c.height = g.h; e.frames = g.frames; c.getContext('2d').drawImage(g.frames[0].c, 0, 0); tex.needsUpdate = true; } catch (er) {} return; }
-        const im = new Image(); im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); tex.needsUpdate = true; }; im.src = v.url;
+        if (!v) { done(); return; }
+        if (v.gif) { try { const g = decodeGif(v.buf); c.width = g.w; c.height = g.h; e.frames = g.frames; c.getContext('2d').drawImage(g.frames[0].c, 0, 0); tex.needsUpdate = true; } catch (er) {} done(); return; }
+        const im = new Image(); im.onload = () => { c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); tex.needsUpdate = true; done(); }; im.onerror = () => done(); im.src = v.url;
       });
       return e;
     }
@@ -4181,6 +4183,86 @@ const ROOM = (() => {
       if (assetSel === id) assetSel = null; save(); drawPanel(); toast(used ? `이미지와 방에 놓인 ${used}개를 함께 지웠어요` : '이미지를 지웠어요');
     }
     let assetSel = null;
+    /* 3D 모델 (GLB/glTF) */
+    const MAXM = 20, GLB_MB = 5, TRI_MAX = 20000, TRI_WARN = 10000, TEX_MAX = 2048;
+    const libs = {};
+    function lib(name, path) { return libs[name] || (libs[name] = new Promise((res, rej) => { if (T[name]) return res(T[name]); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + path; sc.onload = () => T[name] ? res(T[name]) : rej(new Error('load')); sc.onerror = () => { delete libs[name]; rej(new Error('net')); }; document.head.appendChild(sc); })); }
+    const parseGLB = buf => lib('GLTFLoader', 'loaders/GLTFLoader.js').then(L_ => new Promise((res, rej) => new L_().parse(buf, '', res, rej)));
+    function statOf(obj) { let tris = 0, tex = 0, meshes = 0; obj.traverse(o => { if (!o.isMesh) return; meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; [].concat(o.material).forEach(m => ['map', 'normalMap', 'emissiveMap', 'roughnessMap', 'metalnessMap', 'aoMap'].forEach(k => { const t_ = m && m[k]; if (t_ && t_.image) tex = Math.max(tex, t_.image.width || 0, t_.image.height || 0); })); }); return { tris: Math.round(tris), tex, meshes }; }
+    const MCACHE = new Map();
+    function modelTpl(id) {
+      if (MCACHE.has(id)) return MCACHE.get(id);
+      const m = (R.models || []).find(x => x.id === id);
+      const pr = IDB.get(id).then(v => { if (!v || !m) throw new Error('missing'); return parseGLB(v.buf); }).then(gl => {
+        const inner = new T.Group(), sc = gl.scene; sc.scale.setScalar(m.k); sc.position.set(-m.ox * m.k, -m.oy * m.k, -m.oz * m.k); inner.add(sc);
+        inner.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return inner;
+      });
+      pr.then(t => { pr.done = t; }).catch(() => {}); MCACHE.set(id, pr); return pr;
+    }
+    function thumbOf(obj) {
+      try {
+        const S_ = 96, rt = new T.WebGLRenderTarget(S_, S_), sc = new T.Scene(); sc.add(new T.AmbientLight(0xffffff, .75)); const dl = new T.DirectionalLight(0xffffff, .8); dl.position.set(3, 5, 4); sc.add(dl);
+        const o = obj.clone(true); sc.add(o); const box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3()), r = Math.max(sz.x, sz.y, sz.z) || 1;
+        const cm = new T.PerspectiveCamera(35, 1, r / 100, r * 20); cm.position.set(c.x + r * 1.1, c.y + r * .8, c.z + r * 1.7); cm.lookAt(c);
+        const pT = renderer.getRenderTarget(), pC = renderer.getClearColor(new T.Color()), pA = renderer.getClearAlpha();
+        renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cm);
+        const px = new Uint8Array(S_ * S_ * 4); renderer.readRenderTargetPixels(rt, 0, 0, S_, S_, px); renderer.setRenderTarget(pT); renderer.setClearColor(pC, pA); rt.dispose();
+        const cv = document.createElement('canvas'); cv.width = cv.height = S_; const g = cv.getContext('2d'), id = g.createImageData(S_, S_);
+        for (let y = 0; y < S_; y++) id.data.set(px.subarray((S_ - 1 - y) * S_ * 4, (S_ - y) * S_ * 4), y * S_ * 4); g.putImageData(id, 0, 0); return cv.toDataURL('image/png');
+      } catch (e) { return ''; }
+    }
+    async function addModel(file) {
+      if (!R) return; if (!R.models) R.models = [];
+      if (!/\.(glb|gltf)$/i.test(file.name)) { toast('GLB 또는 glTF 파일만 올릴 수 있어요'); return; }
+      if (R.models.length >= MAXM) { toast(`3D 모델은 ${MAXM}개까지 올릴 수 있어요 · 안 쓰는 것을 지워요`); return; }
+      if (file.size > GLB_MB * 1024 * 1024) { toast(`❌ 용량 초과: ${(file.size / 1048576).toFixed(1)}MB · ${GLB_MB}MB 이하로 줄여 주세요`); return; }
+      toast('🧊 3D 모델을 검사하는 중…');
+      let buf, gl; try { buf = await readFile(file); gl = await parseGLB(buf); } catch (er) { toast(String(er && er.message) === 'net' ? '3D 모델 도구를 불러오지 못했어요 · 인터넷 연결을 확인해요' : '❌ 3D 모델을 읽지 못했어요 · 텍스처가 파일 안에 든 GLB인지 확인해요'); return; }
+      const st = statOf(gl.scene);
+      if (!st.meshes) { toast('❌ 모델 안에 보이는 물체(메시)가 없어요'); return; }
+      if (st.tris > TRI_MAX) { toast(`❌ 삼각형 ${fmt(st.tris)}개 · ${fmt(TRI_MAX)}개 이하로 줄여 주세요 (권장 소품 3천, 큰 구조물 1만)`); return; }
+      if (st.tex > TEX_MAX) { toast(`❌ 텍스처 ${st.tex}px · ${TEX_MAX}px 이하로 줄여 주세요 (권장 1024px)`); return; }
+      const box = new T.Box3().setFromObject(gl.scene), sz = box.getSize(new T.Vector3()), mx = Math.max(sz.x, sz.y, sz.z);
+      if (!isFinite(mx) || mx <= 0) { toast('❌ 모델 크기를 알 수 없어요'); return; }
+      let k = 1, fixed = ''; if (mx > 30) { k = 3 / mx; fixed = '크기가 너무 커서 줄였어요'; } else if (mx < .05) { k = 1 / mx; fixed = '크기가 너무 작아서 키웠어요'; }
+      const id = 'm' + Date.now().toString(36) + ((rnd() * 1e4) | 0);
+      const meta = { id, n: file.name.replace(/\.(glb|gltf)$/i, '').slice(0, 16) || '3D 모델', tris: st.tris, kb: Math.round(file.size / 1024), k: Math.round(k * 1e5) / 1e5, ox: (box.min.x + box.max.x) / 2, oy: box.min.y, oz: (box.min.z + box.max.z) / 2, bw: Math.max(.05, sz.x * k), bh: Math.max(.05, sz.y * k), bd: Math.max(.05, sz.z * k), t: '' };
+      await IDB.put(id, { glb: true, buf }); R.models.push(meta);
+      const tpl = await modelTpl(id).catch(() => null); if (tpl) meta.t = thumbOf(tpl);
+      save(); modelSel = id; tool = 'model'; drawBar(); drawPanel();
+      const warn = []; if (st.tris > TRI_WARN) warn.push(`삼각형 ${fmt(st.tris)}개로 많은 편이에요`); if (st.tex > 1024) warn.push(`텍스처 ${st.tex}px로 큰 편이에요`); if (fixed) warn.push(fixed);
+      toast(`🧊 "${meta.n}" 올렸어요 · 삼각형 ${fmt(st.tris)}개 · ${meta.kb >= 1024 ? (meta.kb / 1024).toFixed(1) + 'MB' : meta.kb + 'KB'}` + (warn.length ? ` · ⚠️ ${warn.join(' · ')}` : ` · 놓을 곳을 ${isTouch ? '탭' : '클릭'}해요`));
+    }
+    function delModel(id) {
+      const used = R.parts.filter(p => p.a === id).length; R.models = R.models.filter(a => a.id !== id); IDB.del(id); MCACHE.delete(id);
+      if (used) { R.parts = R.parts.filter(p => p.a !== id); R.items.forEach(it => it.p = it.p.filter(p => p.a !== id)); R.items = R.items.filter(it => it.p.length); selG = []; drawParts(); undo.length = redo.length = 0; }
+      if (modelSel === id) modelSel = null; save(); drawPanel(); toast(used ? `모델과 방에 놓인 ${used}개를 함께 지웠어요` : '3D 모델을 지웠어요');
+    }
+    let modelSel = null;
+    /* GLB 내보내기 */
+    async function exportGLB(list, name, withBlocks) {
+      if (!list.length && !(withBlocks && blocks.size)) { toast('내보낼 것이 없어요'); return; }
+      toast('⬇ GLB 파일을 만드는 중…');
+      let Exp; try { Exp = await lib('GLTFExporter', 'exporters/GLTFExporter.js'); } catch (e) { toast('내보내기 도구를 불러오지 못했어요 · 인터넷 연결을 확인해요'); return; }
+      await Promise.all(list.filter(p => p.s === 'glb').map(p => modelTpl(p.a).catch(() => null)));
+      await Promise.all(list.filter(p => p.s === 'img').map(p => assetTex(p.a).ready));
+      const rootE = new T.Group(); rootE.name = name;
+      list.forEach(p => { const g = buildPart(p, true); placePart(g); g.position.x -= CB.x; g.position.z -= CB.z; g.traverse(o => { if (o.userData.ph) o.visible = false; }); rootE.add(g); });
+      if (withBlocks && blocks.size) {
+        const groups = new Map(); blocks.forEach((v, key) => { const gk = v.c + ',' + v.m; (groups.get(gk) || groups.set(gk, []).get(gk)).push(key.split(',').map(Number)); });
+        const bp = boxG.attributes.position.array, bn = boxG.attributes.normal.array, bi = boxG.index.array, nv = bp.length / 3;
+        groups.forEach((cells, gk) => { const [c, m] = gk.split(',').map(Number), pos = new Float32Array(cells.length * bp.length), nor = new Float32Array(cells.length * bn.length), idx = new Uint32Array(cells.length * bi.length);
+          cells.forEach(([i, j, k], q) => { const x = (i + .5) * GS, y = (j + .5) * GS, z = (k + .5) * GS; for (let a = 0; a < bp.length; a += 3) { pos[q * bp.length + a] = bp[a] + x; pos[q * bp.length + a + 1] = bp[a + 1] + y; pos[q * bp.length + a + 2] = bp[a + 2] + z; } nor.set(bn, q * bn.length); for (let a = 0; a < bi.length; a++) idx[q * bi.length + a] = bi[a] + q * nv; });
+          const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setIndex(new T.BufferAttribute(idx, 1));
+          const mesh = new T.Mesh(geo, partMat({ c, m })); mesh.name = `blocks_${MATS[m][0]}_${c}`; rootE.add(mesh); });
+      }
+      rootE.updateMatrixWorld(true);
+      new Exp().parse(rootE, out => {
+        const blob = new Blob([out], { type: 'model/gltf-binary' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = (name.replace(/[^\w가-힣ㄱ-ㅎ .-]/g, '').trim() || 'nyang-item') + '.glb'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        toast(`⬇ "${a.download}" 저장했어요 (${blob.size >= 1048576 ? (blob.size / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(blob.size / 1024)) + 'KB'}) · Blender·Blockbench에서 열 수 있어요`);
+      }, { binary: true, onlyVisible: true });
+    }
     const PAL = [0xffffff, 0xfff1d6, 0xffd1e1, 0xff6fa0, 0xff5a5a, 0xff8a5a, 0xffc93a, 0x7ed957, 0x3fa34d, 0x3fc4b0, 0x4fb8ee, 0x7c8cf8, 0xb18cff, 0xc98b5a, 0x8a5a33, 0x9a90ab, 0x3a3445, 0x10142c];
     const MATS = [['solid', '기본'], ['glass', '유리'], ['neon', '네온']];
     const SHAPES = [['box', '상자', '⬛'], ['slab', '반 블록', '▬'], ['wedge', '경사로', '◢'], ['stairs', '계단', '📶'], ['cyl', '원기둥', '🛢️'], ['cone', '원뿔', '🔺'], ['ball', '공', '⚪'], ['arch', '아치', '⛩️']];
@@ -4218,20 +4300,27 @@ const ROOM = (() => {
     };
     const NST = h => Math.max(2, Math.round(h / .34));
     function partMat(p) { const c = PAL[p.c]; return p.m === 1 ? new T.MeshLambertMaterial({ color: c, transparent: true, opacity: .45, depthWrite: false }) : p.m === 2 ? new T.MeshBasicMaterial({ color: c }) : new T.MeshLambertMaterial({ color: c }); }
-    function buildPart(p) {
+    function buildPart(p, noAdd) {
       const g = new T.Group(), m = partMat(p);
       if (p.s === 'stairs') { const n = NST(p.h); for (let q = 0; q < n; q++) { const b = new T.Mesh(PG.box(), m); b.scale.set(1, (q + 1) / n, 1 / n); b.position.z = .5 - (q + .5) / n; g.add(b); } }
       else if (p.s === 'arch') { [[-.4, .2, 1], [.4, .2, 1]].forEach(([x, w, h]) => { const b = new T.Mesh(PG.box(), m); b.scale.set(w, h, 1); b.position.x = x; g.add(b); }); const tp = new T.Mesh(PG.box(), m); tp.scale.set(1, .25, 1); tp.position.y = .75; g.add(tp); }
       else if (p.s === 'img') { const e = assetTex(p.a); const im = new T.Mesh(new T.PlaneGeometry(1, 1).translate(0, .5, 0), new T.MeshBasicMaterial({ map: e.tex, transparent: true, alphaTest: .04, side: T.DoubleSide })); g.add(im); if (p.fr) { const bk = new T.Mesh(new T.PlaneGeometry(1.08, 1.08).translate(0, .5, -.02), new T.MeshLambertMaterial({ color: PAL[p.c], side: T.DoubleSide })); bk.position.y = -.04; g.add(bk); } g.userData.img = 1; }
+      else if (p.s === 'glb') {
+        const md = (R.models || []).find(x => x.id === p.a) || { bw: 1, bh: 1, bd: 1 }, inner = new T.Group(); inner.scale.set(1 / md.bw, 1 / md.bh, 1 / md.bd); g.add(inner);
+        const ph = new T.Mesh(new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), new T.MeshBasicMaterial({ color: 0x9a90ab, wireframe: true })); ph.userData.ph = 1; g.add(ph);
+        const tp = MCACHE.get(p.a); const put = tpl => { inner.add(tpl.clone(true)); g.remove(ph); };
+        if (tp && tp.done) put(tp.done); else modelTpl(p.a).then(put).catch(() => { ph.material.color.setHex(0xff6b6b); });
+        g.userData.glb = 1;
+      }
       else g.add(new T.Mesh(PG[p.s](), m));
-      g.children.forEach(c => { c.castShadow = p.m !== 1; c.receiveShadow = true; });
-      g.userData.p = p; placePart(g); pg.add(g); return g;
+      if (p.s !== 'glb') g.children.forEach(c => { c.castShadow = p.m !== 1; c.receiveShadow = true; });
+      g.userData.p = p; placePart(g); if (!noAdd) pg.add(g); return g;
     }
     function placePart(g) { const p = g.userData.p; g.position.set(CB.x + p.x, p.y, CB.z + p.z); g.rotation.y = p.r; g.scale.set(p.w, p.h, p.d); }
     function drawParts() { pg.children.slice().forEach(g => pg.remove(g)); parts.length = 0; ((R && R.parts) || []).forEach(p => parts.push(buildPart(p))); selG = selG.filter(p => R.parts.includes(p)); drawSel(); hud(); }
     /* 높이 · 충돌 (방 바닥 높이 계산에 더해짐) */
     function partTop(p, x, z) {
-      if (p.s === 'img') return null;
+      if (p.s === 'img' || (p.s === 'glb' && !p.sol)) return null;
       const dx = x - CB.x - p.x, dz = z - CB.z - p.z, c = Math.cos(p.r), s = Math.sin(p.r), lx = (dx * c - dz * s) / p.w, lz = (dx * s + dz * c) / p.d;
       if (Math.abs(lx) > .5 || Math.abs(lz) > .5) return null;
       if (p.s === 'cyl' || p.s === 'ball' || p.s === 'cone') { const rr_ = lx * lx + lz * lz; if (rr_ > .25) return null; if (p.s === 'cone') return p.y + p.h * (1 - Math.sqrt(rr_) * 2); if (p.s === 'ball') return p.y + p.h * (.5 + Math.sqrt(.25 - rr_)); return p.y + p.h; }
@@ -4259,7 +4348,7 @@ const ROOM = (() => {
     /* 저장 */
     function load() {
       blocks.clear(); const b = (R && R.blocks) || []; for (let q = 0; q + 4 < b.length; q += 5) blocks.set(K_(b[q], b[q + 1], b[q + 2]), { c: b[q + 3], m: b[q + 4] });
-      if (R && !R.parts) R.parts = []; if (R && !R.items) R.items = []; if (R && !R.assets) R.assets = []; drawBlocks(); drawParts();
+      if (R && !R.parts) R.parts = []; if (R && !R.items) R.items = []; if (R && !R.assets) R.assets = []; if (R && !R.models) R.models = []; drawBlocks(); drawParts();
     }
     function store() { if (!R) return; const a = []; blocks.forEach((v, key) => { const [i, j, k] = key.split(',').map(Number); a.push(i, j, k, v.c, v.m); }); R.blocks = a; save(); }
     /* 되돌리기 */
@@ -4319,7 +4408,7 @@ const ROOM = (() => {
       else if (tool === 'paint') {
         beginStroke(); act = { tool };
         if (h.kind === 'block') { const v = blocks.get(h.key); if (v.c !== col || v.m !== mat) { setBlock(h.key, { c: col, m: mat }); drawBlocks(); blip(900, 1100, .04, 'triangle', .03); } }
-        else if (h.kind === 'part') { h.part.c = col; if (h.part.s !== 'img') h.part.m = mat; drawParts(); blip(900, 1100, .04, 'triangle', .03); }
+        else if (h.kind === 'part' && h.part.s !== 'glb') { h.part.c = col; if (h.part.s !== 'img') h.part.m = mat; drawParts(); blip(900, 1100, .04, 'triangle', .03); }
       }
       else if (tool === 'part') {
         if (h.kind === 'part') { beginStroke(); const p = h.part; if (shift || multi) { const n = selG.indexOf(p); if (n >= 0) selG.splice(n, 1); else selG.push(p); } else if (!selG.includes(p)) selG = [p]; drawSel(); act = { tool: 'move', y: p.y, from: h.pt.clone(), start: selG.map(q => [q, q.x, q.z]), moved: false }; blip(700, 900, .04, 'triangle', .03); return; }
@@ -4336,6 +4425,14 @@ const ROOM = (() => {
         const p = { s: 'img', a: a.id, x: sn(h.pt.x - CB.x), y: Math.max(0, Math.round(h.pt.y * 100) / 100), z: sn(h.pt.z - CB.z), w: ww, h: hh, d: 1, r: Math.round((cameraYaw()) / (Math.PI / 4)) * Math.PI / 4, c: 0, m: 0, fr: 0, bb: 0 };
         R.parts.push(p); parts.push(buildPart(p)); endStroke(); selG = [p]; tool = 'part'; drawBar(); drawSel(); popFx(new T.Vector3(CB.x + p.x, p.y + p.h + .3, CB.z + p.z)); blip(520, 1040, .08, 'triangle', .05);
         toast('🖼️ 놓았어요 · 크기·회전·액자·항상 나를 보기를 바꿀 수 있어요');
+      }
+      else if (tool === 'model') {
+        const md = (R.models || []).find(x => x.id === modelSel); if (!md) { toast('먼저 3D 모델을 올리거나 골라요'); return; }
+        if (R.parts.length >= MAXP) { toast(`파츠는 ${MAXP}개까지 놓을 수 있어요`); return; }
+        beginStroke(); const sn = v => Math.round(v * 4) / 4, r3 = v => Math.round(v * 1000) / 1000;
+        const p = { s: 'glb', a: md.id, x: sn(h.pt.x - CB.x), y: Math.max(0, Math.round(h.pt.y * 100) / 100), z: sn(h.pt.z - CB.z), w: r3(md.bw), h: r3(md.bh), d: r3(md.bd), r: Math.round((cameraYaw()) / (Math.PI / 4)) * Math.PI / 4, c: 0, m: 0, sol: 1 };
+        R.parts.push(p); parts.push(buildPart(p)); endStroke(); selG = [p]; tool = 'part'; drawBar(); drawSel(); popFx(new T.Vector3(CB.x + p.x, p.y + p.h + .3, CB.z + p.z)); blip(520, 1040, .08, 'triangle', .05);
+        toast('🧊 놓았어요 · 크기·회전을 바꾸고 밟기·부딪힘을 켜고 끌 수 있어요');
       }
       else if (tool === 'item') {
         const it = R.items[itemSel]; if (!it) { toast('먼저 아래 목록에서 아이템을 골라요'); return; }
@@ -4376,6 +4473,10 @@ const ROOM = (() => {
       dup: () => { if (!selG.length) return; if (R.parts.length + selG.length > MAXP) { toast(`파츠는 ${MAXP}개까지예요`); return; } beginStroke(); selG = selG.map(p => { const q = Object.assign({}, p, { x: clampX(p.x + 1), z: clampZ(p.z + 1) }); R.parts.push(q); return q; }); drawParts(); endStroke(); toast('복제했어요 · 끌어서 옮겨요'); },
       del: () => { if (!selG.length) return; beginStroke(); R.parts = R.parts.filter(p => !selG.includes(p)); selG = []; drawParts(); endStroke(); blip(300, 160, .08, 'square', .03); },
       color: () => editSel(p => { p.c = col; if (p.s !== 'img') p.m = mat; }) || drawParts(),
+      sP: () => editSel(p => { const f = 1.1; p.w = Math.min(20, Math.round(p.w * f * 1000) / 1000); p.h = Math.min(20, Math.round(p.h * f * 1000) / 1000); p.d = Math.min(20, Math.round(p.d * f * 1000) / 1000); }, 1),
+      sM: () => editSel(p => { const f = 1 / 1.1; p.w = Math.max(.05, Math.round(p.w * f * 1000) / 1000); p.h = Math.max(.05, Math.round(p.h * f * 1000) / 1000); p.d = Math.max(.05, Math.round(p.d * f * 1000) / 1000); }, 1),
+      sol: () => { editSel(p => { if (p.s === 'glb') p.sol = p.sol ? 0 : 1; }); },
+      exp: () => { if (!selG.length) return; exportGLB(selG.map(p => { const cx = selG.reduce((a, q) => a + q.x, 0) / selG.length, cz = selG.reduce((a, q) => a + q.z, 0) / selG.length, y0 = Math.min(...selG.map(q => q.y)); return Object.assign({}, p, { x: p.x - cx, y: p.y - y0, z: p.z - cz }); }), selG.length > 1 ? '냥치 파츠 묶음' : '냥치 파츠'); },
       frame: () => { editSel(p => { if (p.s === 'img') p.fr = p.fr ? 0 : 1; }); drawParts(); }, face: () => { editSel(p => { if (p.s === 'img') p.bb = p.bb ? 0 : 1; }); drawParts(); },
       save: () => {
         if (!selG.length) return; if (R.items.length >= MAXI) { toast(`내 아이템은 ${MAXI}개까지 저장해요 · 안 쓰는 것을 지워요`); return; }
@@ -4386,7 +4487,7 @@ const ROOM = (() => {
     };
     /* 화면 */
     const bar = $('bdBar'), pnl = $('bdPanel');
-    const TOOLS = [['place', '🧱', '쌓기', '1'], ['erase', '⛏️', '지우기', '2'], ['paint', '🎨', '칠하기', '3'], ['part', '🔷', '파츠', '4'], ['item', '📦', '내 아이템', '5'], ['image', '🖼️', '이미지', '6']];
+    const TOOLS = [['place', '🧱', '쌓기', '1'], ['erase', '⛏️', '지우기', '2'], ['paint', '🎨', '칠하기', '3'], ['part', '🔷', '파츠', '4'], ['item', '📦', '내 아이템', '5'], ['image', '🖼️', '이미지', '6'], ['model', '🧊', '3D 모델', '7']];
     function setTool(t) { tool = t; if (t !== 'part') { selG = []; drawSel(); } ghost.visible = cursor.visible = false; drawBar(); drawPanel(); }
     function drawBar() {
       const tb = $('bdTools'); tb.textContent = '';
@@ -4398,7 +4499,7 @@ const ROOM = (() => {
     }
     function hud() { if (!on) return; setTxt('bdCnt', `블록 ${fmt(blocks.size)}/${fmt(MAXB)} · 파츠 ${R && R.parts ? R.parts.length : 0}/${MAXP}`); $('bdUndo').disabled = !undo.length; $('bdRedo').disabled = !redo.length; }
     function drawPanel() {
-      if (!on) return; pnl.textContent = ''; const show = tool === 'part' || tool === 'item' || tool === 'image'; pnl.classList.toggle('on', show); if (!show) return;
+      if (!on) return; pnl.textContent = ''; const show = tool === 'part' || tool === 'item' || tool === 'image' || tool === 'model'; pnl.classList.toggle('on', show); if (!show) return;
       const h4 = t => { const e = document.createElement('h4'); e.textContent = t; pnl.appendChild(e); }, row = cls => { const e = document.createElement('div'); e.className = cls; pnl.appendChild(e); return e; };
       if (tool === 'image') {
         h4('🖼️ 이미지 · GIF 애셋'); const up = chip('＋ 이미지 올리기 (PNG·JPG·GIF·WebP)', false, () => $('bdFile').click(), 'up'); pnl.appendChild(up);
@@ -4406,23 +4507,34 @@ const ROOM = (() => {
         const gr = row('assets'); R.assets.forEach(a => { const b = chip('', a.id === assetSel, () => { assetSel = a.id; drawPanel(); }, 'as'); b.title = a.n; const im = document.createElement('img'); im.src = a.t; im.alt = a.n; const s_ = document.createElement('small'); s_.textContent = (a.g ? '🎞️ ' : '') + a.n; const x = document.createElement('i'); x.textContent = '✕'; x.title = '지우기'; x.addEventListener('click', e => { e.stopPropagation(); delAsset(a.id); }); b.append(im, s_, x); gr.appendChild(b); });
         const p = document.createElement('p'); p.textContent = assetSel ? `고른 이미지를 놓을 곳을 ${isTouch ? '탭' : '클릭'}해요 · 이미지는 이 기기 브라우저에 저장돼요` : '놓을 이미지를 골라요'; pnl.appendChild(p); return;
       }
+      if (tool === 'model') {
+        h4('🧊 3D 모델 (GLB·glTF)'); pnl.appendChild(chip('＋ GLB 올리기', false, () => $('bdGlb').click(), 'up'));
+        const spec = document.createElement('p'); spec.className = 'spec'; spec.innerHTML = `규격: <b>${GLB_MB}MB</b> 이하 · 삼각형 <b>${fmt(TRI_MAX)}</b>개 이하(권장 소품 3천·구조물 1만) · 텍스처 ${TEX_MAX}px 이하(권장 1024) · 텍스처가 파일 안에 든 GLB · Y축 위 · 1 = 1m`; pnl.appendChild(spec);
+        const ms = R.models || []; if (!ms.length) { const p = document.createElement('p'); p.textContent = 'Blockbench·Blender·AI 생성 도구에서 만든 GLB를 올리면 검사 후 방에 놓을 수 있어요. 바닥 가운데가 기준점이 되도록 자동으로 맞춰요.'; pnl.appendChild(p); return; }
+        const gr = row('assets'); ms.forEach(a => { const b = chip('', a.id === modelSel, () => { modelSel = a.id; drawPanel(); }, 'as'); b.title = `${a.n} · 삼각형 ${fmt(a.tris)}개 · ${a.kb}KB`; if (a.t) { const im = document.createElement('img'); im.src = a.t; im.alt = a.n; b.appendChild(im); } else { const e_ = document.createElement('b'); e_.textContent = '🧊'; e_.style.fontSize = '28px'; b.appendChild(e_); } const s_ = document.createElement('small'); s_.textContent = a.n; const x = document.createElement('i'); x.textContent = '✕'; x.title = '지우기'; x.addEventListener('click', e => { e.stopPropagation(); delModel(a.id); }); b.append(s_, x); gr.appendChild(b); });
+        const p = document.createElement('p'); const sel_ = ms.find(a => a.id === modelSel); p.textContent = sel_ ? `"${sel_.n}" · 삼각형 ${fmt(sel_.tris)}개 · ${sel_.bw.toFixed(2)}×${sel_.bh.toFixed(2)}×${sel_.bd.toFixed(2)}m · 놓을 곳을 ${isTouch ? '탭' : '클릭'}해요` : '놓을 모델을 골라요'; pnl.appendChild(p); return;
+      }
       if (tool === 'item') {
-        h4('📦 내 아이템'); if (!R.items.length) { const p = document.createElement('p'); p.textContent = '🔷 파츠 도구로 여러 파츠를 고른 뒤(Shift+클릭 또는 ＋여러 개) "내 아이템으로 저장"을 누르면 여기에 모여요.'; pnl.appendChild(p); return; }
-        const gr = row('items'); R.items.forEach((it, i) => { const b = chip('', i === itemSel, () => { itemSel = i; drawPanel(); }, 'it'); b.innerHTML = `<b>${it.n}</b><small>파츠 ${it.p.length}개</small>`; const x = document.createElement('i'); x.textContent = '✕'; x.title = '지우기'; x.addEventListener('click', e => { e.stopPropagation(); R.items.splice(i, 1); if (itemSel >= R.items.length) itemSel = -1; save(); drawPanel(); }); b.appendChild(x); gr.appendChild(b); });
+        h4('📦 내 아이템'); if (!R.items.length) { pnl.appendChild(chip('⬇ 방 전체(블록·파츠)를 GLB로 내보내기', false, () => exportGLB(R.parts.map(p => Object.assign({}, p)), (R.name || '내 방') + ' 전체', true), 'up exp')); const p = document.createElement('p'); p.textContent = '🔷 파츠 도구로 여러 파츠를 고른 뒤(Shift+클릭 또는 ＋여러 개) "내 아이템으로 저장"을 누르면 여기에 모여요.'; pnl.appendChild(p); return; }
+        const gr = row('items'); R.items.forEach((it, i) => { const b = chip('', i === itemSel, () => { itemSel = i; drawPanel(); }, 'it'); b.innerHTML = `<b>${it.n}</b><small>파츠 ${it.p.length}개</small>`; const x = document.createElement('i'); x.textContent = '✕'; x.title = '지우기'; x.addEventListener('click', e => { e.stopPropagation(); R.items.splice(i, 1); if (itemSel >= R.items.length) itemSel = -1; save(); drawPanel(); }); const dl = document.createElement('i'); dl.className = 'dl'; dl.textContent = '⬇'; dl.title = 'GLB로 내보내기'; dl.addEventListener('click', e => { e.stopPropagation(); exportGLB(it.p, it.n); }); b.append(x, dl); gr.appendChild(b); });
+        pnl.appendChild(chip('⬇ 방 전체(블록·파츠)를 GLB로 내보내기', false, () => exportGLB(R.parts.map(p => Object.assign({}, p)), (R.name || '내 방') + ' 전체', true), 'up exp'));
         const p = document.createElement('p'); p.textContent = itemSel >= 0 ? `"${R.items[itemSel].n}"을(를) 놓을 곳을 ${isTouch ? '탭' : '클릭'}해요` : '놓을 아이템을 골라요'; pnl.appendChild(p); return;
       }
       if (!selG.length) {
         h4('🔷 파츠 모양'); const sg = row('shapes'); SHAPES.forEach(([id, nm, ic]) => { const b = chip('', shape === id, () => { shape = id; drawPanel(); }, 'sh'); b.innerHTML = `<span>${ic}</span><small>${nm}</small>`; sg.appendChild(b); });
         const p = document.createElement('p'); p.textContent = `바닥이나 블록 위를 ${isTouch ? '탭' : '클릭'}하면 놓여요 · 놓인 파츠를 ${isTouch ? '탭' : '클릭'}하면 크기·회전·색을 바꿔요`; pnl.appendChild(p); return;
       }
-      const p0 = selG[0]; h4(selG.length > 1 ? `🔷 파츠 ${selG.length}개 선택` : p0.s === 'img' ? `🖼️ ${(R.assets.find(a => a.id === p0.a) || { n: '이미지' }).n} 선택` : `🔷 ${SHAPES.find(s => s[0] === p0.s)[1]} 선택`);
+      const p0 = selG[0]; h4(selG.length > 1 ? `🔷 파츠 ${selG.length}개 선택` : p0.s === 'img' ? `🖼️ ${(R.assets.find(a => a.id === p0.a) || { n: '이미지' }).n} 선택` : p0.s === 'glb' ? `🧊 ${((R.models || []).find(a => a.id === p0.a) || { n: '3D 모델' }).n} 선택` : `🔷 ${SHAPES.find(s => s[0] === p0.s)[1]} 선택`);
       const sub = document.createElement('p'); sub.textContent = `${isTouch ? '끌어서' : '끌어서(드래그)'} 옮겨요 · 크기 ${p0.w}×${p0.h}×${p0.d} · 높이 ${p0.y}`; pnl.appendChild(sub);
       const grid = row('ops'); const B_ = (tx, lab, fn, cls = '') => { const b = chip(tx, false, fn, cls); b.setAttribute('aria-label', lab); b.title = lab; grid.appendChild(b); };
       [['◀', '왼쪽', 'left'], ['▲', '뒤로', 'back'], ['▼', '앞으로', 'fwd'], ['▶', '오른쪽', 'right'], ['⤒', '위로', 'upY'], ['⤓', '아래로', 'downY'], ['⟲', '왼쪽으로 15° 돌리기', 'rotL'], ['⟳', '오른쪽으로 15° 돌리기', 'rotR']].forEach(([t, l, k]) => B_(t, l, OPS[k]));
       const sz = row('ops sz'); [['가로', 'w'], ['높이', 'h'], ['깊이', 'd']].filter(x => !(x[1] === 'd' && selG.every(p => p.s === 'img'))).forEach(([nm, a]) => { const g = document.createElement('span'); g.className = 'szr'; const l = document.createElement('small'); l.textContent = nm; const m = chip('－', false, OPS[a + 'M']), pl = chip('＋', false, OPS[a + 'P']); m.setAttribute('aria-label', nm + ' 줄이기'); pl.setAttribute('aria-label', nm + ' 늘리기'); g.append(l, m, pl); sz.appendChild(g); });
       if (selG.some(p => p.s === 'img')) { const im = row('ops act'); const fr = chip(p0.fr ? '🖼️ 액자 테두리 끄기' : '🖼️ 액자 테두리 켜기', !!p0.fr, OPS.frame); const fc = chip(p0.bb ? '🔄 항상 나를 보기 끄기' : '🔄 항상 나를 보기', !!p0.bb, OPS.face); im.append(fr, fc); }
-      const ac = row('ops act'); [[p0.s === 'img' ? '🎨 액자 색 칠하기' : '🎨 지금 색 칠하기', OPS.color], ['⧉ 복제', OPS.dup], ['📦 내 아이템으로 저장', OPS.save, 'sv'], ['🗑 지우기', OPS.del, 'del']].forEach(([t, fn, c]) => { const b = chip(t, false, fn, c || ''); ac.appendChild(b); });
+      { const sc = row('ops act'); const a_ = chip('🔍− 비율 유지 작게', false, OPS.sM), b_ = chip('🔍＋ 비율 유지 크게', false, OPS.sP); sc.append(a_, b_);
+        if (selG.some(p => p.s === 'glb')) { const so = chip(p0.sol ? '🚶 밟기·부딪힘 끄기' : '🚶 밟기·부딪힘 켜기', !!p0.sol, OPS.sol); so.title = '켜면 모델 크기만큼의 상자로 밟고 부딪혀요'; sc.appendChild(so); } }
+      const ac = row('ops act'); [[p0.s === 'img' ? '🎨 액자 색 칠하기' : '🎨 지금 색 칠하기', OPS.color], ['⧉ 복제', OPS.dup], ['📦 내 아이템으로 저장', OPS.save, 'sv'], ['⬇ GLB 내보내기', OPS.exp], ['🗑 지우기', OPS.del, 'del']].filter(x => !(x[1] === OPS.color && selG.every(p => p.s === 'glb'))).forEach(([t, fn, c]) => { const b = chip(t, false, fn, c || ''); ac.appendChild(b); });
     }
+    $('bdGlb').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; (async () => { for (const f of fs) await addModel(f); })(); });
     $('bdFile').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; (async () => { for (const f of fs) await addAsset(f); })(); });
     $('bdUndo').addEventListener('click', doUndo); $('bdRedo').addEventListener('click', doRedo);
     $('bdTop').addEventListener('click', () => toggleTop()); $('bdDone').addEventListener('click', () => close(true));
@@ -4473,7 +4585,7 @@ const ROOM = (() => {
       if (c && e.code === 'KeyY') { e.preventDefault(); doRedo(); return true; }
       if (c && e.code === 'KeyD') { e.preventDefault(); OPS.dup(); return true; }
       if (e.code === 'Escape' || e.code === 'KeyB') { if (selG.length) { selG = []; drawSel(); } else close(true); return true; }
-      const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].indexOf(e.code); if (n >= 0) { setTool(TOOLS[n][0]); return true; }
+      const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7'].indexOf(e.code); if (n >= 0) { setTool(TOOLS[n][0]); return true; }
       if (e.code === 'KeyT') { toggleTop(); return true; }
       if (selG.length) {
         const M = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'back', ArrowDown: 'fwd', PageUp: 'upY', PageDown: 'downY', KeyR: e.shiftKey ? 'rotL' : 'rotR', Delete: 'del', Backspace: 'del' };
