@@ -693,24 +693,59 @@ body.rmbuild #bdPanel.on{display:block;position:fixed;right:12px;top:76px;width:
 #reReset{font:13px Jua,sans-serif;border:0;border-radius:10px;background:#fff0f0;color:#c92a2a;min-height:38px;padding:0 10px;cursor:pointer;white-space:nowrap}#reReset.arm{background:#ff6b6b;color:#fff}
 @media(max-width:700px){#reReset{font-size:12px;min-height:34px;padding:0 8px}}
 #bdPanel .spec{background:#f3f0ff;border-radius:8px;padding:6px 8px;color:#5f3dc4!important}#bdPanel .spec b{font-weight:400;color:#2b2140}#bdPanel .it i.dl{top:auto;bottom:2px;right:6px;font-size:13px;opacity:.85}#bdPanel .up.exp{border-color:#4fb8ee;background:#e7f5ff;color:#1864ab;margin-top:8px;font-size:13px}
+
+/* 상단 바: 🏠 광장 맨 앞 고정 · 🎮 게임 */
+#gbar .gk,#crWal .sub.kern{display:none!important}
+#gGameBtn{display:none}body.crew.lobby #gGameBtn{display:inline-block}body:not(.lobby) #gGames{display:none!important}
+#gGameBtn{background:#7c8cf8;color:#fff;padding:0 12px;box-shadow:0 3px 0 #5a66d0}#gGameBtn.on{background:#2b2140;box-shadow:none}
+body.closet #gGames,body.closet #psPanel{display:none!important}
+#gGames,#psPanel{display:none;position:fixed;top:76px;left:14px;width:min(420px,calc(100% - 28px));max-height:calc(100% - 100px);overflow:auto;z-index:9;padding:12px}#gGames.on,#psPanel.on{display:block}
+#gGames .gh,#psPanel .gh{display:flex;align-items:center;margin-bottom:8px}#gGames .gh b,#psPanel .gh b{flex:1;font-weight:400;font-size:18px}
+#gGames .x,#psPanel .x{width:38px;height:38px;border:0;border-radius:10px;background:#f4eef5;font:16px Jua,sans-serif;cursor:pointer}
+#gGameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+#gGameGrid button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:14px Jua,sans-serif;border:0;border-radius:14px;background:#f4eef5;color:#2b2140;padding:10px 10px 30px;min-height:118px;cursor:pointer;border-top:5px solid var(--c)}
+#gGameGrid button:hover{background:#ffe3ee}#gGameGrid .ic{font-size:28px;line-height:1}#gGameGrid b{font-weight:400;font-size:15px;margin-top:4px}#gGameGrid small{font-size:11px;color:#7a6f8c;line-height:1.3}
+#gGameGrid em{position:absolute;left:10px;bottom:8px;font-style:normal;font-size:12px;background:var(--c);color:#fff;border-radius:8px;padding:2px 9px}#gGameGrid button.here{opacity:.6;cursor:default}
+#gGames .gnote{margin:8px 2px 0;font-size:11px;color:#9a90ab}
+/* 레이블 하우스 격자 타일 */
+#lbList .xl-t{display:flex;align-items:center;gap:6px}#lbList .xl-t span{flex:1}#lbStyle{border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;min-width:36px;min-height:32px;font-size:16px;cursor:pointer}#lbStyle:hover{background:rgba(255,111,160,.35)}
+#lbRows .lbGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#lbRows .tile{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:6px;min-height:0;border-radius:14px;text-align:left}
+#lbRows .tile .pv{position:relative;display:block;height:78px;border-radius:10px;overflow:hidden;border:2px solid var(--c,#ffd45a);background:linear-gradient(var(--w,#2b2140) 0 62%,var(--f,#3a3445) 62% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#lbRows .tile .scr{position:absolute;left:24%;right:24%;top:12%;height:30%;border-radius:4px;background:var(--c);opacity:.55}
+#lbRows .tile .stg{position:absolute;left:14%;right:14%;top:58%;height:13%;border-radius:3px;background:var(--c)}
+#lbRows .tile .cr{position:absolute;left:0;right:0;top:40%;display:flex;justify-content:center;gap:9px}#lbRows .tile .cr i{width:11px;height:15px;border-radius:4px 4px 2px 2px;border:1.5px solid #2b2140;flex:none}
+#lbRows .tile .bd{position:absolute;left:4px;top:4px;display:flex;gap:3px;margin:0}#lbRows .tile .bd em{font-size:9px;line-height:14px}
+#lbRows .tile>b{font-weight:400;font-size:14px;color:#fff;background:none;padding:2px 2px 0;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lbRows .tile>small{font-size:10.5px;color:#a9a3c8;padding:0 2px;line-height:1.25}
+#lbRows .tile.mk .pv{border-style:dashed;background:rgba(255,212,90,.08);display:flex;align-items:center;justify-content:center}#lbRows .tile .plus{font-style:normal;font-size:30px;color:#ffd45a;width:auto;height:auto;background:none}
+/* 광장 스타일 */
+#skyP{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .4s}
+#psBody h4{margin:10px 0 5px;font-weight:400;font-size:14px;color:#7a6f8c}#psBody h4 b{font-weight:400;color:#e64980}
+#psBody .chips{display:flex;flex-wrap:wrap;gap:5px}#psBody .chips button,#psBody .foot button{font:13px Jua,sans-serif;border:0;border-radius:10px;background:#f4eef5;color:#2b2140;min-height:36px;padding:0 10px;cursor:pointer}#psBody .chips button.on{background:#2b2140;color:#fff}
+#psBody .sws{display:flex;flex-wrap:wrap;gap:6px}#psBody .sws button{width:30px;height:30px;border-radius:9px;border:2px solid rgba(43,33,64,.18);cursor:pointer;padding:0}#psBody .sws button.on{border-color:#2b2140;box-shadow:0 0 0 2px #fff,0 0 0 4px #2b2140}
+#psBody input[type=range]{width:100%;accent-color:#e64980}#psBody .foot{display:flex;align-items:center;gap:8px;margin-top:10px}#psBody .foot small{font-size:11px;color:#9a90ab}
+@media(max-width:700px){#gGames,#psPanel{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:60%}#gGameBtn span{display:none}#gGameBtn{width:40px;padding:0}#gGameGrid{grid-template-columns:repeat(3,1fr)}#gGameGrid button{min-height:104px;padding:8px 8px 28px}#gGameGrid small{display:none}
+ #lbRows .tile .pv{height:56px}#lbRows .tile>small{display:none}}
 </style>
 </head>
 <body>
-<div id="sky"></div><div id="sky2"></div><div id="sky3"></div>
+<div id="sky"></div><div id="sky2"></div><div id="sky3"></div><div id="skyP"></div>
 <div id="load">냥치가 섬을 쌓는 중…</div>
 <canvas id="gl" tabindex="0"></canvas>
-<div id="gbar" class="card"><button id="gmBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="gmenu">☰</button><div class="gt"><b>냥치 3D 월드</b><span id="gMode">투네 광장</span></div><span class="gk" title="강냉이">🍿<b id="gKern">0</b></span><button id="gHome" title="투네 광장으로">🏠<span> 광장</span></button></div>
+<div id="gbar" class="card"><button id="gHome" title="투네 광장으로">🏠<span> 광장</span></button><button id="gmBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="gmenu">☰</button><div class="gt"><b>냥치 3D 월드</b><span id="gMode">투네 광장</span></div><span class="gk" hidden><b id="gKern">0</b></span><button id="gGameBtn" aria-expanded="false" aria-controls="gGames" title="게임 모드">🎮<span> 게임</span></button></div>
+<div id="gGames" class="card" role="dialog" aria-label="게임 모드"><div class="gh"><b>🎮 게임 모드</b><button id="gGamesX" class="x" aria-label="게임 메뉴 닫기">✕</button></div><div id="gGameGrid"></div><p class="gnote">강냉이로 즐기는 미니게임이에요 · 남은 강냉이는 ☰ 메뉴에서 확인해요</p></div>
+<div id="psPanel" class="card" role="dialog" aria-label="광장 스타일"><div class="gh"><b>🎨 광장 스타일</b><button id="psX" class="x" aria-label="광장 스타일 닫기">✕</button></div><div id="psBody"></div></div>
 <div id="gDim"></div>
 <nav id="gmenu" class="card" aria-label="전역 메뉴"><div class="gh"><b>냥치 3D 월드</b><button id="gmX" class="x" aria-label="메뉴 닫기">✕</button></div>
   <div class="gkr"><span>🍿 강냉이 <b id="gmKern">0</b></span><button id="gFree">무료로 +100 받기</button></div>
-  <h3>어디로 갈까요?</h3>
-  <div class="gmv"><button data-go="crew"><span>🏠</span><b style="font-weight:400">투네 광장</b><small>레이블 하우스 · 게임 문</small><em>이동</em></button><button data-go="island"><span>🏝️</span><b style="font-weight:400">블록섬</b><small>슈팅 · 강냉이 줍기</small><em>이동</em></button><button data-go="stairs"><span>🪜</span><b style="font-weight:400">하늘 계단</b><small>타이밍 기록 도전</small><em>이동</em></button><button data-go="slot"><span>🍒</span><b style="font-weight:400">냥냥 럭키 슬롯</b><small>3릴 슬롯 · 세븐 3개 ×450</small><em>이동</em></button><button data-go="pachi"><span>🎰</span><b style="font-weight:400">냥냥 구슬 오락기</b><small>구슬 물리 · 추첨 · 대당첨 피버</small><em>이동</em></button><button data-go="rlgl"><span>🌸</span><b style="font-weight:400">냥냥 무궁화</b><small>30인 생존 · 무궁화 꽃이 피었습니다</small><em>이동</em></button><button data-go="kart"><span>🏁</span><b style="font-weight:400">냥냥 카트</b><small>카트 레이스 응원 · 1착 맞히기</small><em>이동</em></button><button data-go="fish"><span>🎣</span><b style="font-weight:400">냥 낚시터</b><small>입질 읽고 챔질 · 도감</small><em>이동</em></button></div>
+  <h3>🎮 게임 모드</h3>
+  <div class="gmv"><button data-go="island"><span>🏝️</span><b style="font-weight:400">블록섬</b><small>슈팅 · 강냉이 줍기</small><em>이동</em></button><button data-go="stairs"><span>🪜</span><b style="font-weight:400">하늘 계단</b><small>타이밍 기록 도전</small><em>이동</em></button><button data-go="slot"><span>🍒</span><b style="font-weight:400">냥냥 럭키 슬롯</b><small>3릴 슬롯 · 세븐 3개 ×450</small><em>이동</em></button><button data-go="pachi"><span>🎰</span><b style="font-weight:400">냥냥 구슬 오락기</b><small>구슬 물리 · 추첨 · 대당첨 피버</small><em>이동</em></button><button data-go="rlgl"><span>🌸</span><b style="font-weight:400">냥냥 무궁화</b><small>30인 생존 · 무궁화 꽃이 피었습니다</small><em>이동</em></button><button data-go="kart"><span>🏁</span><b style="font-weight:400">냥냥 카트</b><small>카트 레이스 응원 · 1착 맞히기</small><em>이동</em></button><button data-go="fish"><span>🎣</span><b style="font-weight:400">냥 낚시터</b><small>입질 읽고 챔질 · 도감</small><em>이동</em></button></div>
   <h3>내 캐릭터</h3>
   <div class="gbt"><button id="gCloset">👕 꾸미기</button><button id="gDex">🃏 포토카드 도감</button><button id="gBadge">🏅 배지판</button><button id="gCash">💳 캐시 +5만</button></div>
   <h3>크리에이터</h3>
   <div class="gbt"><button id="gRoom">👑 내 방 만들기</button><button id="gRoomEd">🛠️ 내 방 꾸미기</button></div>
   <h3>설정</h3>
-  <div class="gbt"><button id="gTts" aria-pressed="true">🔊 음성 읽기 켬</button><button id="gFold">📐 카드 접기</button></div>
+  <div class="gbt"><button id="gPlaza">🎨 광장 스타일</button><button id="gTts" aria-pressed="true">🔊 음성 읽기 켬</button><button id="gFold">📐 카드 접기</button></div>
   <h3>조작법</h3><p id="gHelp"></p></nav>
 <button id="emoTog" aria-label="응원 이모트 열기" aria-expanded="false">😊</button>
 <div id="hud" class="card">
@@ -720,7 +755,7 @@ body.rmbuild #bdPanel.on{display:block;position:fixed;right:12px;top:76px;width:
 <div id="pop" class="card"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="9" cy="11" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="17" cy="10" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="13" cy="17" r="6" fill="#ffe08a" stroke="#e9b949" stroke-width="2"/></svg>강냉이 <b id="cnt">0 / 0</b></div>
 <button id="modeBtn">하늘 계단 M</button>
 <button id="crewBtn">후원 광장 B</button>
-<button id="closetBtn">👕 꾸미기 C · 🍿<b id="isKern">0</b></button>
+<button id="closetBtn">👕 꾸미기 C<b id="isKern" hidden>0</b></button>
 <div id="map" class="card"><canvas id="mm" width="144" height="144"></canvas></div>
 <div id="hpc" class="card"><div class="row"><span>냥치 체력</span><b id="hpt">100</b></div><div id="hpbar"><i id="hpi"></i></div>
   <div class="row"><span>웨이브 <b id="wave">-</b></span><span>처치 <b id="kills">0</b></span><span>점수 <b id="score">0</b></span></div></div>
@@ -742,7 +777,7 @@ body.rmbuild #bdPanel.on{display:block;position:fixed;right:12px;top:76px;width:
 <div id="stBtns"><button id="stTurn">방향 바꾸기<kbd>F · ←</kbd></button><button id="stUp">오르기<kbd>J · →</kbd></button></div>
 <div id="bubbles"></div>
 <div id="crWal" class="card"><div class="sub"><span>내 캐시</span><span>닉네임 <b id="crNick">냥치</b></span></div><div class="big"><span id="crCash">0</span><small> 캐시</small></div>
-  <div class="sub kern"><span>강냉이 <b id="crKern">0</b></span><span>바닥에서 주워요</span></div>
+  <div class="sub kern" hidden><span>강냉이 <b id="crKern">0</b></span><span>바닥에서 주워요</span></div>
   <div class="btns"><button id="crCloset">👕 꾸미기</button><button id="crDex">🃏 포토카드 도감</button><button id="crBadge">🏅 배지판</button><button id="crCharge">테스트 충전 +5만</button><button id="crTts" aria-pressed="true">음성 읽기 켬</button><button id="crHome">섬으로 B</button></div></div>
 <div id="crRank" class="card"><div class="xl-t"><span id="crRankT">투네 크루 후원 순위</span><em>● LIVE</em></div>
   <table class="xl"><thead><tr><th class="w0"></th><th class="w1">A</th><th>B</th><th class="w3">C</th><th class="w4 d">D</th></tr>
@@ -750,7 +785,7 @@ body.rmbuild #bdPanel.on{display:block;position:fixed;right:12px;top:76px;width:
   <p class="xl-f">줄을 누르면 후원 창이 열려요</p></div>
 <div id="crHelp" class="card"><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>드래그</kbd>시점</span><span><kbd>E</kbd>입장 · 후원</span><span><kbd>클릭</kbd>이동 · 크루 선택</span><span><kbd>B</kbd>나가기</span></div>
 <button id="crPrompt" class="card"></button>
-<div id="lbList" class="card"><div class="xl-t"><span>투네 광장</span><em id="lbCnt">-</em></div><input id="lbSearch" type="search" placeholder="레이블·크루 검색 (초성도 돼요)" autocomplete="off" aria-label="레이블·크루 검색"><div id="lbRows"></div><p class="xl-f">문을 누르면 걸어가요 · 목록은 바로 입장 · 신규·방송 중 순</p></div>
+<div id="lbList" class="card"><div class="xl-t"><span>🏠 레이블 하우스</span><em id="lbCnt">-</em><button id="lbStyle" title="광장 스타일 바꾸기" aria-label="광장 스타일">🎨</button></div><input id="lbSearch" type="search" placeholder="레이블·크루 검색 (초성도 돼요)" autocomplete="off" aria-label="레이블·크루 검색"><div id="lbRows"></div><p class="xl-f">동쪽 갤러리에 방마다 큐브로 진열돼 있어요 · 카드를 누르면 바로 입장</p></div>
 <div id="crAlert" class="card" aria-live="polite"><svg width="40" height="40" viewBox="0 0 26 26"><circle cx="9" cy="11" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="17" cy="10" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="13" cy="17" r="6" fill="#ffe08a" stroke="#e9b949" stroke-width="2"/></svg><div><div class="who" id="alWho"></div><div class="amt" id="alAmt"></div><div class="msg" id="alMsg"></div></div></div>
 <div id="emoteBar" class="card" aria-label="응원 이모트"></div>
 <div id="cheerCard" class="card"><div class="row"><span>응원 게이지</span><b id="chTxt">0%</b></div><div class="bar"><i id="chBar"></i></div>
@@ -2160,7 +2195,7 @@ function crewTap(x, y) {
   if (ROOM.tap(x, y)) return;
   ray.setFromCamera(v2.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), camera); ray.near = 0; ray.far = 200;
   if (crScene === 'house') { const h = ray.intersectObjects(crews.map(c => c.hb), false)[0]; if (h) { openPanel(h.object.userData.cr); return; } }
-  else { const h = ray.intersectObjects(DOORS.map(l => l.pl), false)[0]; if (h) { const lb = DOORS.find(l => l.pl === h.object); setMove(lb.padPos.x, lb.padPos.z); return; } }
+  else { const h = ray.intersectObjects(DOORS.map(l => l.hit || l.pl), false)[0]; if (h) { const lb = DOORS.find(l => (l.hit || l.pl) === h.object); if (lb.gal && !inGallery(P.x, P.z)) warpToDoor(lb); else setMove(lb.padPos.x, lb.padPos.z); return; } }
   const pt = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3()); if (pt) setMove(pt.x, pt.z);
 }
 /* 크루 광장 (로비): 레이블 문으로 입장 */
@@ -2179,6 +2214,7 @@ const marker = new T.Mesh(new T.RingGeometry(.25, .4, 32), new T.MeshBasicMateri
 marker.rotation.x = -Math.PI / 2; marker.visible = false; scene.add(marker);
 function setMove(x, z) {
   if (crScene === 'house') { x = Math.max(CB.x - 15.5, Math.min(CB.x + 15.5, x)); z = Math.max(CB.z - 3.8, Math.min(CB.z + 15.5, z)); }
+  else if (inGallery(x, z)) { x = LBY.x + Math.max(GAL_X0, Math.min(GAL_X1, x - LBY.x)); z = LBY.z + Math.max(-GAL_Z, Math.min(GAL_Z, z - LBY.z)); }
   else { const ox = x - LBY.x, oz = z - LBY.z, d = Math.hypot(ox, oz) || 1, k = Math.max(3, Math.min(17.2, d)) / d; x = LBY.x + ox * k; z = LBY.z + oz * k; }
   moveTarget = { x, z, t: 0 }; marker.position.set(x, .06, z); marker.visible = true; marker.scale.setScalar(1.8);
 }
@@ -2188,24 +2224,25 @@ const norm = s_ => s_.replace(/\s+/g, '').toLowerCase();
 const qHit = (q, s_) => { const n = norm(s_); return n.includes(q) || cho(n).includes(q); };
 function badgesOf(lb) { const b = [], mk = (t, bg, fg = '#fff') => b.push({ t, bg, fg }); if (lb.mine) mk('👑 내 방', '#ffd45a', '#2b2140');
   if (lb === todayLb) mk('★ 오늘', '#ffd45a', '#2b2140'); if (lb.hot) mk('🔥 지금 뜨는', '#ff6b5a'); if (lb.isNew) mk('NEW', '#7ed957', '#123018'); if (lb.live) mk('● LIVE', '#e0453a'); if (lb.event) mk('이벤트', '#9b7bff'); return b; }
+const LOOK = { rings: [], bulbs: [], glows: [], floors: [] };
 {
   const ft = tex('#141a33', .06, g => px(g, '#222b52', [[0, 0, 16, 1], [0, 0, 1, 16]]));
   ft.wrapS = ft.wrapT = T.RepeatWrapping; ft.repeat.set(20, 20);
   const floor = new T.Mesh(new T.CylinderGeometry(19, 19, 1, 48), new T.MeshLambertMaterial({ map: ft }));
-  floor.position.set(LBY.x, -.5, LBY.z); floor.receiveShadow = true; lobbyGroup.add(floor);
+  floor.position.set(LBY.x, -.5, LBY.z); floor.receiveShadow = true; lobbyGroup.add(floor); LOOK.floors.push([floor, 20]);
   [[8.6, 9, 0x7c8cf8, .55], [PAD_R + 1.9, PAD_R + 2.1, 0xff6fa0, .35]].forEach(([a, b, c, o]) => {
     const r = new T.Mesh(new T.RingGeometry(a, b, 72), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: T.DoubleSide }));
-    r.rotation.x = -Math.PI / 2; r.position.set(LBY.x, .03, LBY.z); lobbyGroup.add(r);
+    r.rotation.x = -Math.PI / 2; r.position.set(LBY.x, .03, LBY.z); lobbyGroup.add(r); LOOK.rings.push(r);
   });
   const base = new T.Mesh(new T.CylinderGeometry(2.2, 2.5, .7, 24), L(0x2b2140)); base.position.set(LBY.x, .35, LBY.z); base.castShadow = base.receiveShadow = true; lobbyGroup.add(base);
-  const rim = new T.Mesh(new T.CylinderGeometry(2.25, 2.25, .12, 24), new T.MeshBasicMaterial({ color: 0xff6fa0 })); rim.position.set(LBY.x, .72, LBY.z); lobbyGroup.add(rim);
+  const rim = new T.Mesh(new T.CylinderGeometry(2.25, 2.25, .12, 24), new T.MeshBasicMaterial({ color: 0xff6fa0 })); rim.position.set(LBY.x, .72, LBY.z); lobbyGroup.add(rim); LOOK.rim = rim;
   for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, post = new T.Mesh(new T.BoxGeometry(.18, 2.4, .18), L(0x2b2140)); post.position.set(LBY.x + Math.sin(a) * 18, 1.2, LBY.z + Math.cos(a) * 18); lobbyGroup.add(post);
     const bulb = new T.Mesh(new T.BoxGeometry(.4, .4, .4), new T.MeshBasicMaterial({ color: 0xfff2a8 })); bulb.position.set(post.position.x, 2.55, post.position.z); lobbyGroup.add(bulb);
-    const gl = glow(0xffe08a, 1.6, glowTex, true, .5); gl.position.copy(bulb.position); lobbyGroup.add(gl); }
+    const gl = glow(0xffe08a, 1.6, glowTex, true, .5); gl.position.copy(bulb.position); lobbyGroup.add(gl); LOOK.bulbs.push(bulb); LOOK.glows.push(gl); }
 }
 const holo = new T.Group(); holo.position.set(LBY.x, 3, LBY.z); lobbyGroup.add(holo);
 { const g = new T.Mesh(new T.OctahedronGeometry(.9), new T.MeshBasicMaterial({ color: 0xff6fa0, transparent: true, opacity: .85 })); holo.add(g); holo.userData.gem = g;
-  holo.add(glow(0xff6fa0, 4, glowTex, true, .6));
+  LOOK.hglow = glow(0xff6fa0, 4, glowTex, true, .6); holo.add(LOOK.hglow); LOOK.gem = g;
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g2 = c.getContext('2d'), t = new T.CanvasTexture(c);
   const draw = () => { g2.clearRect(0, 0, 512, 128); g2.fillStyle = 'rgba(11,15,31,.75)'; rr(g2, 6, 10, 500, 108, 40); g2.fill(); g2.strokeStyle = '#ff6fa0'; g2.lineWidth = 5; rr(g2, 6, 10, 500, 108, 40); g2.stroke();
     g2.fillStyle = '#fff'; g2.font = '58px Jua, sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('투네 광장', 256, 66); t.needsUpdate = true; };
@@ -2218,26 +2255,68 @@ function portalTex(col) {
   for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.3 + rnd() * .6})`; g.fillRect(rnd() * 128, rnd() * 256, 2, 2); }
   return new T.CanvasTexture(c);
 }
+/* 레이블 하우스 갤러리: 광장 동쪽 통로 너머, 방마다 미니어처 큐브로 격자 진열 */
+const GAL_X0 = 20.8, GAL_X1 = 45, GAL_Z = 11.6, CUBE_W = 4.4, CUBE_H = 3.4, CUBE_D = 3.6;
+const GSLOT = [[24.5, -6.5], [30.5, -6.5], [36.5, -6.5], [42.5, -6.5], [24.5, 6.5], [30.5, 6.5], [36.5, 6.5], [42.5, 6.5]];
+const inGallery = (x, z) => { const ox = x - LBY.x, oz = z - LBY.z; return ox >= GAL_X0 - .2 && ox <= GAL_X1 + .2 && Math.abs(oz) <= GAL_Z + .2; };
+function galPush() {
+  const r = .32, hx = (CUBE_W + .5) / 2, hz = (CUBE_D + .5) / 2;
+  GSLOT.forEach(([sx, sz]) => { const lx = P.x - LBY.x - sx, lz = P.z - LBY.z - sz; if (Math.abs(lx) < hx + r && Math.abs(lz) < hz + r) {
+    const px_ = hx + r - Math.abs(lx), pz_ = hz + r - Math.abs(lz); if (px_ < pz_) P.x += Math.sign(lx || 1) * px_; else P.z += Math.sign(lz || 1) * pz_; } });
+}
+{
+  const gt = tex('#141a33', .06, g => px(g, '#222b52', [[0, 0, 16, 1], [0, 0, 1, 16]])); gt.wrapS = gt.wrapT = T.RepeatWrapping; gt.repeat.set(13, 13);
+  const fm = new T.MeshLambertMaterial({ map: gt }), hx = LBY.x + (GAL_X0 + GAL_X1) / 2;
+  const hall = new T.Mesh(new T.BoxGeometry(GAL_X1 - GAL_X0 + 1.4, 1, GAL_Z * 2 + 1.4), fm); hall.position.set(hx, -.5, LBY.z); hall.receiveShadow = true; lobbyGroup.add(hall); LOOK.floors.push([hall, 13, gt]);
+  const wt = gt.clone(); wt.needsUpdate = true; wt.repeat.set(3, 2); const wm = new T.MeshLambertMaterial({ map: wt });
+  const walk = new T.Mesh(new T.BoxGeometry(6.4, 1, 4.6), wm); walk.position.set(LBY.x + 18, -.49, LBY.z); walk.receiveShadow = true; lobbyGroup.add(walk); LOOK.floors.push([walk, 3, wt]);
+  // 가운데 통로 카펫과 빛 띠
+  const carpet = new T.Mesh(new T.BoxGeometry(GAL_X1 - GAL_X0, .02, 4.2), new T.MeshLambertMaterial({ color: 0x2b2140 })); carpet.position.set(hx, .01, LBY.z); lobbyGroup.add(carpet); LOOK.carpet = carpet;
+  [-2.2, 2.2].forEach(z => { const st = new T.Mesh(new T.BoxGeometry(GAL_X1 - GAL_X0 + 6, .03, .12), new T.MeshBasicMaterial({ color: 0xff6fa0 })); st.position.set(hx - 3, .02, LBY.z + z); lobbyGroup.add(st); LOOK.rings.push(st); });
+  // 입구 아치
+  const dk = L(0x2b2140); [-2.6, 2.6].forEach(z => { part(.4, 4.6, .4, dk, LBY.x + 20.6, 2.3, LBY.z + z, lobbyGroup); const gl = glow(0xffe08a, 1.4, glowTex, true, .5); gl.position.set(LBY.x + 20.6, 4.8, LBY.z + z); lobbyGroup.add(gl); LOOK.glows.push(gl); });
+  part(.5, .5, 5.8, dk, LBY.x + 20.6, 4.75, LBY.z, lobbyGroup); const ab = part(.54, .14, 5.84, new T.MeshBasicMaterial({ color: 0xff6fa0 }), LBY.x + 20.6, 4.5, LBY.z, lobbyGroup); LOOK.rings.push(ab);
+  const sc = document.createElement('canvas'); sc.width = 512; sc.height = 128; const sg = sc.getContext('2d'), stx = new T.CanvasTexture(sc);
+  const dr = () => { sg.clearRect(0, 0, 512, 128); sg.fillStyle = 'rgba(11,15,31,.85)'; rr(sg, 6, 14, 500, 100, 36); sg.fill(); sg.strokeStyle = '#ffd45a'; sg.lineWidth = 5; rr(sg, 6, 14, 500, 100, 36); sg.stroke(); sg.fillStyle = '#fff'; sg.font = '50px Jua, sans-serif'; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillText('🏠 레이블 하우스 갤러리', 256, 66); stx.needsUpdate = true; };
+  dr(); if (document.fonts) document.fonts.load('50px Jua').then(dr).catch(() => {});
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: stx })); sp.scale.set(5.2, 1.3, 1); sp.position.set(LBY.x + 20.6, 6, LBY.z); lobbyGroup.add(sp);
+  // 뒤쪽 벽과 낮은 난간
+  part(.4, 5, GAL_Z * 2 + 1.4, dk, LBY.x + GAL_X1 + .9, 2.5, LBY.z, lobbyGroup);
+  [-1, 1].forEach(sd => { part(GAL_X1 - GAL_X0 + 1.4, .5, .2, dk, hx, .25, LBY.z + sd * (GAL_Z + .7), lobbyGroup); for (let k = 0; k < 7; k++) { const b = new T.Mesh(new T.BoxGeometry(.3, .3, .3), new T.MeshBasicMaterial({ color: 0xfff2a8 })); b.position.set(LBY.x + GAL_X0 + k * 4, .6, LBY.z + sd * (GAL_Z + .7)); lobbyGroup.add(b); LOOK.bulbs.push(b); } });
+  // 빈 자리 받침
+  GSLOT.forEach(([sx, sz]) => { part(CUBE_W + .5, .3, CUBE_D + .5, dk, LBY.x + sx, .15, LBY.z + sz, lobbyGroup); const ln = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(CUBE_W, CUBE_H, CUBE_D)), new T.LineDashedMaterial({ color: 0x5a5480, dashSize: .25, gapSize: .2 })); ln.computeLineDistances(); ln.position.set(LBY.x + sx, .3 + CUBE_H / 2, LBY.z + sz); lobbyGroup.add(ln); });
+}
 function buildLabelPortal(lb, i) {
-  const a = (lb.mine ? 60 : [-30, 30, 90, 150, -150, -90][i]) * Math.PI / 180, RR_ = lb.mine ? 16.4 : PORTAL_R, g = new T.Group();
-  g.position.set(LBY.x + Math.sin(a) * RR_, 0, LBY.z - Math.cos(a) * RR_); g.lookAt(LBY.x, 0, LBY.z); lobbyGroup.add(g);
-  const dark = L(0x2b2140), col = L(new T.Color(lb.col).getHex());
-  [-1.75, 1.75].forEach(x => { part(.5, 4.6, .5, dark, x, 2.3, 0, g); part(.56, .2, .56, col, x, 4.5, 0, g); part(.56, .2, .56, col, x, .1, 0, g); });
-  part(4.2, .5, .6, dark, 0, 4.85, 0, g); part(4.24, .14, .64, col, 0, 4.62, 0, g);
+  const used = new Set(LABELS.filter(l => l !== lb && l.portal && l.portal.parent && l.slot != null).map(l => l.slot));
+  let si = lb.mine ? 7 : i; if (si == null || si < 0 || si > 7 || used.has(si)) si = [...Array(8).keys()].find(k => !used.has(k)); if (si == null) si = 7; lb.slot = si;
+  const [sx, sz] = GSLOT[si], face = sz < 0 ? 1 : -1, g = new T.Group();
+  g.position.set(LBY.x + sx, 0, LBY.z + sz); g.rotation.y = face > 0 ? 0 : Math.PI; lobbyGroup.add(g);
+  const ss = STAGESET[skin(lb)] || { wall: 0x2b2140, floor: 0x3a3445 }, colH = new T.Color(lb.col).getHex(), col = L(colH), dark = L(0x2b2140), y0 = .3, W = CUBE_W, H = CUBE_H, D = CUBE_D;
+  // 미니어처 방: 바닥 · 뒷벽 · 옆벽 · 무대
+  part(W, .08, D, L(ss.floor), 0, y0 + .04, 0, g); part(W, H, .1, L(ss.wall), 0, y0 + H / 2, -D / 2 + .05, g);
+  [-1, 1].forEach(x => part(.08, H * .45, D, L(ss.wall), x * (W / 2 - .04), y0 + H * .225, 0, g));
+  part(W * .72, .28, 1.1, col, 0, y0 + .22, -D / 2 + .7, g); part(W * .72, .04, .06, new T.MeshBasicMaterial({ color: 0xfff2a8 }), 0, y0 + .37, -D / 2 + 1.25, g);
+  const scr = new T.Mesh(new T.PlaneGeometry(W * .55, H * .32), new T.MeshBasicMaterial({ color: new T.Color(lb.col).lerp(new T.Color(0xffffff), .35) })); scr.position.set(0, y0 + H * .66, -D / 2 + .11); g.add(scr);
+  // 크루 미니어처 (최대 3명)
+  const minis = lb.members.slice(0, 3).map((mm, k, arr) => { const [bid, , , , tint] = mm, ck = CH[bid];
+    const r = buildChar(bid, tint ? Object.assign({}, ck.pal, { body: tint, arm: tint, leg: ck.pal.leg === ck.pal.body ? tint : ck.pal.leg }) : null);
+    const hold = new T.Group(); hold.position.set((k - (arr.length - 1) / 2) * .95, y0 + .36, -D / 2 + .75); r.root.scale.setScalar(.42); hold.add(r.root); g.add(hold); return r; });
+  // 유리 큐브 · 네온 모서리
+  const glass = new T.Mesh(new T.BoxGeometry(W, H, D), new T.MeshBasicMaterial({ color: colH, transparent: true, opacity: .07, depthWrite: false, side: T.DoubleSide })); glass.position.y = y0 + H / 2; g.add(glass);
+  const edge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(W, H, D)), new T.LineBasicMaterial({ color: colH })); edge.position.y = y0 + H / 2; g.add(edge);
+  // 앞쪽 문 (빛나는 입구) · 발판
   const pm = new T.MeshBasicMaterial({ map: portalTex(lb.col), transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
-  const pl = new T.Mesh(new T.PlaneGeometry(3, 4.2), pm); pl.position.set(0, 2.2, 0); g.add(pl);
-  const pad = new T.Mesh(new T.CircleGeometry(1.5, 32), new T.MeshBasicMaterial({ color: new T.Color(lb.col), transparent: true, opacity: .35 })); pad.rotation.x = -Math.PI / 2; pad.position.set(0, .04, PORTAL_R - PAD_R); g.add(pad);
+  const pl = new T.Mesh(new T.PlaneGeometry(1.5, 2.3), pm); pl.position.set(0, y0 + 1.15, D / 2 + .02); g.add(pl);
+  const PADZ = D / 2 + 1.5, pad = new T.Mesh(new T.CircleGeometry(1.1, 32), new T.MeshBasicMaterial({ color: new T.Color(lb.col), transparent: true, opacity: .35 })); pad.rotation.x = -Math.PI / 2; pad.position.set(0, .04, PADZ); g.add(pad);
   const pc = document.createElement('canvas'); pc.width = 512; pc.height = 250;
-  const plate = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(pc) })); plate.scale.set(4.4, 2.15, 1); plate.position.set(0, 6.5, 0); g.add(plate);
-  const [bid, , , , tint] = lb.members[0], k = CH[bid];
-  const rep = buildChar(bid, tint ? Object.assign({}, k.pal, { body: tint, arm: tint, leg: k.pal.leg === k.pal.body ? tint : k.pal.leg }) : null);
-  rep.root.scale.setScalar(.85); rep.root.position.set(2.7, 0, 1); g.add(rep.root);
-  const beam = new T.Mesh(new T.CylinderGeometry(.45, .45, 40, 20, 1, true), new T.MeshBasicMaterial({ color: new T.Color(lb.col), transparent: true, opacity: .12, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
-  beam.position.set(0, 20, -.3); g.add(beam);
+  const plate = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(pc) })); plate.scale.set(3.9, 1.9, 1); plate.position.set(0, y0 + H + 1.25, 0); g.add(plate);
+  const beam = new T.Mesh(new T.CylinderGeometry(.35, .35, 40, 20, 1, true), new T.MeshBasicMaterial({ color: new T.Color(lb.col), transparent: true, opacity: .12, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+  beam.position.set(0, 20 + y0 + H, 0); g.add(beam);
   let todayStar = null;
-  if (lb === todayLb) { const tr = new T.Mesh(new T.RingGeometry(1.7, 2, 40), new T.MeshBasicMaterial({ color: 0xffd45a, transparent: true, opacity: .9, side: T.DoubleSide })); tr.rotation.x = -Math.PI / 2; tr.position.set(0, .05, PORTAL_R - PAD_R); g.add(tr);
-    todayStar = glow(0xffd45a, 2.4, starTex, true, .9); todayStar.position.set(0, 5.2, .35); g.add(todayStar); }
-  Object.assign(lb, { portal: g, pl, pm, pad, beam, beamOp: .12, todayStar, pc, plate, rep, padPos: new T.Vector3(LBY.x + Math.sin(a) * (RR_ - PORTAL_R + PAD_R), 0, LBY.z - Math.cos(a) * (RR_ - PORTAL_R + PAD_R)), ang: a });
+  if (lb === todayLb) { const tr = new T.Mesh(new T.RingGeometry(1.25, 1.5, 40), new T.MeshBasicMaterial({ color: 0xffd45a, transparent: true, opacity: .9, side: T.DoubleSide })); tr.rotation.x = -Math.PI / 2; tr.position.set(0, .05, PADZ); g.add(tr);
+    todayStar = glow(0xffd45a, 2.2, starTex, true, .9); todayStar.position.set(0, y0 + H + .2, D / 2); g.add(todayStar); }
+  Object.assign(lb, { portal: g, pl, pm, pad, beam, beamOp: .12, todayStar, pc, plate, rep: minis[0], minis, hit: glass, gal: true, front: new T.Vector3(0, 0, face),
+    padPos: new T.Vector3(LBY.x + sx, 0, LBY.z + sz + face * PADZ), ang: 0 });
 }
 LABELS.forEach(buildLabelPortal);
 /* 게임 모드 문 (투네 광장 허브) */
@@ -2344,6 +2423,14 @@ function drawPortalPlates() {
     lb.plate.material.map.needsUpdate = true;
   });
 }
+function lbTile(lb) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; const ss = STAGESET[skin(lb)] || { wall: 0x2b2140, floor: 0x3a3445 }, hx = n => '#' + new T.Color(n).getHexString();
+  const pv = document.createElement('span'); pv.className = 'pv'; pv.style.setProperty('--c', lb.col); pv.style.setProperty('--w', hx(ss.wall)); pv.style.setProperty('--f', hx(ss.floor));
+  const dots = lb.members.slice(0, 3).map(mm => `<i style="background:${mm[4] || CH[mm[0]].col}"></i>`).join(''); pv.innerHTML = `<span class="scr"></span><span class="stg"></span><span class="cr">${dots}</span>`;
+  const bs = badgesOf(lb).slice(0, 2).map(x => `<em style="background:${x.bg};color:${x.fg}">${x.t}</em>`).join(''); if (bs) pv.insertAdjacentHTML('beforeend', `<span class="bd">${bs}</span>`);
+  const nm = document.createElement('b'); nm.textContent = lb.name; const sm = document.createElement('small'); sm.textContent = `${lb.genre} · 크루 ${lb.crews.length}명${lb.live ? ` · ${fmt(lb.viewers)}명 시청` : ''}`;
+  b.append(pv, nm, sm); b.title = `${lb.name} 입장`; b.addEventListener('click', () => goScene('house', lb)); return b;
+}
 function lbRow(lb) {
   const b = document.createElement('button'), mine = lb.crews.reduce((a, c) => a + c.mine, 0);
   const d = document.createElement('i'); d.style.background = lb.col; b.appendChild(d);
@@ -2353,13 +2440,71 @@ function lbRow(lb) {
   const n = document.createElement('b'); n.textContent = lb.crews.length + '명'; b.appendChild(n);
   b.title = `${lb.name} 입장`; b.addEventListener('click', () => goScene('house', lb)); return b;
 }
+const PLAZA = (() => {
+  const PS = {
+    midnight: { n: '🌙 미드나잇', floor: '#141a33', accent: '#ff6fa0', ring: '#7c8cf8', lamp: '#ffe08a', sky: 'night', bright: 1 },
+    sunset: { n: '🌅 노을 광장', floor: '#3a2540', accent: '#ff8a5a', ring: '#ffc93a', lamp: '#ffb36b', sky: 'sunset', bright: 1.05 },
+    day: { n: '☀️ 맑은 낮', floor: '#d9e6f5', accent: '#4fb8ee', ring: '#7ed957', lamp: '#fff2a8', sky: 'day', bright: 1.1 },
+    aurora: { n: '🌌 오로라', floor: '#0d1f2a', accent: '#3fc4b0', ring: '#b18cff', lamp: '#9ff5e0', sky: 'aurora', bright: 1 },
+    candy: { n: '🍬 캔디 핑크', floor: '#ffd1e1', accent: '#ff5aa0', ring: '#b18cff', lamp: '#fff2a8', sky: 'candy', bright: 1.1 },
+    forest: { n: '🌲 숲속 밤', floor: '#1a2a1e', accent: '#7ed957', ring: '#ffd45a', lamp: '#ffe08a', sky: 'forest', bright: 1 }
+  };
+  const SK = { night: ['🌙 밤', ['#0f1035', '#2a2360', '#5b3f86'], '#2a2350', 0], sunset: ['🌅 노을', ['#ff8f8b', '#ffb99a', '#ffe6c0'], '#ffd2bd', 1], day: ['☀️ 낮', ['#7cc8f2', '#bfe6ff', '#eaf7ff'], '#cfeaff', 1],
+    aurora: ['🌌 오로라', ['#061826', '#0f4a52', '#5b3f86'], '#0f3a44', 0], candy: ['🍬 캔디', ['#ffb3d1', '#ffe0ec', '#fff4f8'], '#ffe0ec', 1], forest: ['🌲 숲', ['#0b1a12', '#1f3a26', '#3f5a2a'], '#1f3a26', 0] };
+  const FLOORS = ['#141a33', '#2b2140', '#0d1f2a', '#1a2a1e', '#3a2540', '#6a6a80', '#d9e6f5', '#ffd1e1', '#fff1d6', '#c8e9ff'];
+  const ACC = ['#ff6fa0', '#ff5a5a', '#ff8a5a', '#ffc93a', '#7ed957', '#3fc4b0', '#4fb8ee', '#7c8cf8', '#b18cff', '#ffffff'];
+  const LAMPS = ['#ffe08a', '#fff2a8', '#ffb36b', '#ff9cc0', '#9ff5e0', '#bfe6ff', '#d0bfff', '#ffffff'];
+  let st = null; try { st = JSON.parse(localStorage.getItem('nyang-plaza') || 'null'); } catch (e) {}
+  if (!st) st = Object.assign({ p: 'midnight' }, PS.midnight);
+  const save = () => { try { localStorage.setItem('nyang-plaza', JSON.stringify(st)); } catch (e) {} };
+  const C = h => new T.Color(h);
+  function floorTex(t_, base, rep_) { const c = t_.image; const g = c.getContext('2d'), W = c.width, b = C(base), l = b.clone().offsetHSL(0, 0, b.getHSL({}).l > .5 ? -.1 : .07);
+    g.fillStyle = '#' + b.getHexString(); g.fillRect(0, 0, W, W); g.fillStyle = '#' + l.getHexString(); g.fillRect(0, 0, W, W / 16); g.fillRect(0, 0, W / 16, W); t_.needsUpdate = true; }
+  let vis = false;
+  function apply() {
+    if (!lobbyGroup.visible) return;
+    LOOK.floors.forEach(([m, rep_, t_]) => { const tx = t_ || m.material.map; if (tx && tx.image && tx.image.getContext) floorTex(tx, st.floor, rep_); });
+    LOOK.rings.forEach((r, i) => r.material.color.set(i === 0 ? st.ring : st.accent)); if (LOOK.rim) LOOK.rim.material.color.set(st.accent);
+    if (LOOK.gem) LOOK.gem.material.color.set(st.accent); if (LOOK.hglow) LOOK.hglow.material.color.set(st.accent);
+    LOOK.bulbs.forEach(b => b.material.color.set(st.lamp)); LOOK.glows.forEach(g => g.material.color.set(st.lamp));
+    if (LOOK.carpet) LOOK.carpet.material.color.copy(C(st.floor).offsetHSL(0, 0, C(st.floor).getHSL({}).l > .5 ? -.12 : .06));
+    const sk = SK[st.sky] || SK.night, light = sk[3];
+    $('skyP').style.background = `linear-gradient(${sk[1][0]} 0%,${sk[1][1]} 58%,${sk[1][2]} 100%)`; $('skyP').style.opacity = 1;
+    scene.fog.color.set(sk[2]); stars.material.opacity = light ? 0 : 1;
+    hemi.intensity = (light ? .78 : .5) * st.bright; sun.intensity = (light ? .85 : .42) * st.bright;
+  }
+  (function loop() { const v = lobbyGroup.visible && mode === 'crew'; if (v && !vis) apply(); if (!v && vis) $('skyP').style.opacity = 0; vis = v; requestAnimationFrame(loop); })();
+  const pnl = $('psPanel');
+  function draw() {
+    const bx = $('psBody'); bx.textContent = ''; const h = t => { const e = document.createElement('h4'); e.textContent = t; bx.appendChild(e); }, row = c => { const e = document.createElement('div'); e.className = c; bx.appendChild(e); return e; };
+    const chipB = (t, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = on ? 'on' : ''; b.addEventListener('click', fn); return b; };
+    const sw = (list, cur, fn, lab) => { const r = row('sws'); list.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = c === cur ? 'on' : ''; b.style.background = c; b.setAttribute('aria-label', lab + ' ' + c); b.addEventListener('click', () => fn(c)); r.appendChild(b); }); };
+    h('테마'); const tr = row('chips'); Object.entries(PS).forEach(([id, p]) => tr.appendChild(chipB(p.n, st.p === id, () => { st = Object.assign({ p: id }, p); upd(); })));
+    h('하늘'); const sr = row('chips'); Object.entries(SK).forEach(([id, k]) => sr.appendChild(chipB(k[0], st.sky === id, () => { st.sky = id; st.p = 'custom'; upd(); })));
+    h('바닥 색'); sw(FLOORS, st.floor, c => { st.floor = c; st.p = 'custom'; upd(); }, '바닥 색');
+    h('포인트 색 (링 · 홀로그램 · 통로 빛)'); sw(ACC, st.accent, c => { st.accent = c; st.p = 'custom'; upd(); }, '포인트 색');
+    h('안쪽 링 색'); sw(ACC, st.ring, c => { st.ring = c; st.p = 'custom'; upd(); }, '안쪽 링 색');
+    h('가로등 색'); sw(LAMPS, st.lamp, c => { st.lamp = c; st.p = 'custom'; upd(); }, '가로등 색');
+    const bh = document.createElement('h4'); bh.innerHTML = `밝기 <b>${Math.round(st.bright * 100)}%</b>`; bx.appendChild(bh);
+    const rg = document.createElement('input'); rg.type = 'range'; rg.min = 50; rg.max = 170; rg.value = Math.round(st.bright * 100); rg.setAttribute('aria-label', '광장 밝기');
+    rg.addEventListener('input', () => { st.bright = rg.value / 100; bh.querySelector('b').textContent = rg.value + '%'; apply(); save(); }); bx.appendChild(rg);
+    const ft = row('foot'); ft.appendChild(chipB('↺ 기본으로', false, () => { st = Object.assign({ p: 'midnight' }, PS.midnight); upd(); })); const nt = document.createElement('small'); nt.textContent = '이 브라우저에 저장돼요 · 광장과 갤러리에만 적용'; ft.appendChild(nt);
+  }
+  function upd() { save(); apply(); draw(); }
+  function show(v) { pnl.classList.toggle('on', v); if (v) { $('gGames').classList.remove('on'); draw(); } }
+  function open() { if (mode === 'crew' && crScene === 'lobby') { show(true); return; } goMode('crew'); setTimeout(() => { if (mode === 'crew' && crScene !== 'lobby') goScene('lobby'); setTimeout(() => show(true), 700); }, 700); }
+  $('psX').addEventListener('click', () => show(false)); addEventListener('keydown', e => { if (e.code === 'Escape' && pnl.classList.contains('on')) show(false); });
+  (function loop2() { if (pnl.classList.contains('on') && !(mode === 'crew' && crScene === 'lobby')) show(false); requestAnimationFrame(loop2); })();
+  return { apply, open, show, get: () => st };
+})();
+$('lbStyle').addEventListener('click', () => PLAZA.open());
 function drawLobbyUI() {
   const box_ = $('lbRows'), q = norm($('lbSearch').value || ''); box_.textContent = '';
   setTxt('lbCnt', `${LABELS.length}곳 · 크루 ${LABELS.reduce((a, l) => a + l.crews.length, 0)}명`);
   const sec = t_ => { const h_ = document.createElement('p'); h_.className = 'sec'; h_.textContent = t_; box_.appendChild(h_); };
-  if (!q) { sec('🎮 게임 모드'); GATES.forEach(d => box_.appendChild(gateRow(d))); if (window.__pachiDoor) box_.appendChild(gateRow(window.__pachiDoor)); if (window.__slotDoor) box_.appendChild(gateRow(window.__slotDoor)); sec('🎤 크루 레이블 하우스'); if (!roomHas()) { const mk_ = document.createElement('button'); mk_.className = 'mk'; mk_.innerHTML = '<i style="background:#ffd45a"></i><span class="nm">👑 내 방 만들기<small>크리에이터 · 나만의 하우스 개설</small></span><b>개설</b>'; mk_.addEventListener('click', () => ROOM.wizard()); box_.appendChild(mk_); } const rk = lb => lb.isNew ? 0 : lb.live ? 1 : 2; LABELS.slice().sort((a, b) => rk(a) - rk(b) || a.name.localeCompare(b.name, 'ko')).forEach(lb => box_.appendChild(lbRow(lb))); return; }
+  if (!q) { const grd = document.createElement('div'); grd.className = 'lbGrid'; box_.appendChild(grd); const rk = lb => lb.isNew ? 0 : lb.live ? 1 : 2; LABELS.slice().sort((a, b) => rk(a) - rk(b) || a.name.localeCompare(b.name, 'ko')).forEach(lb => grd.appendChild(lbTile(lb)));
+    if (!roomHas()) { const mk_ = document.createElement('button'); mk_.className = 'tile mk'; mk_.innerHTML = '<span class="pv"><i class="plus">＋</i></span><b>👑 내 방 만들기</b><small>나만의 하우스 개설</small>'; mk_.addEventListener('click', () => ROOM.wizard()); grd.appendChild(mk_); } return; }
   const res = [];
-  GATES.forEach(d => { if (qHit(q, d.name) || qHit(q, d.genre)) box_.appendChild(gateRow(d)); });
   LABELS.forEach(lb => { if (qHit(q, lb.name) || qHit(q, lb.genre)) res.push(['lb', lb]); });
   LABELS.forEach(lb => lb.crews.forEach(c => { if (qHit(q, c.name) || qHit(q, c.info.tag)) res.push(['cr', lb, c]); }));
   if (!res.length && !box_.children.length) { const p_ = document.createElement('p'); p_.className = 'none'; p_.textContent = '검색 결과가 없어요'; box_.appendChild(p_); return; }
@@ -2375,9 +2520,9 @@ function drawLobbyUI() {
 function warpToDoor(lb) {
   if (crScene !== 'lobby' || fading) return; fading = true; $('fade').classList.add('on');
   setTimeout(() => {
-    const o = lb.padPos.clone().sub(new T.Vector3(LBY.x, 0, LBY.z)).normalize();
+    const o = lb.front ? lb.front.clone().negate() : lb.padPos.clone().sub(new T.Vector3(LBY.x, 0, LBY.z)).normalize();
     Object.assign(P, { x: lb.padPos.x - o.x * .6, y: 0, z: lb.padPos.z - o.z * .6, vx: 0, vy: 0, vz: 0, face: Math.atan2(o.x, o.z) });
-    yaw = Math.atan2(-o.x, -o.z); pitch = .3; first = true; moveTarget = null;
+    first = true; moveTarget = null;
     $('fade').classList.remove('on'); fading = false; toast(`${lb.name} 문 앞이에요 · ${isTouch ? '입장 버튼을' : 'E를'} 눌러 들어가요`);
   }, 300);
 }
@@ -2409,8 +2554,10 @@ function showScene(sc, lb) {
   } else {
     drawPortalPlates(); drawGatePlates(); drawLobbyUI();
     let o = new T.Vector3(0, 0, 1), at = new T.Vector3(LBY.x, 0, LBY.z + 6);
-    if (lastLb) { o = lastLb.padPos.clone().sub(new T.Vector3(LBY.x, 0, LBY.z)).normalize(); at = new T.Vector3(LBY.x, 0, LBY.z).addScaledVector(o, 5.6); }
+    if (lastLb && lastLb.front) { o = lastLb.front.clone().negate(); at = lastLb.padPos.clone().addScaledVector(lastLb.front, 1.2); }
+    else if (lastLb) { o = lastLb.padPos.clone().sub(new T.Vector3(LBY.x, 0, LBY.z)).normalize(); at = new T.Vector3(LBY.x, 0, LBY.z).addScaledVector(o, 5.6); }
     Object.assign(P, { x: at.x, y: 0, z: at.z, face: Math.atan2(-o.x, -o.z) }); yaw = Math.atan2(o.x, o.z); pitch = .32;
+    if (LCAM) { yaw = LCAM.y; pitch = LCAM.p; dist = LCAM.d; }
     setSky(0, 1); clouds.forEach(c => c.position.set(0, -300, 0));
     toast(lastLb ? (lastLb.gate ? `${lastLb.name}에서 투네 광장으로 돌아왔어요` : '투네 광장으로 나왔어요') : (isTouch ? '투네 광장 · 원하는 문 앞에서 입장을 눌러요 (☰ 메뉴로도 이동해요)' : '투네 광장 · 원하는 문 앞에서 E를 눌러 들어가요 (☰ 메뉴로도 이동해요)'));
   }
@@ -2420,15 +2567,39 @@ function goScene(sc, lb) {
   $('fade').classList.add('on'); blip(300, 900, .25, 'triangle', .05);
   setTimeout(() => { if (mode === 'crew') showScene(sc, lb); $('fade').classList.remove('on'); fading = false; }, 380);
 }
+let LCAM = null; try { LCAM = JSON.parse(localStorage.getItem('nyang-lobby-cam') || 'null'); } catch (e) {}
+(function lcamLoop(now) {
+  if (mode === 'crew' && crScene === 'lobby' && !fading && lobbyGroup.visible) { const c = { d: +dist.toFixed(2), p: +pitch.toFixed(3), y: +yaw.toFixed(3) };
+    if (!LCAM || c.d !== LCAM.d || c.p !== LCAM.p || c.y !== LCAM.y) { LCAM = c; if (!lcamLoop.t || now - lcamLoop.t > 800) { lcamLoop.t = now; try { localStorage.setItem('nyang-lobby-cam', JSON.stringify(LCAM)); } catch (e) {} } } }
+  requestAnimationFrame(lcamLoop);
+})(0);
+addEventListener('pagehide', () => { try { if (LCAM) localStorage.setItem('nyang-lobby-cam', JSON.stringify(LCAM)); } catch (e) {} });
 function enterCrew() {
-  dist = 7; camera.fov = 62; camera.updateProjectionMatrix(); updWallet();
+  dist = LCAM ? LCAM.d : 7; camera.fov = 62; camera.updateProjectionMatrix(); updWallet();
   crews.forEach(c => crewGroup.remove(c.root)); showScene('lobby');
 }
 function leaveCrew() {
   hideCrewFx(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   document.body.classList.remove('lobby'); lobbyGroup.visible = crewGroup.visible = false;
 }
+// 문·하우스 앞에 서면 뒤에서 바라보는 3인칭 시점으로 (멀어지면 원래 시점으로)
+const DC = { k: 0, yaw: 0, ey: 0, ep: .3, ed: 7, for_: null, off: null, by: null, bp: null, bd: null };
+function doorCam(dt) {
+  const lobby = crScene === 'lobby' && mode === 'crew';
+  const d = lobby && !fading ? nearLb : null;
+  if (d !== DC.for_) { DC.for_ = d; DC.off = null; }
+  // 문 앞에서 사용자가 직접 시점을 돌리거나 휠을 굴리면, 그 문에서는 자동 시점을 끔
+  if (d && DC.k > .3 && DC.by != null && (Math.abs(yaw - DC.by) > 1e-4 || Math.abs(pitch - DC.bp) > 1e-4 || Math.abs(dist - DC.bd) > 1e-4)) {
+    yaw = DC.ey + (yaw - DC.by); pitch = DC.ep + (pitch - DC.bp); dist = DC.ed * (dist / DC.bd); DC.off = d; DC.k = 0; }
+  if (d && d.portal && DC.off !== d) {
+    const pp = new T.Vector3(); d.portal.getWorldPosition(pp); const dx = pp.x - d.padPos.x, dz = pp.z - d.padPos.z; DC.yaw = Math.atan2(-dx, -dz);
+  }
+  const want = d && DC.off !== d ? 1 : 0; DC.k += (want - DC.k) * Math.min(1, dt * (want ? 3.2 : 2.4)); if (DC.k < .002) DC.k = 0;
+  DC.ey = lerpA(yaw, DC.yaw, DC.k); DC.ep = pitch + (.3 - pitch) * DC.k; DC.ed = dist + (Math.min(dist, 7) - dist) * DC.k;
+  DC.by = yaw; DC.bp = pitch; DC.bd = dist;
+}
 function crewUpdate(dt, now) {
+  doorCam(dt); const yaw_ = yaw; yaw = DC.ey;
   const house = crScene === 'house', C0 = house ? CB : LBY;
   let ix = 0, iz = 0;
   if (!panelCr && !fading) {
@@ -2438,7 +2609,7 @@ function crewUpdate(dt, now) {
   }
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
   const sp = keys.ShiftLeft || keys.ShiftRight || (il > .95 && joy) ? 7 : 4.3;
-  const fx_ = -Math.sin(yaw), fz_ = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  const fx_ = -Math.sin(yaw), fz_ = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw); yaw = yaw_;
   let mx = (fx_ * iz + rx * ix) * sp, mz = (fz_ * iz + rz * ix) * sp; const acc = P.ground ? 14 : 5;
   if (il > .05 || panelCr || fading) moveTarget = null;
   if (moveTarget) { const dx = moveTarget.x - P.x, dz = moveTarget.z - P.z, d = Math.hypot(dx, dz); moveTarget.t += dt;
@@ -2455,8 +2626,12 @@ function crewUpdate(dt, now) {
     if (!(curLabel.mine && ROOM.isEditing())) for (const c of crowd) { const ox = P.x - c.x, oz = P.z - c.z, od = Math.hypot(ox, oz); if (od > 0 && od < .75) { P.x = c.x + ox / od * .75; P.z = c.z + oz / od * .75; } }
     if (curLabel.mine) ROOM.phys(dt, pX_, pZ_);
   } else {
-    const ox = P.x - LBY.x, oz = P.z - LBY.z, od = Math.hypot(ox, oz) || 1;
-    if (od > 17.4) { P.x = LBY.x + ox / od * 17.4; P.z = LBY.z + oz / od * 17.4; }
+    let ox = P.x - LBY.x, oz = P.z - LBY.z;
+    if (ox < GAL_X0 && pX_ - LBY.x >= GAL_X0 && Math.abs(oz) > 2.1) { P.x = LBY.x + GAL_X0; ox = GAL_X0; }
+    const od = Math.hypot(ox, oz) || 1;
+    if (ox >= GAL_X0) { P.x = LBY.x + Math.min(GAL_X1, ox); P.z = LBY.z + Math.max(-GAL_Z, Math.min(GAL_Z, oz)); galPush(); }
+    else if (od > 17.4) { const cx = LBY.x + ox / od * 17.4, cz = LBY.z + oz / od * 17.4, wx = LBY.x + Math.max(14, ox), wz = LBY.z + Math.max(-2.1, Math.min(2.1, oz));
+      if (ox > 14 && Math.hypot(wx - P.x, wz - P.z) < Math.hypot(cx - P.x, cz - P.z)) { P.x = wx; P.z = wz; } else { P.x = cx; P.z = cz; } }
     if (od < 2.9 && P.y < .8) { P.x = LBY.x + ox / od * 2.9; P.z = LBY.z + oz / od * 2.9; }
   }
   const hs = Math.hypot(P.vx, P.vz);
@@ -2482,7 +2657,7 @@ function crewUpdate(dt, now) {
   // 카메라
   camY = first ? P.y : camY + (P.y - camY) * Math.min(1, dt * 10); first = false;
   tgt.set(P.x, camY + 1.4, P.z);
-  camera.position.copy(tgt).addScaledVector(tmp.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), dist);
+  { const cy = DC.ey, cp = DC.ep, cd = DC.ed; camera.position.copy(tgt).addScaledVector(tmp.set(Math.sin(cy) * Math.cos(cp), Math.sin(cp), Math.cos(cy) * Math.cos(cp)), cd); }
   camera.position.y = Math.max(.4, camera.position.y); camera.lookAt(tgt); if (house) FUN.cam();
   if (shake > 0) { shake -= dt; camera.position.x += (rnd() - .5) * shake * .3; camera.position.y += (rnd() - .5) * shake * .3; }
   sun.position.set(C0.x + 18, 40, C0.z + 22); sun.target.position.set(C0.x, 0, C0.z - 2);
@@ -2493,8 +2668,8 @@ function crewUpdate(dt, now) {
     LABELS.forEach((lb, i) => {
       const on = lb === nearLb, t = now / 1000 + i;
       lb.pm.opacity = (on ? .95 : .7) + Math.sin(t * 3) * .12; lb.pad.material.opacity = on ? .7 : .3 + Math.sin(t * 2) * .08;
-      const r = lb.rep, w = on ? 2.6 + Math.sin(t * 12) * .4 : .1 + Math.sin(t * 2) * .05;
-      r.arms[1].rotation.set(0, 0, w); r.arms[0].rotation.set(0, 0, -.1); r.root.position.y = on ? Math.abs(Math.sin(t * 7)) * .2 : 0;
+      (lb.minis || [lb.rep]).forEach((r, k) => { const tt = t + k * .7, w = on ? 2.6 + Math.sin(tt * 12) * .4 : .1 + Math.sin(tt * 2) * .05;
+      r.arms[1].rotation.set(0, 0, w); r.arms[0].rotation.set(0, 0, -.1); r.root.position.y = on ? Math.abs(Math.sin(tt * 7)) * .2 : 0; });
     });
   } else {
     crews.forEach((cr, idx) => {
@@ -3494,7 +3669,15 @@ const release = e => {
   if (look && e.pointerId === look.id) look = null;
 };
 canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
-canvas.addEventListener('wheel', e => { dist = Math.max(3, Math.min(12, dist + e.deltaY * .006)); e.preventDefault(); }, { passive: false });
+const DIST_MAX = 34;
+canvas.addEventListener('wheel', e => { dist = Math.max(3, Math.min(DIST_MAX, dist * Math.exp(Math.max(-1, Math.min(1, e.deltaY / 100)) * .12))); e.preventDefault(); }, { passive: false });
+// 멀리서 볼 때는 안개도 함께 물러나서 전체가 보이게
+// 모바일: 두 손가락 벌리기·오므리기로 멀리·가까이
+{ let pd = 0; const dd = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  canvas.addEventListener('touchstart', e => { if (e.touches.length === 2) pd = dd(e.touches); }, { passive: true });
+  canvas.addEventListener('touchmove', e => { if (e.touches.length !== 2 || !pd) return; const d = dd(e.touches); dist = Math.max(3, Math.min(DIST_MAX, dist * pd / d)); pd = d; }, { passive: true });
+  canvas.addEventListener('touchend', e => { if (e.touches.length < 2) pd = 0; }, { passive: true }); }
+(function fogLoop() { const k = Math.max(0, dist - 10); scene.fog.near = 34 + k * 1.5; scene.fog.far = 78 + k * 4.5; requestAnimationFrame(fogLoop); })();
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 const btn = (id, down, up) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); down(); }); if (up) ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, up)); };
 btn('jump', () => jumpReq = true);
@@ -5861,11 +6044,27 @@ const GM = (() => {
   }
   function show(v) {
     open = v; menu.classList.toggle('on', v); dim.classList.toggle('on', v); $('gmBtn').setAttribute('aria-expanded', v);
-    if (v) { if (document.pointerLockElement) document.exitPointerLock(); for (const k in keys) keys[k] = false; firing = aiming = false; jx = jz = 0; jumpReq = false; moveTarget = null; sync(); }
+    if (v) { $('gGames').classList.remove('on'); $('gGameBtn').classList.remove('on'); gOpen = false; if (document.pointerLockElement) document.exitPointerLock(); for (const k in keys) keys[k] = false; firing = aiming = false; jx = jz = 0; jumpReq = false; moveTarget = null; sync(); }
     else canvas.focus();
   }
   $('gmBtn').addEventListener('click', () => show(!open)); $('gmX').addEventListener('click', () => show(false)); dim.addEventListener('click', () => show(false));
-  $('gHome').addEventListener('click', () => { show(false); goMode('crew'); });
+  $('gHome').addEventListener('click', () => { show(false); showGames(false); goMode('crew'); });
+  /* 🎮 게임 모드 메뉴 */
+  const gameList = () => GATES.concat([window.__pachiDoor, window.__slotDoor].filter(Boolean));
+  const GSUB = { island: '과녁 연습 · 젤리 웨이브 · 강냉이 줍기', stairs: '타이밍 맞춰 끝까지 오르기', fish: '입질 읽고 챔질 · 도감', rlgl: '30인 생존 · 생존자가 풀 분배', kart: '선수 응원 · 1착 맞히기', pachi: '구슬 물리 · 추첨 · 피버', slot: '3릴 슬롯 · 세븐 3개 ×450' };
+  let gOpen = false;
+  function showGames(v) {
+    gOpen = v; $('gGames').classList.toggle('on', v); $('gGameBtn').classList.toggle('on', v); $('gGameBtn').setAttribute('aria-expanded', v);
+    if (!v) return; if (open) show(false); PLAZA.show(false);
+    const gr = $('gGameGrid'); gr.textContent = '';
+    gameList().forEach(d => { const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', d.col); const here = mode === d.id;
+      b.innerHTML = `<span class="ic">${d.icon}</span><b>${d.name}</b><small>${GSUB[d.id] || d.genre}</small><em>${here ? '지금 여기' : '시작'}</em>`; b.classList.toggle('here', here);
+      b.addEventListener('click', () => { showGames(false); if (!here) goMode(d.id); }); gr.appendChild(b); });
+  }
+  $('gGameBtn').addEventListener('click', () => showGames(!gOpen));
+  (function gl() { if (gOpen && !(mode === 'crew' && crScene === 'lobby')) showGames(false); requestAnimationFrame(gl); })(); $('gGamesX').addEventListener('click', () => showGames(false));
+  addEventListener('keydown', e => { if (gOpen && e.code === 'Escape') showGames(false); });
+  $('gPlaza').addEventListener('click', () => { show(false); PLAZA.open(); });
   menu.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { show(false); goMode(b.dataset.go); }));
   // 크루 광장에서만 되는 기능은 먼저 광장으로 데려가요
   const inCrew = fn => { show(false); if (mode === 'crew') { fn(); return; } goMode('crew'); setTimeout(fn, 900); };
