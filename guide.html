@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>냥치 3D 월드 · 서비스 소개와 발전 방향</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-sans:Inter,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Helvetica,Arial,sans-serif;
+  --text-strong:rgba(0,0,0,.95);--text:rgba(0,0,0,.9);--text-muted:rgba(0,0,0,.54);--text-light:#a39e98;
+  --gray-100:#f9f9f8;--gray-200:#f6f5f4;--gray-300:#dfdcd9;--gray-500:#78736f;--gray-600:#615d59;--gray-900:#191918;
+  --blue:#0075de;--blue-500:#097fe8;--blue-100:#f2f9ff;--blue-200:#e6f3fe;
+  --border:rgba(0,0,0,.1);--radius-card:12px;--radius-btn:8px;
+  --shadow-200:0 .175px 1.041px rgba(0,0,0,.01),0 .8px 2.925px rgba(0,0,0,.02),0 2.025px 7.847px rgba(0,0,0,.027),0 4px 18px rgba(0,0,0,.04);
+  --shadow-300:0 .667px 3.502px rgba(0,0,0,.01),0 2.933px 7.252px rgba(0,0,0,.016),0 7.2px 14.462px rgba(0,0,0,.02),0 13.867px 28.348px rgba(0,0,0,.024),0 23.333px 52.123px rgba(0,0,0,.03),0 36px 89px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--text);font:400 16px/24px var(--font-sans);word-break:keep-all;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-sans);color:var(--text-strong);font-weight:700}
+a{color:var(--blue);text-underline-offset:.1em}
+.wrap{max-width:1184px;margin:0 auto;padding:0 24px}
+header.hero{background:#fff;color:var(--text-strong);padding:72px 0 56px}
+.hero h1{font-size:64px;line-height:64px;letter-spacing:-2.125px;margin:0 0 20px}
+.hero p{color:var(--gray-600);font-size:20px;line-height:28px;max-width:560px;margin:0}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero svg{background:var(--gray-200);border-radius:var(--radius-card);padding:12px}
+nav.toc{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);box-shadow:0 1px var(--border)}
+nav.toc .wrap{display:flex;gap:4px;overflow:auto;padding-top:12px;padding-bottom:12px}
+nav.toc a{flex:none;text-decoration:none;color:var(--text-strong);border-radius:var(--radius-btn);padding:6px 12px;font-size:14px;font-weight:500;line-height:20px;transition:background-color .15s}
+nav.toc a:hover{background:var(--gray-200)}
+section{padding:80px 0 8px}
+.kicker{display:inline-block;color:var(--blue);font-size:14px;font-weight:600;line-height:20px;margin-bottom:8px}
+section h2{font-size:42px;line-height:48px;letter-spacing:-1.5px;margin:0 0 12px}
+.lead{color:var(--gray-600);font-size:20px;line-height:28px;margin:0 0 32px;max-width:760px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-card);padding:24px;box-shadow:var(--shadow-200)}
+.card h3{font-size:22px;line-height:28px;letter-spacing:-.25px;margin:12px 0 6px}
+.card p{margin:0;color:var(--gray-600);font-size:15px;line-height:22px}
+.ico{width:44px;height:44px;border-radius:var(--radius-btn);display:grid;place-items:center;font-size:22px}
+.goal{position:relative;overflow:hidden}
+.goal .num{position:absolute;right:20px;top:12px;font-size:48px;line-height:48px;font-weight:700;letter-spacing:-1.5px;color:var(--gray-200)}
+.goal ul{margin:14px 0 0;padding-left:18px;color:var(--gray-600);font-size:14px;line-height:22px}
+figure{margin:24px 0;background:var(--gray-100);border:1px solid var(--border);border-radius:var(--radius-card);padding:24px}
+figcaption{font-size:12px;line-height:16px;font-weight:500;color:var(--text-light);margin-top:12px;text-align:center}
+svg text{font-family:var(--font-sans);font-weight:500}
+.feat{display:flex;gap:16px;align-items:flex-start}
+.feat .ico{flex:none}
+.feat h3{margin-top:2px}
+.feat ul{margin:8px 0 0;padding-left:18px;color:var(--gray-600);font-size:14px;line-height:22px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:22px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--gray-200);font-weight:600;color:var(--text-strong);font-size:14px}
+tr:last-child td{border-bottom:0}
+.card table{margin-top:8px}
+.note{background:#fff5e0;border:1px solid #ffe4af;border-radius:var(--radius-btn);padding:12px 16px;color:#704b00;font-size:14px;line-height:20px}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.phase .when{display:inline-block;font-size:12px;font-weight:600;line-height:16px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:9999px;padding:2px 10px}
+.phase ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:22px;color:var(--gray-600)}
+.kpi{text-align:center;padding:8px 0}
+.kpi b{display:block;font-size:18px;line-height:28px;font-weight:700;color:var(--text-strong)}
+.kpi span{color:var(--text-muted);font-size:14px}
+footer{margin-top:80px;padding:32px 0 56px;color:var(--text-light);font-size:14px;border-top:1px solid var(--border)}
+.back{position:fixed;right:20px;bottom:20px;z-index:9;background:var(--blue);color:#fff;text-decoration:none;border-radius:var(--radius-btn);padding:8px 16px;font-size:16px;font-weight:500;box-shadow:var(--shadow-300);transition:background-color .2s ease-in}
+.back:hover{background:#005bab}
+body.embed .back{display:none}
+@media(max-width:840px){.hero-grid,.grid3,.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.road{grid-template-columns:1fr 1fr}.hero h1{font-size:42px;line-height:48px;letter-spacing:-1.5px}section h2{font-size:32px;line-height:40px;letter-spacing:-1px}}
+@media(max-width:520px){.road{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>3D 후원 광장,<br>냥치 월드</h1>
+      <p>냥치가 광장을 걸으며 크루를 응원하고, 게임으로 강냉이를 쓰고, 내 방을 꾸미는 곳. 방송이 꺼져 있어도 크리에이터와 도네이터가 만나는 공간을 만들어요.</p>
+    </div>
+    <svg viewBox="0 0 400 320" style="background:#191918" role="img" aria-label="냥치 월드 광장을 위에서 본 그림">
+      <defs><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0075de" stop-opacity=".6"/><stop offset="1" stop-color="#0075de" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="170" cy="200" rx="150" ry="92" fill="#31302e"/>
+      <ellipse cx="170" cy="200" rx="150" ry="92" fill="none" stroke="#a39e98" stroke-width="2" stroke-dasharray="4 6"/>
+      <rect x="300" y="150" width="96" height="104" rx="8" fill="#191918" stroke="#0075de" stroke-width="1.5"/>
+      <g fill="none" stroke-width="1.5">
+        <rect x="310" y="160" width="20" height="16" stroke="#0075de"/><rect x="336" y="160" width="20" height="16" stroke="#9849e8"/><rect x="362" y="160" width="20" height="16" stroke="#62aef0"/>
+        <rect x="310" y="226" width="20" height="16" stroke="#ff8a33"/><rect x="336" y="226" width="20" height="16" stroke="#1aae39"/><rect x="362" y="226" width="20" height="16" stroke="#62aef0"/>
+      </g>
+      <text x="348" y="207" fill="#fff" font-size="12" text-anchor="middle">레이블 하우스</text>
+      <circle cx="170" cy="200" r="46" fill="url(#hg)"/>
+      <rect x="152" y="160" width="36" height="28" rx="4" fill="#000000" stroke="#0075de" stroke-width="2"/>
+      <text x="170" y="178" fill="#fff" font-size="9" text-anchor="middle">LIVE</text>
+      <ellipse cx="170" cy="206" rx="22" ry="8" fill="#0075de"/>
+      <g font-size="18" text-anchor="middle">
+        <text x="170" y="126">🏝️</text><text x="62" y="170">🌸</text><text x="70" y="250">🎣</text><text x="170" y="286">🪜</text><text x="262" y="250">🏁</text><text x="120" y="215">🎯</text><text x="222" y="215">🍒</text>
+      </g>
+      <text x="40" y="60" fill="#fff" font-size="13">게임 입구 · 전광판 · 하우스 갤러리</text>
+      <g transform="translate(232 170)"><rect x="-9" y="-12" width="18" height="16" rx="4" fill="#f6f5f4"/><rect x="-7" y="4" width="14" height="10" rx="3" fill="#2a9d99"/><circle cx="-3" cy="-5" r="1.4" fill="#191918"/><circle cx="3" cy="-5" r="1.4" fill="#191918"/></g>
+    </svg>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차"><div class="wrap">
+  <a href="#strategy">1. 구축 전략</a><a href="#service">2. 서비스 소개</a><a href="#future">3. 향후 발전 방향</a><a href="#api">투네이션 연동 · 오픈 API</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 1. 전략 -->
+<section id="strategy">
+  <div class="kicker">01 · WHY</div>
+  <h2>냥치 월드 구축 전략</h2>
+  <p class="lead">재미 요소를 높여 체류 시간을 늘리고, 강냉이 사용처를 확대하고, 라이브 중이 아닐 때도 후원하며 팬들과 소통할 수 있도록 해요.</p>
+  <div class="grid3">
+    <div class="card goal"><span class="num">1</span><div class="ico" style="background:#fef3f1">⏱️</div><h3>체류 시간 늘리기</h3><p>투네랜드를 걸어 다니는 3D 광장으로 시각화하고 즐길 거리를 더해요.</p>
+      <ul><li>레이블 하우스 갤러리 탐험</li><li>투네랜드 게임 제공</li><li>광장 테마 · 내 방 꾸미기</li></ul></div>
+    <div class="card goal"><span class="num">2</span><div class="ico" style="background:#fff5e0">🍿</div><h3>강냉이 사용처·소멸 확대</h3><p>강냉이를 쓸 곳을 늘리고, 쓰면 자연스럽게 사라지는 구조를 만들어요.</p>
+      <ul><li>게임 참가비 · 구슬 · 아이템</li><li>내 캐릭터 꾸미기 · 내 방 꾸미기에 강냉이 사용</li></ul></div>
+    <div class="card goal"><span class="num">3</span><div class="ico" style="background:#f2f9ff">💬</div><h3>방송 밖에서도 소통</h3><p>라이브가 아닐 때도 크리에이터의 공간이 열려 있어 만나고 응원할 수 있어요.</p>
+      <ul><li>24시간 열린 크리에이터 공간</li><li>라이브가 아닐 때도 지속적인 후원 가능</li></ul></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 960 360" role="img" aria-label="냥치 월드 성장 순환 구조: 방문, 놀이, 강냉이 사용, 후원과 소통, 재방문">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9849e8"/></marker></defs>
+      <circle cx="480" cy="180" r="128" fill="none" stroke="#dfdcd9" stroke-width="26"/>
+      <g fill="none" stroke="#9849e8" stroke-width="4" marker-end="url(#ar)">
+        <path d="M545 72 A128 128 0 0 1 604 150"/><path d="M604 214 A128 128 0 0 1 545 290"/><path d="M415 290 A128 128 0 0 1 356 214"/><path d="M356 150 A128 128 0 0 1 415 72"/>
+      </g>
+      <text x="480" y="170" text-anchor="middle" font-size="24" fill="#191918">냥치 월드</text>
+      <text x="480" y="198" text-anchor="middle" font-size="15" fill="#615d59">성장 순환 구조</text>
+      <g text-anchor="middle">
+        <rect x="400" y="14" width="160" height="58" rx="18" fill="#fef3f1"/><text x="480" y="40" font-size="18" fill="#191918">① 방문 · 탐험</text><text x="480" y="60" font-size="12" fill="#615d59">광장 · 갤러리 · 전광판</text>
+        <rect x="620" y="150" width="190" height="64" rx="18" fill="#f0faf2"/><text x="715" y="178" font-size="18" fill="#191918">② 놀이 · 수집</text><text x="715" y="199" font-size="12" fill="#615d59">게임 · 포토카드 · 배지 · 내 방</text>
+        <rect x="390" y="290" width="180" height="62" rx="18" fill="#fff5e0"/><text x="480" y="316" font-size="18" fill="#191918">③ 강냉이 사용 · 소멸</text><text x="480" y="337" font-size="12" fill="#615d59">참가비 · 아이템 획득</text>
+        <rect x="150" y="150" width="190" height="64" rx="18" fill="#f2f9ff"/><text x="245" y="178" font-size="18" fill="#191918">④ 후원 · 소통</text><text x="245" y="199" font-size="12" fill="#615d59">크루 응원 · 랭킹 · 반응</text>
+      </g>
+      <text x="40" y="50" font-size="14" fill="#0075de">재방문 이유가 생겨요</text>
+      <text x="40" y="70" font-size="12" fill="#615d59">무료 강냉이 · 후원/소통 · 아이템 수집</text>
+      <text x="920" y="320" text-anchor="end" font-size="14" fill="#0075de">크리에이터 수익 ↑</text>
+      <text x="920" y="340" text-anchor="end" font-size="12" fill="#615d59">비라이브 시간에도 후원 발생</text>
+    </svg>
+    <figcaption>그림 1. 탐험 → 놀이 → 강냉이 사용 → 후원·소통의 순환</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 960 270" role="img" aria-label="강냉이 흐름: 얻는 곳에서 지갑으로, 지갑에서 쓰는 곳과 소멸로">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a39e98"/></marker></defs>
+      <text x="120" y="30" text-anchor="middle" font-size="18" fill="#191918">얻기</text>
+      <text x="480" y="30" text-anchor="middle" font-size="18" fill="#191918">내 지갑</text>
+      <text x="830" y="30" text-anchor="middle" font-size="18" fill="#191918">쓰기 · 소멸</text>
+      <g font-size="15" text-anchor="middle">
+        <rect x="30" y="56" width="180" height="50" rx="14" fill="#f6f5f4"/><text x="120" y="87" fill="#191918">💳 캐시 충전</text>
+        <rect x="30" y="126" width="180" height="50" rx="14" fill="#f6f5f4"/><text x="120" y="157" fill="#191918">🎁 무료 받기 (+100)</text>
+        <rect x="30" y="196" width="180" height="50" rx="14" fill="#f6f5f4"/><text x="120" y="227" fill="#191918">🏆 게임 보상 · 줍기</text>
+      </g>
+      <g fill="none" stroke="#a39e98" stroke-width="3" marker-end="url(#a2)"><path d="M212 81 C300 81 320 140 398 145"/><path d="M212 151 C300 151 320 151 396 151"/><path d="M212 221 C300 221 320 162 398 157"/></g>
+      <circle cx="480" cy="151" r="84" fill="#fff5e0" stroke="#ffb110" stroke-width="4"/>
+      <text x="480" y="147" text-anchor="middle" font-size="40">🍿</text><text x="480" y="181" text-anchor="middle" font-size="18" fill="#191918">강냉이</text>
+      <g fill="none" stroke="#a39e98" stroke-width="3" marker-end="url(#a2)"><path d="M562 145 C640 140 660 81 736 81"/><path d="M564 151 C640 151 660 151 736 151"/><path d="M562 157 C640 162 660 221 736 221"/></g>
+      <g font-size="15" text-anchor="middle">
+        <rect x="740" y="56" width="190" height="50" rx="14" fill="#fef3f1"/><text x="835" y="80" fill="#191918">💖 크루 후원</text><text x="835" y="98" font-size="11" fill="#615d59">크리에이터에게 전달</text>
+        <rect x="740" y="126" width="190" height="50" rx="14" fill="#f2f9ff"/><text x="835" y="150" fill="#191918">👕 꾸미기 아이템</text><text x="835" y="168" font-size="11" fill="#615d59">소멸</text>
+        <rect x="740" y="196" width="190" height="50" rx="14" fill="#fff5e0"/><text x="835" y="220" fill="#191918">🏠 내 방 · 이벤트</text><text x="835" y="238" font-size="11" fill="#615d59">확장 예정</text>
+      </g>
+    </svg>
+    <figcaption>그림 2. 강냉이 흐름 — 얻는 곳보다 쓰는 곳을 다양하게 만들어 순환과 소멸을 함께 키워요</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3>전략 ↔ 기능 연결표</h3>
+    <table>
+      <tr><th style="width:24%">전략 목표</th><th>기능</th><th style="width:26%">측정 지표</th></tr>
+      <tr><td>⏱️ 체류 시간 증가</td><td>3D 광장 · 레이블 하우스 · 투네랜드 · 포토카드/배지, 무료 강냉이</td><td>1인당 평균 체류 시간, 재방문율</td></tr>
+      <tr><td>🍿 강냉이 사용·소멸</td><td>투네랜드 게임, 꾸미기 아이템, 크루 후원</td><td>강냉이 사용량, 소멸량, 사용처별 비중</td></tr>
+      <tr><td>💬 비라이브 소통</td><td>투네톡 등 24시간 후원 및 소통, 방송 시작 전광판</td><td>비라이브 시간대 후원 건수·메시지 수</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 2. 서비스 소개 -->
+<section id="service">
+  <div class="kicker">02 · WHAT</div>
+  <h2>현재까지 개발된 서비스</h2>
+  <p class="lead">프로토타입 (데모)</p>
+
+  <figure>
+    <svg viewBox="0 0 960 420" role="img" aria-label="투네 광장 지도: 가운데 전광판, 둘레에 게임 입구, 동쪽에 레이블 하우스 갤러리">
+      <rect x="0" y="0" width="960" height="420" rx="18" fill="#191918"/>
+      <circle cx="300" cy="210" r="175" fill="#31302e" stroke="#a39e98" stroke-dasharray="5 7" stroke-width="2"/>
+      <rect x="480" y="190" width="70" height="40" fill="#31302e"/>
+      <rect x="545" y="40" width="390" height="340" rx="12" fill="#191918" stroke="#0075de" stroke-width="2"/>
+      <g fill="none" stroke-width="2">
+        <g stroke="#0075de"><rect x="570" y="140" width="38" height="30"/><rect x="570" y="250" width="38" height="30"/></g>
+        <g stroke="#9849e8"><rect x="640" y="140" width="38" height="30"/><rect x="640" y="250" width="38" height="30"/></g>
+        <g stroke="#62aef0"><rect x="710" y="140" width="38" height="30"/><rect x="710" y="250" width="38" height="30"/></g>
+        <g stroke="#1aae39"><rect x="780" y="140" width="38" height="30"/><rect x="780" y="250" width="38" height="30"/></g>
+        <g stroke="#ff8a33"><rect x="850" y="140" width="38" height="30"/><rect x="850" y="250" width="38" height="30"/></g>
+        <g stroke="#615d59"><rect x="570" y="60" width="38" height="26"/><rect x="640" y="60" width="38" height="26"/><rect x="710" y="60" width="38" height="26"/><rect x="780" y="60" width="38" height="26"/><rect x="850" y="60" width="38" height="26"/>
+        <rect x="570" y="334" width="38" height="26"/><rect x="640" y="334" width="38" height="26"/><rect x="710" y="334" width="38" height="26"/><rect x="780" y="334" width="38" height="26"/><rect x="850" y="334" width="38" height="26"/></g>
+      </g>
+      <text x="740" y="216" fill="#fff" font-size="18" text-anchor="middle">🏠 레이블 하우스 갤러리</text>
+      <text x="740" y="236" fill="#a39e98" font-size="12" text-anchor="middle">통로를 걸으며 하우스를 구경하고 분홍 발판에서 입장</text>
+      <rect x="275" y="180" width="50" height="38" rx="6" fill="#000000" stroke="#0075de" stroke-width="2"/><text x="300" y="204" fill="#fff" font-size="11" text-anchor="middle">전광판</text>
+      <g font-size="13" fill="#fff" text-anchor="middle">
+        <circle cx="300" cy="72" r="24" fill="#1aae39" opacity=".25"/><text x="300" y="70">🏝️</text><text x="300" y="104">블록섬</text>
+        <circle cx="300" cy="350" r="24" fill="#62aef0" opacity=".25"/><text x="300" y="348">🪜</text><text x="300" y="382">하늘 계단</text>
+        <circle cx="150" cy="128" r="24" fill="#097fe8" opacity=".25"/><text x="150" y="126">🎣</text><text x="150" y="160">냥 낚시터</text>
+        <circle cx="150" cy="292" r="24" fill="#ff83dd" opacity=".25"/><text x="150" y="290">🌸</text><text x="150" y="324">냥냥 무궁화</text>
+        <circle cx="450" cy="292" r="24" fill="#ff8a33" opacity=".25"/><text x="450" y="290">🏁</text><text x="450" y="324">냥냥 카트</text>
+        <text x="236" y="150">🎯</text><text x="236" y="170" font-size="11">구슬 오락기</text>
+        <text x="236" y="270">🍒</text><text x="236" y="290" font-size="11">럭키 슬롯</text>
+        <circle cx="450" cy="128" r="24" fill="#ffb110" opacity=".25"/><text x="450" y="126">➕</text><text x="450" y="160">내 방 만들기</text>
+      </g>
+      <text x="30" y="34" fill="#fff" font-size="18">🗺️ 투네 광장 지도</text>
+      <text x="30" y="404" fill="#a39e98" font-size="12">광장 테마: 미드나잇 · 선셋 · 데이 · 오로라 · 캔디 · 포레스트 · 시티 파크</text>
+    </svg>
+    <figcaption>그림 3. 투네 광장 구성 — 가운데 전광판, 둘레에 게임 입구, 동쪽에 레이블 하우스 갤러리</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div class="card feat"><div class="ico" style="background:#fef3f1">🏛️</div><div><h3>투네 광장</h3><p>냥치가 걸어 다니는 3D 허브예요.</p><ul><li>가운데 4면 전광판: 방송 시작 · 공지 · 오늘의 레이블 · 후원 1위</li><li>7가지 광장 테마와 하늘·바닥 색 변경</li><li>휠·핀치 줌, 입구 발판에서 자동 3인칭 시점</li></ul></div></div>
+    <div class="card feat"><div class="ico" style="background:#f8f5fc">🏠</div><div><h3>레이블 하우스</h3><p>레이블마다 미니어처 방이 진열된 갤러리예요.</p><ul><li>LIVE / NEW 표시</li><li>목록 검색</li></ul></div></div>
+    <div class="card feat"><div class="ico" style="background:#fff5e0">💖</div><div><h3>크루 후원 · 소통</h3><p>방송이 꺼져 있어도 크루를 응원해요.</p><ul><li>강냉이 후원과 랭킹</li><li>메시지 음성 읽기</li></ul></div></div>
+    <div class="card feat"><div class="ico" style="background:#f0faf2">🎮</div><div><h3>게임 모드 7종</h3><p>강냉이를 쓰고 모으는 놀거리예요.</p><ul><li>블록섬 · 하늘 계단 · 냥 낚시터</li><li>냥냥 무궁화 · 냥냥 카트 (여럿이 참가비 풀 분배)</li><li>구슬 오락기 · 럭키 슬롯</li></ul></div></div>
+    <div class="card feat"><div class="ico" style="background:#f2f9ff">🧱</div><div><h3>내 방 꾸미기</h3><p>로블록스처럼 내 방을 직접 만들어요.</p><ul><li>블록 쌓기 · 부품 · 아이템 배치, 처음으로 초기화</li><li>이미지·GIF를 올리면 방에 놓는 애셋으로</li><li>3D 모델(GLB) 가져오기 · 내보내기</li></ul></div></div>
+    <div class="card feat"><div class="ico" style="background:#fff5ed">🃏</div><div><h3>내 캐릭터 · 수집</h3><p>꾸미고 모으는 재미예요.</p><ul><li>모자 · 안경 · 망토 등 21종 꾸미기 아이템</li><li>크루 포토카드 도감, 레이블별 배지판</li><li>하우스마다 숨은 굿즈 5개 찾기 · 리본 보상</li></ul></div></div>
+  </div>
+</section>
+
+<!-- 4. 향후 발전 방향 -->
+<section id="future">
+  <div class="kicker">03 · NEXT</div>
+  <h2>향후 발전 방향</h2>
+  <p class="lead">프로토타입에서 검증한 경험을 투네이션 서비스와 연결하고, 외부 개발자에게 열어 생태계로 키워요. 아래 일정 단계는 제안이에요.</p>
+
+  <div class="road">
+    <div class="card phase" style="--c:#9849e8"><div class="when">STEP 1 · 지금</div><h3>프로토타입</h3><ul><li>3D 광장 · 하우스 · 게임 7종</li><li>내 방 꾸미기 · GLB</li><li>데모 데이터로 경험 검증</li></ul></div>
+    <div class="card phase" style="--c:#0075de"><div class="when">STEP 2</div><h3>투네이션 연동</h3><ul><li>투네이션 계정 로그인</li><li>실제 강냉이·캐시 지갑</li><li>후원 연동: 기존 후원 + 투네톡 등 신규 후원</li><li>실제 방송 상태 → 전광판·LIVE</li></ul></div>
+    <div class="card phase" style="--c:#62aef0"><div class="when">STEP 3</div><h3>오픈 API</h3><ul><li>외부 개발자에게 API 제공</li><li>후원 기능 필수 탑재</li><li>게임·하우스·아이템 확장</li></ul></div>
+    <div class="card phase" style="--c:#1aae39"><div class="when">STEP 4</div><h3>생태계 확장</h3><ul><li>크리에이터 직접 하우스 꾸미기</li><li>실시간 멀티플레이 · 광장 이벤트</li><li>시즌 굿즈 · 한정 아이템</li></ul></div>
+  </div>
+</section>
+
+<section id="api" style="padding-top:30px">
+  <div class="kicker">INTEGRATION</div>
+  <h2>투네이션 서비스 연동 구조</h2>
+  <p class="lead">냥치 월드와 외부 개발자 앱 모두 투네이션의 후원·지갑·방송 정보를 같은 통로로 쓰도록 설계해요.</p>
+
+  <figure>
+    <svg viewBox="0 0 960 470" role="img" aria-label="연동 구조: 투네이션 플랫폼의 후원, 투네톡, 강냉이 지갑, 방송 상태가 오픈 API 게이트웨이를 거쳐 냥치 월드와 외부 개발자 앱으로 연결">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9849e8"/></marker></defs>
+      <rect x="20" y="40" width="270" height="390" rx="22" fill="#f2f9ff" stroke="#0075de" stroke-width="2"/>
+      <text x="155" y="74" text-anchor="middle" font-size="20" fill="#191918">투네이션 플랫폼</text>
+      <g font-size="15" text-anchor="middle">
+        <rect x="45" y="94" width="220" height="62" rx="14" fill="#fff"/><text x="155" y="120" fill="#191918">💖 후원</text><text x="155" y="140" font-size="12" fill="#615d59">기존 후원 · 후원 알림 · 랭킹</text>
+        <rect x="45" y="168" width="220" height="62" rx="14" fill="#fff"/><text x="155" y="194" fill="#191918">💬 투네톡 등 신규 후원</text><text x="155" y="214" font-size="12" fill="#615d59">메시지형 · 비라이브 후원</text>
+        <rect x="45" y="242" width="220" height="62" rx="14" fill="#fff"/><text x="155" y="268" fill="#191918">🍿 강냉이 · 캐시 지갑</text><text x="155" y="288" font-size="12" fill="#615d59">충전 · 사용 · 소멸 원장</text>
+        <rect x="45" y="316" width="220" height="62" rx="14" fill="#fff"/><text x="155" y="342" fill="#191918">📺 방송 · 크리에이터 정보</text><text x="155" y="362" font-size="12" fill="#615d59">LIVE 상태 · 공지 · 프로필</text>
+        <text x="155" y="408" font-size="12" fill="#615d59">계정 · 인증 · 정산</text>
+      </g>
+      <rect x="370" y="150" width="210" height="170" rx="24" fill="#191918"/>
+      <text x="475" y="200" text-anchor="middle" font-size="20" fill="#fff">오픈 API</text>
+      <text x="475" y="224" text-anchor="middle" font-size="20" fill="#fff">게이트웨이</text>
+      <text x="475" y="256" text-anchor="middle" font-size="12" fill="#a39e98">인증 · 권한 · 호출 한도</text>
+      <text x="475" y="276" text-anchor="middle" font-size="12" fill="#a39e98">후원 모듈 필수 검사</text>
+      <text x="475" y="296" text-anchor="middle" font-size="12" fill="#a39e98">웹훅 · 이벤트</text>
+      <g fill="none" stroke="#9849e8" stroke-width="3" marker-end="url(#a3)" marker-start="url(#a3)"><path d="M292 235 L366 235"/><path d="M584 190 L666 120"/><path d="M584 280 L666 350"/></g>
+      <rect x="670" y="40" width="270" height="170" rx="22" fill="#f6f5f4" stroke="#9849e8" stroke-width="2"/>
+      <text x="805" y="76" text-anchor="middle" font-size="20" fill="#191918">🐱 냥치 3D 월드</text>
+      <g font-size="13" fill="#615d59" text-anchor="middle"><text x="805" y="106">하우스 안에서 바로 후원 · 투네톡</text><text x="805" y="128">실제 강냉이로 게임 · 아이템</text><text x="805" y="150">방송 시작 → 전광판 · 알림</text><text x="805" y="172">크리에이터 공지 → 광장 노출</text></g>
+      <rect x="670" y="260" width="270" height="170" rx="22" fill="#f2fafa" stroke="#62aef0" stroke-width="2"/>
+      <text x="805" y="296" text-anchor="middle" font-size="20" fill="#191918">🧩 외부 개발자 앱</text>
+      <g font-size="13" fill="#615d59" text-anchor="middle"><text x="805" y="326">새 미니 게임 · 하우스 테마</text><text x="805" y="348">방송 위젯 · 챗봇 · 굿즈</text><text x="805" y="372" fill="#f64932">반드시 후원 기능 포함</text><text x="805" y="394">강냉이 사용처로 자동 편입</text></g>
+    </svg>
+    <figcaption>그림 4. 투네이션 연동 구조 — 모든 앱이 같은 후원·지갑 통로를 써서 후원이 크리에이터에게 모여요</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 960 170" role="img" aria-label="외부 개발자 앱 등록 흐름: 신청, 개발, 후원 모듈 검사, 심사, 공개">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a39e98"/></marker></defs>
+      <g text-anchor="middle" font-size="16">
+        <rect x="10" y="50" width="160" height="70" rx="18" fill="#f6f5f4"/><text x="90" y="82" fill="#191918">① 개발자 등록</text><text x="90" y="104" font-size="12" fill="#615d59">API 키 발급</text>
+        <rect x="205" y="50" width="160" height="70" rx="18" fill="#f6f5f4"/><text x="285" y="82" fill="#191918">② 앱 개발</text><text x="285" y="104" font-size="12" fill="#615d59">SDK · 샌드박스</text>
+        <rect x="400" y="40" width="170" height="90" rx="18" fill="#fef3f1" stroke="#0075de" stroke-width="2"/><text x="485" y="78" fill="#191918">③ 후원 모듈 검사</text><text x="485" y="102" font-size="12" fill="#f64932">필수 · 없으면 반려</text>
+        <rect x="605" y="50" width="160" height="70" rx="18" fill="#f6f5f4"/><text x="685" y="82" fill="#191918">④ 심사</text><text x="685" y="104" font-size="12" fill="#615d59">보안 · 정책</text>
+        <rect x="800" y="50" width="150" height="70" rx="18" fill="#f0faf2"/><text x="875" y="82" fill="#191918">⑤ 공개</text><text x="875" y="104" font-size="12" fill="#615d59">광장 · 메뉴 노출</text>
+      </g>
+      <g stroke="#a39e98" stroke-width="3" marker-end="url(#a4)"><line x1="172" y1="85" x2="200" y2="85"/><line x1="367" y1="85" x2="396" y2="85"/><line x1="572" y1="85" x2="600" y2="85"/><line x1="767" y1="85" x2="796" y2="85"/></g>
+    </svg>
+    <figcaption>그림 5. 외부 개발자 앱 등록 흐름 (제안)</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3>📊 성과 지표 (제안)</h3>
+    <div class="grid4" style="margin-top:10px">
+      <div class="kpi"><b>⏱️ 체류 시간</b><span>1인 평균 · 재방문율</span></div>
+      <div class="kpi"><b>🍿 강냉이 소멸</b><span>사용처별 사용·소멸량</span></div>
+      <div class="kpi"><b>💬 비라이브 후원</b><span>방송 외 시간 후원·메시지 수</span></div>
+      <div class="kpi"><b>🧩 API 앱 수</b><span>등록 앱 · 앱 경유 후원액</span></div>
+    </div>
+  </div>
+
+  <p class="note" style="margin-top:18px">이 문서의 STEP 2~4, 앱 등록 흐름, 성과 지표는 앞으로의 방향을 정리한 제안이에요. 실제 일정과 정책은 내부 검토를 거쳐 확정해요.</p>
+</section>
+</main>
+
+<footer><div class="wrap">냥치 3D 월드 · 서비스 소개와 발전 방향 · 2026년 12월 기준 프로토타입</div></footer>
+<a class="back" href="index.html">← 냥치 월드로</a>
+<script>if (location.hash === '#embed') document.body.classList.add('embed');</script>
+</body>
+</html>
