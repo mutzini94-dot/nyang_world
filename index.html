@@ -113,7 +113,10 @@ body.stairs #stBtns{display:flex;position:fixed;left:0;right:0;bottom:18px;justi
 #crewBtn{position:fixed;top:62px;right:178px;font:15px Jua,sans-serif;background:#7c8cf8;color:#fff;border:0;border-radius:12px;padding:8px 12px;min-height:40px;cursor:pointer;box-shadow:0 3px 0 #5a68d6}
 body.stairs #crewBtn,body.crew #modeBtn,body.crew #crewBtn,body.crew #pop,body.crew #hpc,body.crew #wpn,body.crew #help,body.crew #cross,body.crew #lock,body.crew #lockon,body.crew #hitm,body.crew #fire,body.crew #aim,body.crew #swap,body.crew #map{display:none!important}
 #crWal,#crRank,#crHelp{display:none}
-body.crew #crWal,body.crew #crRank{display:block}body.crew #crHelp{display:flex}.touch #crHelp{display:none!important}
+body.crew #crWal,body.crew #crRank{display:block}body.crew.helpOn #crHelp{display:flex}.touch #crHelp{display:none!important}
+#crHelpBtn{display:none;position:fixed;left:14px;bottom:14px;z-index:6;font:14px Jua,sans-serif;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#2b2140;padding:8px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(43,33,64,.18)}
+body.crew.lobby:not(.helpOn):not(.rmedit):not(.rmbuild):not(.closet) #crHelpBtn{display:block}.touch #crHelpBtn{display:none!important}
+#crHelp .hx{border:0;background:#efe9f7;color:#2b2140;border-radius:999px;width:26px;height:26px;cursor:pointer;font-size:13px;margin-left:auto}
 body.crew #toast{top:auto;bottom:124px}body.touch.crew #toast{bottom:214px}
 #crWal{top:76px;left:14px;padding:10px 14px;width:250px}
 #crWal .sub{display:flex;justify-content:space-between;font-size:14px;color:#7a6f8c}
@@ -840,7 +843,8 @@ body.lbShow #lbRows .lbGrid{grid-template-columns:repeat(3,1fr);gap:10px}body.lb
   <table class="xl"><thead><tr><th class="w0"></th><th class="w1">A</th><th>B</th><th class="w3">C</th><th class="w4 d">D</th></tr>
   <tr class="lab"><th>1</th><td>순위</td><td>크루</td><td class="n">누적 캐시</td><td class="n d">내 후원</td></tr></thead><tbody id="crRows"></tbody></table>
   <p class="xl-f">줄을 누르면 후원 창이 열려요</p></div>
-<div id="crHelp" class="card"><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>드래그</kbd>시점</span><span><kbd>E</kbd>입장 · 후원</span><span><kbd>클릭</kbd>이동 · 크루 선택</span><span><kbd>B</kbd>나가기</span></div>
+<div id="crHelp" class="card"><span><kbd>WASD</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd>드래그</kbd>시점</span><span><kbd>E</kbd>입장 · 후원</span><span><kbd>클릭</kbd>이동 · 크루 선택</span><span><kbd>B</kbd>나가기</span><button class="hx" id="crHelpX" aria-label="조작법 숨기기" title="숨기기">✕</button></div>
+<button id="crHelpBtn" aria-label="조작법 보기" title="조작법 보기">⌨️ 조작법</button>
 <button id="crPrompt" class="card"></button>
 <div id="lbList" class="card"><div class="xl-t"><span>🏠 레이블 하우스</span><em id="lbCnt">-</em><button id="lbStyle" title="광장 스타일 바꾸기" aria-label="광장 스타일">🎨</button><button id="lbClose" title="목록 닫기" aria-label="하우스 목록 닫기">✕</button></div><input id="lbSearch" type="search" placeholder="레이블·크루 검색 (초성도 돼요)" autocomplete="off" aria-label="레이블·크루 검색"><div id="lbRows"></div><p class="xl-f">동쪽 갤러리에 방마다 큐브로 진열돼 있어요 · 카드를 누르면 바로 입장</p></div>
 <div id="crAlert" class="card" aria-live="polite"><svg width="40" height="40" viewBox="0 0 26 26"><circle cx="9" cy="11" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="17" cy="10" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="13" cy="17" r="6" fill="#ffe08a" stroke="#e9b949" stroke-width="2"/></svg><div><div class="who" id="alWho"></div><div class="amt" id="alAmt"></div><div class="msg" id="alMsg"></div></div></div>
@@ -5304,10 +5308,70 @@ const FISH = (() => {
   const W = (x, z) => [FB.x + x, FB.z + z];
   const box = (w, h, d, c, x, y, z, p = G, basic) => { const m = part(w, h, d, basic ? new T.MeshBasicMaterial({ color: c }) : L(c), FB.x + x, y, FB.z + z, p); m.receiveShadow = true; return m; };
   // 물
-  const wg = new T.PlaneGeometry(160, 160, 64, 64); wg.rotateX(-Math.PI / 2);
-  const water = new T.Mesh(wg, new T.MeshLambertMaterial({ color: 0x2f8fd6, transparent: true, opacity: .88, flatShading: true }));
+  // 실사풍 바다: 게르스트너 파도(정점) + 잔물결 노멀·프레넬 하늘 반사·햇빛 반짝임·물마루 거품(픽셀)
+  const wg = new T.PlaneGeometry(160, 160, 200, 200); wg.rotateX(-Math.PI / 2);
+  const seaU = T.UniformsUtils.merge([T.UniformsLib.fog, { uT: { value: 0 }, uSun: { value: new T.Vector3(.18, .32, -1).normalize() }, uShore: { value: FB.z + 6 } }]);
+  const seaM = new T.ShaderMaterial({ uniforms: seaU, transparent: true, fog: true,
+    vertexShader: `
+      uniform float uT; varying vec3 vW; varying float vH; varying vec3 vN;
+      #include <fog_pars_vertex>
+      vec3 gw(vec2 d, float L, float A, float sp, vec2 p, inout vec3 tg, inout vec3 bn) {
+        float k = 6.2832 / L, c = sqrt(9.8 / k), f = k * (dot(d, p) - c * uT * sp), Q = A * k;
+        tg += vec3(-d.x * d.x * Q * sin(f), d.x * Q * cos(f), -d.x * d.y * Q * sin(f));
+        bn += vec3(-d.x * d.y * Q * sin(f), d.y * Q * cos(f), -d.y * d.y * Q * sin(f));
+        return vec3(d.x * A * cos(f), A * sin(f), d.y * A * cos(f)); }
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.0); vec2 p = w.xz; vec3 tg = vec3(1, 0, 0), bn = vec3(0, 0, 1), o = vec3(0);
+        o += gw(normalize(vec2(.3, 1.)), 14., .045, .6, p, tg, bn);
+        o += gw(normalize(vec2(-.6, .8)), 8.5, .025, .6, p, tg, bn);
+        o += gw(normalize(vec2(.9, .45)), 5.2, .012, .6, p, tg, bn);
+        o += gw(normalize(vec2(-.2, -1.)), 3.1, .006, .6, p, tg, bn);
+        w.xyz += o; vW = w.xyz; vH = o.y; vN = normalize(cross(bn, tg));
+        vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `
+      uniform float uT; uniform vec3 uSun; uniform float uShore; varying vec3 vW; varying float vH; varying vec3 vN;
+      #include <fog_pars_fragment>
+      float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      vec3 pm(vec3 x) { return mod(((x * 34.) + 1.) * x, 289.); }
+      float sn(vec2 v) { const vec4 C = vec4(.211324865, .366025404, -.577350269, .024390244);
+        vec2 i = floor(v + dot(v, C.yy)), x0 = v - i + dot(i, C.xx), i1 = x0.x > x0.y ? vec2(1, 0) : vec2(0, 1);
+        vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1; i = mod(i, 289.);
+        vec3 p = pm(pm(i.y + vec3(0, i1.y, 1)) + i.x + vec3(0, i1.x, 1));
+        vec3 m = max(.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.); m = m * m; m = m * m;
+        vec3 x = 2. * fract(p * C.www) - 1., h = abs(x) - .5, a0 = x - floor(x + .5);
+        m *= 1.79284291 - .85373472 * (a0 * a0 + h * h);
+        vec3 g = vec3(a0.x * x0.x + h.x * x0.y, a0.yz * x12.xz + h.yz * x12.yw); return 65. * dot(m, g); }
+      float vn(vec2 p) { return sn(p) * .5 + .5; }
+      float rip(vec2 p) { float a = 0., s = .5; mat2 m = mat2(1.47, 1.13, -1.13, 1.47);
+        for (int i = 0; i < 4; i++) { a += s * vn(p); p = m * p + vec2(3.7, 1.9); s *= .5; } return a; }
+      void main() {
+        vec3 V = normalize(cameraPosition - vW); float dist = length(cameraPosition - vW);
+        vec2 q1 = vW.xz * .9 + vec2(uT * .35, uT * .5), q2 = vW.xz * 2.3 - vec2(uT * .6, -uT * .25); float e = .06;
+        float r0 = rip(q1) + .45 * rip(q2);
+        float rx = rip(q1 + vec2(e, 0)) + .45 * rip(q2 + vec2(e * 2.55, 0)), rz = rip(q1 + vec2(0, e)) + .45 * rip(q2 + vec2(0, e * 2.55));
+        float fade = clamp(1. - dist / 70., .15, 1.);
+        vec3 N = normalize(vN + vec3(r0 - rx, 0., r0 - rz) * 1.1 * fade);
+        float fres = .02 + .98 * pow(1. - max(dot(N, V), 0.), 5.);
+        vec3 R = reflect(-V, N); float up = clamp(R.y, 0., 1.);
+        vec3 sky = mix(vec3(.80, .91, 1.), vec3(.30, .62, .95), pow(up, .55));
+        vec3 deep = vec3(.01, .16, .34), shal = vec3(.02, .52, .66);
+        float sss = pow(clamp(vH * 8. + .45, 0., 1.), 2.) * max(dot(V, -uSun * vec3(1, 0, 1)) * .5 + .5, 0.);
+        vec3 body = mix(deep, shal, .25 + sss * .75) * (.55 + .45 * max(dot(N, normalize(uSun + vec3(0, .6, 0))), 0.));
+        vec3 col = mix(body, sky, fres * .85);
+        float sd = max(dot(R, uSun), 0.);
+        col += vec3(1., .96, .86) * (pow(sd, 900.) * 9. + pow(sd, 90.) * .9);
+        float gl = smoothstep(.93, .99, vn(vW.xz * 18. + uT * 2.1) * vn(vW.zx * 13. - uT * 1.4) * 1.6);
+        col += vec3(1., .97, .9) * gl * smoothstep(.86, .99, sd) * 2.5;
+        float foam = 0.;
+        float shore = smoothstep(4.5, 0., uShore - vW.z) * (.55 + .45 * sin(vW.x * .7 + uT * 1.6 + rip(vW.xz * 2.) * 4.));
+        col = mix(col, vec3(.93, .97, 1.), clamp(foam * .45 + shore * smoothstep(.45, .7, rip(vW.xz * 3. - uT * .3)), 0., 1.));
+        gl_FragColor = vec4(col, mix(.86, 1., fres));
+        #include <fog_fragment>
+      }` });
+  const water = new T.Mesh(wg, seaM); water.frustumCulled = false;
   water.position.set(FB.x, 0, FB.z - 50); water.renderOrder = 2; G.add(water);
-  const wbase = wg.attributes.position.array.slice();
   { const deep = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshBasicMaterial({ color: 0x0e4f8a })); deep.rotation.x = -Math.PI / 2; deep.position.set(FB.x, -2.6, FB.z - 50); G.add(deep); }
   // 물가(모래·잔디)
   box(70, 1.2, 22, 0xf2dca4, 0, -.4, 17); box(70, .5, 14, 0x7ed957, 0, .4, 22); box(70, .12, .6, 0xfff6d6, 0, .22, 6.1);
@@ -5487,7 +5551,7 @@ const FISH = (() => {
   function update(dt, now) {
     const t = now / 1000;
     // 물결
-    const pa = wg.attributes.position.array; for (let i = 0; i < pa.length; i += 3) { const x = wbase[i], z = wbase[i + 2]; pa[i + 1] = Math.sin(x * .35 + t * 1.3) * .05 + Math.cos(z * .3 + t) * .05; } wg.attributes.position.needsUpdate = true;
+    seaU.uT.value = t;
     pads.forEach((p, i) => { p.position.y = .05 + Math.sin(t * 1.2 + i) * .03; });
     // 냥치 자세
     cat.position.set(FB.x - .1, DECK, FB.z - .6); cat.rotation.set(0, Math.PI, 0); cat.visible = true; cat.children.forEach(o => { if (o.isSprite && o.renderOrder === 5 && o.visible) { o.visible = false; S.tag = o; } });
@@ -5811,12 +5875,31 @@ const RLGL = (() => {
   /* 운동장 */
   const G = new T.Group(); G.visible = false; scene.add(G);
   const B = (w, h, d, c, x, y, z, p = G, basic) => { const m = part(w, h, d, basic ? new T.MeshBasicMaterial({ color: c }) : L(c), RB.x + x, y, RB.z + z, p); m.receiveShadow = true; return m; };
-  B(140, 1, 140, 0x7ed957, 0, -.5, 0); B(32, .06, 76, 0xf2dca4, 0, .01, 0);
+  B(140, 1, 140, 0x7ed957, 0, -.5, 0);
+  /* 운동회 트랙: 빨간 육상 트랙 + 흰 레인 줄 8개 */
+  { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#c9553e'; x.fillRect(0, 0, 512, 64); for (let i = 0; i < 1400; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.06)'; x.fillRect(Math.random() * 512, Math.random() * 64, 2, 2); }
+    x.fillStyle = '#ffffff'; for (let k = 0; k <= 8; k++) x.fillRect(Math.max(0, Math.min(506, k * 64 - 3)), 0, 6, 64);
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, 76 / 4); t.anisotropy = 4;
+    const tr = new T.Mesh(new T.BoxGeometry(32, .06, 76), new T.MeshLambertMaterial({ map: t })); tr.position.set(RB.x, .01, RB.z); tr.receiveShadow = true; G.add(tr);
+    for (let k = 0; k < 8; k++) { const nc = document.createElement('canvas'); nc.width = nc.height = 64; const nx = nc.getContext('2d'); nx.fillStyle = '#fff'; nx.font = 'bold 50px sans-serif'; nx.textAlign = 'center'; nx.textBaseline = 'middle'; nx.fillText(k + 1, 32, 36);
+      const n = new T.Mesh(new T.PlaneGeometry(1.8, 1.8), new T.MeshBasicMaterial({ map: new T.CanvasTexture(nc), transparent: true })); n.rotation.x = -Math.PI / 2; n.position.set(RB.x - 14 + k * 4, .06, RB.z + START_Z + 2.4); G.add(n); }
+    [-17.5, 17.5].forEach(x_ => B(3, .07, 76, 0x9fdcf7, x_, .02, 0)); }
   B(32, .08, .5, 0xffffff, 0, .05, START_Z, G, true); B(32, .08, .6, 0xff6b9a, 0, .05, FIN_Z, G, true);
   for (let x = -15; x <= 15; x += 2) B(1, .09, .6, (x / 2) % 2 ? 0xffffff : 0x2b2140, x + .5, .06, FIN_Z - .6, G, true);
   // 담장 · 만국기 · 천막 · 나무
-  [-16.5, 16.5].forEach(x => { B(.5, 2.2, 76, 0xfff1d6, x, 1.1, 0); B(.6, .3, 76, 0xff9cc0, x, 2.3, 0); });
-  B(33.5, 6, .6, 0xfff1d6, 0, 3, FIN_Z - 14); for (let i = 0; i < 7; i++) B(4, 2, .1, [0xbfe6ff, 0xd9f0ff][i % 2], -12 + i * 4, 4, FIN_Z - 13.65, G, true);
+  [-19.2, 19.2].forEach(x => { B(.4, 1.4, 76, 0xffffff, x, .7, 0); B(.5, .25, 76, 0x4fb8ee, x, 1.5, 0); for (let z = -36; z <= 36; z += 4) B(.5, 1.7, .5, 0x4fb8ee, x, .85, z); });
+  /* 학교 건물 · 운동회 현수막 */
+  const school = new T.Group(); G.add(school);
+  { const W = 0xfff1d6, SZ = FIN_Z - 20, sb = (w, h, d, c, x, y, z, basic) => { const m = B(w, h, d, c, x, y, z, school, basic); return m; };
+    sb(52, 11, 7, W, 0, 5.5, SZ); sb(53, .7, 7.6, 0x4fb8ee, 0, 11.2, SZ); sb(53, .5, 7.6, 0x4fb8ee, 0, 5.6, SZ + .1);
+    for (let f = 0; f < 2; f++) for (let i = 0; i < 12; i++) { if (Math.abs(i - 5.5) < 1.2) continue; sb(2.6, 2.2, .1, 0x9fdcf7, -22 + i * 4, 3 + f * 5, SZ + 3.55, true); sb(2.6, .15, .14, 0xffffff, -22 + i * 4, 3 + f * 5, SZ + 3.6, true); }
+    sb(10, 20, 7.4, W, 0, 10, SZ + .2); sb(10.6, .8, 8, 0xff6b5a, 0, 20.2, SZ + .2); sb(4.2, 5, .2, 0x8a5a33, 0, 2.5, SZ + 3.85); sb(3.8, 4.6, .1, 0x5a3a22, 0, 2.5, SZ + 3.97);
+    const cc = document.createElement('canvas'); cc.width = cc.height = 128; const cx = cc.getContext('2d'); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(64, 64, 60, 0, 7); cx.fill(); cx.strokeStyle = '#2b2140'; cx.lineWidth = 6; cx.stroke(); for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; cx.fillStyle = '#2b2140'; cx.fillRect(64 + Math.cos(a) * 48 - 3, 64 + Math.sin(a) * 48 - 3, 6, 6); } cx.lineWidth = 7; cx.beginPath(); cx.moveTo(64, 64); cx.lineTo(64, 26); cx.moveTo(64, 64); cx.lineTo(92, 74); cx.stroke();
+    const clock = new T.Mesh(new T.CircleGeometry(2.2, 32), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cc) })); clock.position.set(RB.x, 17.4, RB.z + SZ + 3.95); school.add(clock);
+    const bc = document.createElement('canvas'); bc.width = 1024; bc.height = 128; const bx_ = bc.getContext('2d'); bx_.fillStyle = '#e8352b'; bx_.fillRect(0, 0, 1024, 128); bx_.fillStyle = '#ffd45a'; bx_.fillRect(0, 0, 1024, 10); bx_.fillRect(0, 118, 1024, 10); bx_.fillStyle = '#fff'; bx_.font = '76px Jua, sans-serif'; bx_.textAlign = 'center'; bx_.textBaseline = 'middle'; bx_.fillText('🏃 제1회 냥치 대운동회 🏃', 512, 68);
+    const ban = new T.Mesh(new T.PlaneGeometry(30, 3.75), new T.MeshBasicMaterial({ map: new T.CanvasTexture(bc), side: T.DoubleSide })); ban.position.set(RB.x, 13.2, RB.z + SZ + 4.1); school.add(ban);
+    [-20, 20].forEach(x_ => { sb(.3, 12, .3, 0xdddddd, x_, 6, SZ + 6); const fl = sb(2.6, 1.6, .06, x_ < 0 ? 0xff6fa0 : 0x7ed957, x_ + 1.45, 11, SZ + 6, true); }); }
+  school.traverse(o => { if (o.material) o.material.fog = false; });
   for (let z = -26; z <= 26; z += 6) { for (let k = 0; k < 8; k++) { const f = new T.Mesh(new T.ConeGeometry(.35, .6, 3), new T.MeshBasicMaterial({ color: RAINBOW[k % 4] })); f.rotation.x = Math.PI; f.position.set(RB.x - 15 + k * 4.3, 5.2 - Math.sin(k / 7 * Math.PI) * .9, RB.z + z); G.add(f); } }
   [-12, 12].forEach(x => { B(.2, 3, .2, 0xb07a4a, x, 1.5, START_Z + 4); const t = new T.Mesh(new T.ConeGeometry(4, 1.6, 4), L(x < 0 ? 0xff6b5a : 0x4fa8e6)); t.position.set(RB.x + x, 3.6, RB.z + START_Z + 4); t.rotation.y = Math.PI / 4; G.add(t); });
   { const tr = new T.Group(); tr.position.set(RB.x, 0, RB.z + FIN_Z - 9); G.add(tr); part(1, 6, 1, L(0x8a5a33), 0, 3, 0, tr); [[0, 7, 0, 4], [-1.8, 6.2, .6, 2.6], [1.9, 6.4, -.4, 2.6]].forEach(([x, y, z, s]) => part(s, s * .8, s, L(0xffb3d1), x, y, z, tr)); }
@@ -5825,10 +5908,22 @@ const RLGL = (() => {
   // 술래: 거대한 냥치 인형
   const doll = new T.Group(); doll.position.set(RB.x, 0, RB.z + FIN_Z - 6); G.add(doll);
   const head = new T.Group(); head.position.y = 7.2; doll.add(head);
-  { part(4.2, 4.6, 3, L(0x9fdcf7), 0, 2.3, 0, doll); part(4.6, .6, 3.3, L(0xffffff), 0, 3.9, 0, doll); part(1.2, 1.2, .2, L(0x7cc8f2), 0, 2.6, 1.55, doll); part(1.1, 3.2, 1.1, L(0xffe8d6), -1.2, 1.6, .2, doll); part(1.1, 3.2, 1.1, L(0xffe8d6), 1.2, 1.6, .2, doll);
+  { part(4.2, 4.6, 3, L(0xff4f8b), 0, 2.3, 0, doll); part(4.6, .6, 3.3, L(0xffd45a), 0, 3.9, 0, doll); part(1.2, 1.2, .2, L(0xffffff), 0, 2.6, 1.55, doll); part(4.3, .35, 3.1, L(0xffffff), 0, .2, 0, doll); [-1.2, 1.2].forEach(x => part(1.2, .5, 1.5, L(0xd6264f), x, -.05, .35, doll)); part(1.1, 3.2, 1.1, L(0xffe8d6), -1.2, 1.6, .2, doll); part(1.1, 3.2, 1.1, L(0xffe8d6), 1.2, 1.6, .2, doll);
     [-2.6, 2.6].forEach(x => part(.9, 3, .9, L(0xffe8d6), x, 3.4, 0, doll));
     part(4.4, 3.6, 3.8, L(0xffe8d6), 0, 0, 0, head); [-1.4, 1.4].forEach(x => { const e = new T.Mesh(new T.ConeGeometry(.8, 1.2, 4), L(0xffe8d6)); e.position.set(x, 2.3, 0); e.rotation.y = Math.PI / 4; head.add(e); part(.6, .5, .1, L(0xff9cc0), x, 2.1, .55, head); });
-    part(1.6, .9, .2, L(0x7c8cf8), 1.6, 1.9, 0, head); }
+    part(1.6, .9, .2, L(0x7c8cf8), 1.6, 1.9, 0, head);
+    /* 눈에 띄게: 큰 리본 · 받침대 · 후광 · 이름표 */
+    const bowM = L(0xff2e5b); [-1, 1].forEach(sx => { const w = part(1.5, 1.2, .5, bowM, 1.2 + sx * .95, 2.3, .4, head); w.rotation.z = sx * .35; }); part(.6, .6, .6, L(0xd6264f), 1.2, 2.3, .45, head);
+    [-1.4, 1.4].forEach(x => part(.5, .4, .1, L(0xff6f9a), x, 2.1, .62, head)); }
+  doll.scale.setScalar(1.3); doll.position.y = 1.2; G.userData.noFog = doll;
+  { const ped = new T.Group(); ped.position.set(RB.x, 0, RB.z + FIN_Z - 6); G.add(ped); for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2, m = new T.Mesh(new T.CylinderGeometry(4.6, 4.9, 1.2, 4, 1, false, a0, Math.PI / 6), L(i % 2 ? 0xffffff : 0xff4f8b)); m.position.y = .6; ped.add(m); }
+    const rim = new T.Mesh(new T.TorusGeometry(4.75, .14, 6, 48), new T.MeshBasicMaterial({ color: 0xffd45a })); rim.rotation.x = Math.PI / 2; rim.position.y = 1.22; ped.add(rim); }
+  const halo = new T.Mesh(new T.TorusGeometry(3.6, .35, 10, 48), new T.MeshBasicMaterial({ color: 0x51cf66 })); halo.position.set(0, .4, -2.4); head.add(halo);
+  const haloG = glow(0x51cf66, 8, glowTex, true, .35); haloG.position.set(0, .4, -2.6); head.add(haloG);
+  /* 멀리서도 또렷하게: 안개 영향 끄기 */
+  [doll, ...G.children.filter(o => o.position.x === RB.x && o.position.z === RB.z + FIN_Z - 6)].forEach(r => r.traverse(o => { if (o.material) { o.material.fog = false; o.material.needsUpdate = true; } }));
+  { const c = document.createElement('canvas'); c.width = 256; c.height = 72; const x = c.getContext('2d'); x.fillStyle = '#ff2e5b'; rr(x, 4, 4, 248, 64, 30); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 5; rr(x, 6, 6, 244, 60, 28); x.stroke(); x.fillStyle = '#fff'; x.font = '38px Jua, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('술래 냥희', 128, 40);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); sp.scale.set(6, 1.7, 1); sp.position.y = 6.4; sp.renderOrder = 5; doll.add(sp); }
   const face = new T.Group(); face.position.z = 1.92; head.add(face);
   const eyeM = new T.MeshBasicMaterial({ color: 0x2b2140 }); [-.9, .9].forEach(x => { const e = part(.55, .7, .06, eyeM, x, .3, 0, face); });
   part(.5, .16, .06, new T.MeshBasicMaterial({ color: 0x2b2140 }), 0, -.6, 0, face); [-1.5, 1.5].forEach(x => part(.6, .3, .05, new T.MeshBasicMaterial({ color: 0xffb3c8 }), x, -.4, 0, face));
@@ -5935,7 +6030,7 @@ const RLGL = (() => {
     // 술래 머리
     let hy = Math.PI; if (S.light === 'turn' || S.light === 'red') hy = 0; if (S.fakeT && now - S.fakeT < 700) hy = Math.PI - Math.sin((now - S.fakeT) / 700 * Math.PI) * 1.4;
     head.rotation.y += (hy - head.rotation.y) * (1 - Math.exp(-dt * 14));
-    const red = S.light === 'red'; eyeGlow.forEach(g => g.material.opacity = red ? .9 : 0); beam.material.opacity = red ? .1 + Math.sin(t * 8) * .03 : 0; eyeM.color.setHex(red ? 0xff3b3b : 0x2b2140);
+    const red = S.light === 'red'; eyeGlow.forEach(g => g.material.opacity = red ? .9 : 0); { const hc = red ? 0xff3b3b : 0x51cf66; halo.material.color.setHex(hc); haloG.material.color.setHex(hc); const ps = 1 + Math.sin(t * (red ? 9 : 3)) * .05; halo.scale.setScalar(ps); haloG.material.opacity = red ? .55 : .3; } beam.material.opacity = red ? .1 + Math.sin(t * 8) * .03 : 0; eyeM.color.setHex(red ? 0xff3b3b : 0x2b2140);
     // 나
     const me = S.me;
     if (me) {
@@ -6632,6 +6727,11 @@ requestAnimationFrame(frame);
   addEventListener('keydown', e => { if (m.classList.contains('on') && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); open(false); } }, true);
   addEventListener('keydown', e => { if (m.classList.contains('on')) e.stopImmediatePropagation(); }, true); // 문서가 열려 있으면 게임 조작 막기
 })();
+</script>
+<script>
+(() => { const b = document.body, set = on => { b.classList.toggle('helpOn', on); try { localStorage.setItem('nyang-help', on ? '1' : '0'); } catch (e) {} };
+  let on = false; try { on = localStorage.getItem('nyang-help') === '1'; } catch (e) {} b.classList.toggle('helpOn', on);
+  document.getElementById('crHelpBtn').addEventListener('click', () => set(true)); document.getElementById('crHelpX').addEventListener('click', () => set(false)); })();
 </script>
 </body>
 </html>
