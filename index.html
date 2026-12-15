@@ -789,6 +789,20 @@ body.lbShow #lbRows .lbGrid{grid-template-columns:repeat(3,1fr);gap:10px}body.lb
 
 #lvSnd{display:none;position:fixed;left:14px;bottom:100px;z-index:6;align-items:center;gap:6px;font:800 14px var(--df);border:0;border-radius:12px;background:#fff;color:#3c3c3c;padding:8px 12px;min-height:40px;cursor:pointer;box-shadow:0 4px 0 #e5e5e5}#lvSnd i{font-style:normal;background:#e03131;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}body.crew.lvOn #lvSnd{display:flex}
 #lvLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#lvTv{display:none;position:fixed;left:14px;bottom:150px;z-index:6;align-items:center;gap:6px;font:800 14px var(--df);border:0;border-radius:12px;background:#3c3c3c;color:#fff;padding:8px 12px;min-height:40px;cursor:pointer;box-shadow:0 4px 0 #1f1f1f}#lvTv kbd{font:800 11px var(--df);background:rgba(255,255,255,.18);border-radius:5px;padding:1px 6px}
+body.crew.lvOn:not(.lvTh) #lvTv{display:flex}body.lvTh #lvSnd{display:none!important}
+body.lvTh #lvLayer{background:#000;z-index:30}body.lvTh canvas#gl{visibility:hidden}
+#lvTh{display:none;position:fixed;inset:0;z-index:31;color:#fff;font-family:var(--df)}body.lvTh #lvTh{display:block}
+#lvThV{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}#lvThV canvas{width:100%;height:100%;object-fit:contain;background:#000}
+#lvTh .tb{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding:14px 18px;transition:opacity .35s}
+#lvTh .tb.t{top:0;background:linear-gradient(rgba(0,0,0,.7),transparent)}#lvTh .tb.b{bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+#lvTh .tb b{font-weight:800;font-size:16px}#lvTh .lv{background:#e03131;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800}#lvTh .vw{margin-left:auto;opacity:.8;font-size:14px}
+#lvTh button{font:800 14px var(--df);border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;padding:0 14px;min-height:42px;cursor:pointer}#lvTh button:hover{background:rgba(255,255,255,.26)}
+#lvTh button.pr{background:#00b086;box-shadow:0 4px 0 #00966f;margin-left:auto}
+#lvFeed{position:absolute;right:18px;top:70px;width:min(280px,60vw);display:flex;flex-direction:column;gap:8px;pointer-events:none;transition:opacity .35s}
+#lvFeed div{background:rgba(0,0,0,.55);border-radius:12px;padding:8px 12px;font-size:14px;animation:lvf .45s}#lvFeed div em{font-style:normal;color:#ffd45a}
+@keyframes lvf{from{opacity:0;transform:translateX(16px)}}
+#lvTh.idle .tb{opacity:0}#lvTh.idle{cursor:none}
 /* ===== DESIGN: Duolingo-design-analysis 적용 (초록 #00b086 · Nunito 굵은 글꼴 · 둥근 3D 눌림 버튼 · 흰 카드) ===== */
 :root{--df:"Nunito","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--pri:#00b086;--pri-a:#00966f;--ink:#3c3c3c;--mut:#777;--hl:#e5e5e5}
 .card{background:#fff;border:2px solid var(--hl);border-radius:16px;box-shadow:0 4px 0 var(--hl);backdrop-filter:none}
@@ -802,7 +816,11 @@ kbd{font-weight:800}
 <body>
 <div id="sky"></div><div id="sky2"></div><div id="sky3"></div><div id="skyP"></div>
 <div id="load">냥치가 섬을 쌓는 중…</div>
-<div id="lvLayer"></div><canvas id="gl" tabindex="0"></canvas><button id="lvSnd" type="button" aria-label="무대 방송 소리"><i>LIVE</i><span>🔇 소리 켜기</span></button>
+<div id="lvLayer"></div><canvas id="gl" tabindex="0"></canvas><button id="lvSnd" type="button" aria-label="무대 방송 소리"><i>LIVE</i><span>🔇 소리 켜기</span></button><button id="lvTv" type="button">📺 극장모드 <kbd>T</kbd></button>
+<div id="lvTh" role="dialog" aria-label="극장모드"><div id="lvThV"></div>
+<div class="tb t"><span class="lv">LIVE</span><b id="lvThN">무대 방송</b><span class="vw" id="lvThW"></span><button id="lvThX" type="button">✕ 나가기 Esc</button></div>
+<div id="lvFeed"></div>
+<div class="tb b"><button id="lvThS" type="button">🔇 소리 켜기</button><button id="lvThH" type="button">💗 하트</button><button id="lvThC" type="button">🔦 응원</button><button id="lvThD" class="pr" type="button">🎁 후원하기</button></div></div>
 <div id="gbar"><button id="gHome" title="투네 광장으로" aria-label="투네 광장으로"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h4.5v-5h3v5H18V10" fill="#fff"/></svg></button><button id="gmBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="gmenu"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="#2b2140" stroke-width="2.8" stroke-linecap="round"/></svg></button><div class="gt"><b>냥치 3D 월드</b><span id="gMode">투네 광장</span></div><span class="gk" hidden><b id="gKern">0</b></span><button id="gGameBtn" aria-expanded="false" aria-controls="gGames" title="게임 모드">🎮<span> 게임</span></button></div>
 <button id="gHouseBtn" title="레이블 하우스 목록" aria-label="레이블 하우스 목록" aria-haspopup="dialog" aria-controls="lbList"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6.5" r="1.7" fill="#fff"/><circle cx="5" cy="12" r="1.7" fill="#fff"/><circle cx="5" cy="17.5" r="1.7" fill="#fff"/><path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button><div id="lbDim"></div>
 <div id="gConfirm" role="alertdialog" aria-modal="true" aria-labelledby="gcT" aria-describedby="gcS"><div class="box card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h4.5v-5h3v5H18V10" fill="#fff"/></svg></div><p id="gcT">광장으로 이동하시겠습니까?</p><small id="gcS"></small><div class="bt"><button id="gcNo">취소</button><button id="gcYes">이동</button></div></div></div>
@@ -1909,21 +1927,57 @@ const LIVE = (() => {
     for (let i = 0; i < 5; i++) { const h = muted ? 3 : Math.abs(Math.sin(t * 7 + i)) * 18 + 3; c2.fillStyle = '#fff'; c2.fillRect(W - 100 + i * 15, H - 27 - h / 2, 9, h); }
     tex.needsUpdate = true;
   }
-  function setBtn() { btnT.textContent = muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; }
-  btn.addEventListener('click', e => { e.stopPropagation(); muted = !muted; if (real) { cmd(muted ? 'mute' : 'unMute'); if (!muted) cmd('setVolume', [70]); } setBtn(); canvas.focus(); });
+  function setBtn() { btnT.textContent = muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; $('lvThS').textContent = btnT.textContent; }
+  const toggleSnd = e => { e.stopPropagation(); muted = !muted; if (real) { cmd(muted ? 'mute' : 'unMute'); if (!muted) cmd('setVolume', [70]); } setBtn(); if (!th.on) canvas.focus(); };
+  btn.addEventListener('click', toggleSnd); $('lvThS').addEventListener('click', toggleSnd);
+  /* 극장모드: 카메라가 스크린 정면으로 다가간 뒤 영상이 창을 가득 채움 */
+  const th = { on: false, k: 0, dir: 0, idle: 0, feedT: 0 }, scrC = new T.Vector3(CB.x, SY, CB.z + SZ), tP = new T.Vector3(), tL = new T.Vector3(), cP = new T.Vector3(), cL = new T.Vector3(), fwd = new T.Vector3();
+  const lvTh = $('lvTh'), feed = $('lvFeed'), FN = ['감자튀김', '별사탕', '초코칩', '구름빵', '말랑젤리', '달빛냥', '치즈볼', '솜사탕', '꿀떡', '푸딩'];
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  function feedAdd(h) { const d = document.createElement('div'); d.innerHTML = h; feed.prepend(d); while (feed.children.length > 4) feed.lastChild.remove(); }
+  function feedTick() { const n = FN[(rnd() * FN.length) | 0], r = rnd();
+    feedAdd(r < .45 ? `${n}님 💗 하트 ${1 + ((rnd() * 9) | 0)}개` : r < .75 ? `${n}님 <em>${((1 + ((rnd() * 9) | 0)) * 1000).toLocaleString()}캐시</em> 후원` : `${n}님 🔦 응원봉을 켰어요`); }
+  let idleTO = 0; function poke() { lvTh.classList.remove('idle'); clearTimeout(idleTO); idleTO = setTimeout(() => { if (th.on) lvTh.classList.add('idle'); }, 3000); }
+  function thEnter() { if (!on || th.dir === 1 || th.on) return; th.dir = 1; document.body.classList.add('lvGo'); }
+  function thExit() { if (!th.on && th.dir !== 1) return; th.on = false; th.dir = -1; document.body.classList.remove('lvTh'); feed.innerHTML = ''; if (real && obj) obj.position.x += (obj.position.x > CB.x ? -1e-4 : 1e-4); canvas.focus(); }
+  function thShow() { th.on = true; th.dir = 0; document.body.classList.add('lvTh'); setTxt('lvThN', (lbNow ? lbNow.name : '무대') + ' · 무대 방송'); setTxt('lvThW', '시청 ' + (800 + ((rnd() * 900) | 0)).toLocaleString());
+    if (!real) $('lvThV').appendChild(cv); poke(); feedTick(); th.feedT = 1.6; }
+  $('lvTv').addEventListener('click', e => { e.stopPropagation(); thEnter(); });
+  $('lvThX').addEventListener('click', thExit);
+  $('lvThH').addEventListener('click', () => { FUN.emote('heart'); feedAdd('나 💗 하트'); poke(); });
+  $('lvThC').addEventListener('click', () => { FUN.emote('stick'); feedAdd('나 🔦 응원봉'); poke(); });
+  $('lvThD').addEventListener('click', () => { thExit(); const c = crews[0]; if (c) setTimeout(() => openPanel(c), 650); });
+  lvTh.addEventListener('pointermove', poke);
+  addEventListener('keydown', e => {
+    if (th.on || th.dir === 1) { if (e.code === 'Escape' || e.code === 'KeyT' || e.code === 'KeyB') { e.preventDefault(); e.stopImmediatePropagation(); thExit(); } else if (!/^(Tab|F\d+)/.test(e.code)) { e.stopImmediatePropagation(); poke(); } return; }
+    if (e.code === 'KeyT' && on && mode === 'crew' && crScene === 'house' && !e.repeat) { const tg = e.target; if (tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return; if (document.body.classList.contains('rmedit') || document.body.classList.contains('rmbuild')) return; e.preventDefault(); e.stopImmediatePropagation(); thEnter(); }
+  }, true);
+  // 게임 카메라를 계산한 뒤, 렌더 직전에 덮어씀
+  function camHook(dt) {
+    if (!on) return;
+    if (th.dir) { th.k = Math.max(0, Math.min(1, th.k + th.dir * Math.min(.1, dt) / .6)); if (th.k === 1 && th.dir === 1) thShow(); if (th.k === 0 && th.dir === -1) { th.dir = 0; document.body.classList.remove('lvGo'); } }
+    if (th.on || th.dir === 1) for (const k in keys) keys[k] = false;
+    if (th.on) { if ((th.feedT -= dt) <= 0) { feedTick(); th.feedT = 1.8 + rnd() * 2.2; } }
+    if (th.k <= 0) return;
+    const e = ease(th.k), fov = camera.fov, a = camera.aspect, d = Math.max(SH, SW / a) / (2 * Math.tan(fov * Math.PI / 360));
+    tP.set(scrC.x, scrC.y, scrC.z + d); tL.copy(scrC);
+    camera.getWorldDirection(fwd); cP.copy(camera.position); cL.copy(cP).addScaledVector(fwd, cP.distanceTo(scrC));
+    camera.position.lerpVectors(cP, tP, e); cL.lerp(tL, e); camera.lookAt(cL); camera.updateMatrixWorld();
+  }
   function enter(lb) {
     lbNow = lb; on = true; muted = true; setBtn(); document.body.classList.add('lvOn');
     if (real) { const id = encodeURIComponent(lb.yt || YT_DEFAULT); frame.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`; ph.visible = false; hole.visible = true; css.domElement.style.display = ''; }
     else { ph.visible = true; hole.visible = false; }
   }
-  function leave() { if (!on) return; on = false; lbNow = null; document.body.classList.remove('lvOn'); if (real) { frame.src = 'about:blank'; css.domElement.style.display = 'none'; } }
+  function leave() { if (th.on || th.dir) { th.on = false; th.dir = 0; th.k = 0; document.body.classList.remove('lvTh', 'lvGo'); feed.innerHTML = ''; } if (!on) return; on = false; lbNow = null; document.body.classList.remove('lvOn'); if (real) { frame.src = 'about:blank'; css.domElement.style.display = 'none'; } }
   function render(now) {
     if (!on) return;
     if (!real) { drawPh(now / 1000); return; }
+    if (th.on) { if (!css._th) { css._th = 1; css.render(cssScene, camera); } return; } css._th = 0;
     const w = innerWidth, h = innerHeight; if (css._w !== w || css._h !== h) { css.setSize(w, h); css._w = w; css._h = h; }
     css.render(cssScene, camera);
   }
-  return { enter, leave, render, real };
+  return { enter, leave, render, real, camHook, theater: () => th.on };
 })();
 /* 공통 무대 연출: 트러스 · 무빙 라이트 · LED 기둥 · 스크린 전구 · 불꽃 분수 */
 const ENERGY = { toone: 1, melody: 1.25, pixel: 1.1, yum: .75, step: 1.7, moon: .4 };
@@ -3069,7 +3123,7 @@ function crewUpdate(dt, now) {
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; const k = f.t / f.life; if (k >= 1) { scene.remove(f.obj); f.obj.material.dispose(); fx.splice(i, 1); continue; } f.v.y -= f.g * dt; f.obj.position.addScaledVector(f.v, dt); f.obj.scale.setScalar(f.s0 + (f.s1 - f.s0) * k); f.obj.material.opacity = f.op0 * (1 - k * k); if (f.spin) f.obj.material.rotation += f.spin * dt; }
   flashL.intensity *= Math.exp(-dt * 16);
   if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
-  renderer.render(scene, camera); if (house) FUN.afterRender(); LIVE.render(performance.now());
+  if (house) LIVE.camHook(dt); renderer.render(scene, camera); if (house) FUN.afterRender(); LIVE.render(performance.now());
 }
 /* ---------- 무대 즐길거리: 응원 · 피버 · 리듬 · 퀴즈 · 포토존 · 무대 효과 · 강냉이 · 팬 혜택 · 포토카드 ---------- */
 const PICKG = [];
@@ -3421,7 +3475,7 @@ const FUN = (() => {
   }
 
   return {
-    EMOTES,
+    EMOTES, emote: k => doEmote(k),
     key(e) {
       if (rh && (e.code === 'KeyF' || e.code === 'KeyJ')) { if (!e.repeat) rhHit(e.code === 'KeyF' ? 0 : 1); return true; }
       const m = /^Digit([1-6])$/.exec(e.code); if (m) { doEmote(EMOTES[+m[1] - 1].k); return true; }
