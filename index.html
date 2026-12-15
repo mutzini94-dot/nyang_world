@@ -789,6 +789,24 @@ body.lbShow #lbRows .lbGrid{grid-template-columns:repeat(3,1fr);gap:10px}body.lb
 
 #lvSnd{display:none;position:fixed;left:14px;bottom:100px;z-index:6;align-items:center;gap:6px;font:800 14px var(--df);border:0;border-radius:12px;background:#fff;color:#3c3c3c;padding:8px 12px;min-height:40px;cursor:pointer;box-shadow:0 4px 0 #e5e5e5}#lvSnd i{font-style:normal;background:#e03131;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}body.crew.lvOn #lvSnd{display:flex}
 #lvLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+/* 광장(서버) 선택 */
+#pzChip{display:none;position:fixed;top:22px;left:128px;z-index:8;align-items:center;gap:8px;font:800 14px var(--df);border:0;border-radius:12px;background:rgba(16,20,44,.9);color:#fff;padding:0 12px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#pzChip em{font-style:normal;font-size:12px;color:#a9a3c8}#pzChip u{text-decoration:none;font-size:12px;background:rgba(255,255,255,.14);border-radius:8px;padding:3px 8px}
+body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild) #pzChip{display:flex}
+#pz{display:none;position:fixed;inset:0;z-index:40;background:rgba(10,12,30,.62);place-items:center;padding:16px}body.pzOpen #pz{display:grid}
+#pz .bx{width:min(640px,100%);max-height:calc(100% - 16px);overflow:auto;background:#fff;border:2px solid #e5e5e5;border-radius:20px;box-shadow:0 6px 0 #e5e5e5;padding:22px 22px 18px;color:#3c3c3c}
+#pz .hd{display:flex;align-items:flex-start;gap:12px}#pz h2{margin:0;font:800 24px var(--df)}#pz .hd p{margin:4px 0 0;font-size:14px;color:#777}
+#pz .hd .x{margin-left:auto;width:40px;height:40px;border:0;border-radius:12px;background:#f7f7f7;font:800 18px var(--df);cursor:pointer;color:#3c3c3c;flex:none}
+#pz .info{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}#pz .info span{font-size:13px;background:#f7f7f7;border-radius:10px;padding:6px 10px;color:#3c3c3c}
+#pzList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+#pzList button{position:relative;text-align:left;font:800 16px var(--df);border:2px solid #e5e5e5;border-radius:16px;background:#fff;color:#3c3c3c;padding:12px 14px 12px;cursor:pointer;box-shadow:0 4px 0 #e5e5e5;display:grid;gap:6px}
+#pzList button:hover{border-color:#5fd1ad}#pzList button.last{border-color:#00b086;background:#e6f8f2;box-shadow:0 4px 0 #00966f}
+#pzList button:disabled{cursor:not-allowed;opacity:.55;box-shadow:none;transform:none!important;translate:none!important}
+#pzList .nm{display:flex;align-items:center;gap:6px}#pzList .nm small{margin-left:auto;font-size:11px;border-radius:6px;padding:2px 7px;color:#fff}
+#pzList .bar{height:8px;border-radius:4px;background:#e5e5e5;overflow:hidden}#pzList .bar i{display:block;height:100%;border-radius:4px;transition:width .6s}
+#pzList .ct{font-size:13px;color:#777;font-weight:600;display:flex;justify-content:space-between}#pzList .tag{position:absolute;top:-9px;left:12px;font-size:11px;background:#00b086;color:#fff;border-radius:6px;padding:1px 7px}
+#pz .ft{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}#pz .ft p{margin:0;font-size:12px;color:#999;flex:1;min-width:200px}
+#pzQuick{font:800 16px var(--df);border:0;border-radius:14px;background:#00b086;color:#fff;padding:0 22px;min-height:50px;cursor:pointer;box-shadow:0 4px 0 #00966f}
 #lvTv{display:none;position:fixed;left:14px;bottom:150px;z-index:6;align-items:center;gap:6px;font:800 14px var(--df);border:0;border-radius:12px;background:#3c3c3c;color:#fff;padding:8px 12px;min-height:40px;cursor:pointer;box-shadow:0 4px 0 #1f1f1f}#lvTv kbd{font:800 11px var(--df);background:rgba(255,255,255,.18);border-radius:5px;padding:1px 6px}
 body.crew.lvOn:not(.lvTh) #lvTv{display:flex}body.lvTh #lvSnd{display:none!important}
 body.lvTh #lvLayer{background:#000;z-index:30}body.lvTh canvas#gl{visibility:hidden}
@@ -816,7 +834,13 @@ kbd{font-weight:800}
 <body>
 <div id="sky"></div><div id="sky2"></div><div id="sky3"></div><div id="skyP"></div>
 <div id="load">냥치가 섬을 쌓는 중…</div>
-<div id="lvLayer"></div><canvas id="gl" tabindex="0"></canvas><button id="lvSnd" type="button" aria-label="무대 방송 소리"><i>LIVE</i><span>🔇 소리 켜기</span></button><button id="lvTv" type="button">📺 극장모드 <kbd>T</kbd></button>
+<div id="lvLayer"></div><button id="pzChip" type="button" aria-label="광장 변경"><span id="pzChipN">📡 광장</span><em id="pzChipC"></em><u>변경</u></button>
+<div id="pz" role="dialog" aria-modal="true" aria-labelledby="pzT"><div class="bx">
+<div class="hd"><div><h2 id="pzT">📡 광장을 골라 주세요</h2><p>광장마다 최대 50명까지 함께 놀 수 있어요</p></div><button class="x" id="pzX" type="button" aria-label="닫기">✕</button></div>
+<div class="info"><span>🏠 레이블 하우스는 모든 광장 공통</span><span>🎮 게임·내 방도 그대로</span><span>👥 친구와 같은 광장에서 만나요</span></div>
+<div id="pzList"></div>
+<div class="ft"><p id="pzFoot">지금은 프로토타입이라 인원 수는 예시예요. 서버가 붙으면 실시간으로 바뀌어요.</p><button id="pzQuick" type="button">⚡ 빠른 입장</button></div>
+</div></div><canvas id="gl" tabindex="0"></canvas><button id="lvSnd" type="button" aria-label="무대 방송 소리"><i>LIVE</i><span>🔇 소리 켜기</span></button><button id="lvTv" type="button">📺 극장모드 <kbd>T</kbd></button>
 <div id="lvTh" role="dialog" aria-label="극장모드"><div id="lvThV"></div>
 <div class="tb t"><span class="lv">LIVE</span><b id="lvThN">무대 방송</b><span class="vw" id="lvThW"></span><button id="lvThX" type="button">✕ 나가기 Esc</button></div>
 <div id="lvFeed"></div>
@@ -832,7 +856,7 @@ kbd{font-weight:800}
   <section class="gs"><h3>내 캐릭터</h3><div class="gme"><canvas id="gmAva" width="128" height="156" role="img" aria-label="내 캐릭터 미리보기"></canvas><div class="gmeb"><button id="gCloset" class="pri">👕 꾸미기</button><button id="gDex">🃏 포토카드</button><button id="gBadge">🏅 배지판</button><button id="gCash">💳 캐시 +5만</button></div></div></section>
   <section class="gs"><h3>내 스페이스</h3><div class="gsp" id="gSpace"><button id="gRoom" class="pri">방 만들기</button><button id="gRoomEd" class="pri">방 꾸미기</button></div></section>
   <section class="gs"><h3>게임 모드</h3><div class="gapps"><button data-go="island" style="--a:#9be15d;--b:#3fa34d" aria-label="블록섬"><span class="ai">🏝️</span><b>블록섬</b><em></em></button><button data-go="stairs" style="--a:#9fdcf7;--b:#4c9fe0" aria-label="하늘 계단"><span class="ai">🪜</span><b>하늘 계단</b><em></em></button><button data-go="fish" style="--a:#8fd3ff;--b:#1c7ed6" aria-label="냥 낚시터"><span class="ai">🎣</span><b>냥 낚시터</b><em></em></button><button data-go="rlgl" style="--a:#ffb3d1;--b:#e64980" aria-label="냥냥 무궁화"><span class="ai">🌸</span><b>냥냥 무궁화</b><em></em></button><button data-go="kart" style="--a:#ffc58a;--b:#f76707" aria-label="냥냥 카트"><span class="ai">🏁</span><b>냥냥 카트</b><em></em></button><button data-go="pachi" style="--a:#ffe066;--b:#f08c00" aria-label="구슬 오락기"><span class="ai">🎰</span><b>구슬 오락기</b><em></em></button><button data-go="slot" style="--a:#ff8f8f;--b:#c92a2a" aria-label="럭키 슬롯"><span class="ai">🍒</span><b>럭키 슬롯</b><em></em></button></div></section>
-  <section class="gs set"><h3>설정</h3><div class="gbt"><button id="gPlaza">🎨 광장 스타일</button><button id="gTts" aria-pressed="true">🔊 음성 읽기 켬</button><button id="gFold">📐 카드 접기</button></div></section>
+  <section class="gs set"><h3>설정</h3><div class="gbt"><button id="gServer">📡 광장 변경</button><button id="gPlaza">🎨 광장 스타일</button><button id="gTts" aria-pressed="true">🔊 음성 읽기 켬</button><button id="gFold">📐 카드 접기</button></div></section>
   <a id="gDoc" href="guide.html" target="_blank" rel="noopener"><span>📘</span><b>냥치 월드 소개 · 발전 방향</b><em>서비스 소개서 보기 ›</em></a>
   <p id="gHelp" hidden></p></nav>
 <div id="docM" role="dialog" aria-modal="true" aria-label="냥치 월드 서비스 소개서"><div class="dmb"><div class="dmh"><b>📘 냥치 3D 월드 · 서비스 소개와 발전 방향</b><a href="guide.html" target="_blank" rel="noopener">새 창으로 ↗</a><button id="docX" aria-label="닫기">✕</button></div><iframe id="docF" title="냥치 월드 서비스 소개서"></iframe></div></div>
@@ -6825,7 +6849,45 @@ const GM = (() => {
     }
   };
 })();
-setMode('crew'); window.__hubBoot = true;
+/* 광장(서버) 선택: 새로 접속할 때 고르기, 광장당 최대 50명. 레이블 하우스·게임·내 방은 모든 광장 공통
+   서버 연결 시 list()를 실제 API(광장 목록·인원)로, join()을 입장 요청으로 바꾸면 돼요. */
+const SERVER = (() => {
+  const MAX = 50, KEY = 'nyang-plaza';
+  const SV = [['1', '투네 광장 1'], ['2', '투네 광장 2'], ['3', '투네 광장 3'], ['4', '투네 광장 4'], ['5', '투네 광장 5'], ['6', '투네 광장 6'], ['n', '초보 광장'], ['m', '뮤직 광장']];
+  let last = null; try { last = localStorage.getItem(KEY); } catch (e) {}
+  const pop = {}; SV.forEach(([id], i) => { pop[id] = [50, 46, 31, 18, 50, 9, 24, 38][i] + ((rnd() * 5) | 0) - 2; pop[id] = Math.max(0, Math.min(MAX, pop[id])); }); pop['1'] = MAX; pop['5'] = MAX;
+  let cur = null, chosen = false, drift = 0, booted = false;
+  const lv = n => n >= MAX ? ['가득', '#ff4b4b'] : n >= 42 ? ['혼잡', '#ff9600'] : n >= 25 ? ['보통', '#1cb0f6'] : ['여유', '#00b086'];
+  const name = id => (SV.find(s => s[0] === id) || SV[0])[1];
+  function best() { const ok = SV.filter(([id]) => pop[id] < MAX - 2); ok.sort((a, b) => Math.abs(pop[a[0]] - 30) - Math.abs(pop[b[0]] - 30)); return (ok[0] || SV.find(([id]) => pop[id] < MAX) || SV[0])[0]; }
+  function draw() {
+    $('pzList').innerHTML = SV.map(([id, nm]) => { const n = pop[id], [t, c] = lv(n), full = n >= MAX && id !== cur;
+      return `<button type="button" data-id="${id}" class="${id === last ? 'last' : ''}" ${full ? 'disabled' : ''}>${id === cur ? '<span class="tag">지금 여기</span>' : id === last ? '<span class="tag">최근</span>' : ''}<span class="nm">${nm}<small style="background:${c}">${t}</small></span><span class="bar"><i style="width:${n / MAX * 100}%;background:${c}"></i></span><span class="ct"><span>👥 ${n} / ${MAX}</span><span>${full ? '입장 불가' : id === cur ? '접속 중' : '입장'}</span></span></button>`; }).join('');
+    const tot = SV.reduce((a, [id]) => a + pop[id], 0); setTxt('pzFoot', `지금 ${tot}명이 ${SV.length}개 광장에서 놀고 있어요 · 인원 수는 프로토타입 예시예요`);
+  }
+  function chip() { if (!cur) return; setTxt('pzChipN', '📡 ' + name(cur)); setTxt('pzChipC', `${pop[cur]}/${MAX}`); }
+  function open(force) { chosen = chosen && !force ? chosen : chosen; draw(); document.body.classList.add('pzOpen'); $('pzX').hidden = !cur; for (const k in keys) keys[k] = false; setTimeout(() => { const b = $('pzList').querySelector('button.last:not(:disabled)') || $('pzQuick'); b.focus(); }, 30); }
+  function close() { if (!cur) return; document.body.classList.remove('pzOpen'); canvas.focus(); }
+  function join(id) {
+    if (pop[id] >= MAX && id !== cur) { toast(`${name(id)}은 가득 찼어요 · 다른 광장을 골라 주세요`); return; }
+    const moved = cur && cur !== id; if (cur && cur !== id) pop[cur] = Math.max(0, pop[cur] - 1); if (cur !== id) pop[id] = Math.min(MAX, pop[id] + 1);
+    cur = id; last = id; chosen = true; try { localStorage.setItem(KEY, id); } catch (e) {}
+    document.body.classList.remove('pzOpen'); chip(); canvas.focus();
+    if (mode === 'crew' && crScene === 'house') goScene('lobby');
+    setTimeout(() => toast(`📡 ${name(id)} 입장 · 지금 ${pop[id]}명이 함께 있어요`), moved ? 450 : 60);
+  }
+  $('pzList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b && !b.disabled) join(b.dataset.id); });
+  $('pzQuick').addEventListener('click', () => join(best()));
+  $('pzX').addEventListener('click', close); $('pzChip').addEventListener('click', e => { e.stopPropagation(); open(); });
+  $('gServer').addEventListener('click', () => { const x = $('gmenu').querySelector('.x'); if (x) x.click(); if (mode !== 'crew') goMode('crew'); setTimeout(open, 80); });
+  addEventListener('keydown', e => { if (!document.body.classList.contains('pzOpen')) return;
+    if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (cur) close(); else join(best()); return; }
+    if (!/^(Tab|Enter|Space|Arrow)/.test(e.code)) e.stopImmediatePropagation(); else if (e.code !== 'Tab') e.stopImmediatePropagation(); }, true);
+  // 인원 변화 흉내 (서버 연결 전까지)
+  setInterval(() => { SV.forEach(([id]) => { if (id === cur) return; pop[id] = Math.max(0, Math.min(MAX, pop[id] + ((rnd() * 3) | 0) - 1)); }); if (document.body.classList.contains('pzOpen')) draw(); chip(); }, 5000);
+  return { boot() { if (booted) return; booted = true; if (!chosen) open(); }, open, cur: () => cur, MAX };
+})();
+setMode('crew'); window.__hubBoot = true; SERVER.boot();
 requestAnimationFrame(frame);
 }
 </script>
