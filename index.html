@@ -789,6 +789,11 @@ body.lbShow #lbRows .lbGrid{grid-template-columns:repeat(3,1fr);gap:10px}body.lb
 
 #lvSnd{display:none;position:fixed;left:14px;bottom:100px;z-index:6;align-items:center;gap:6px;font:800 14px var(--df);border:0;border-radius:12px;background:#fff;color:#3c3c3c;padding:8px 12px;min-height:40px;cursor:pointer;box-shadow:0 4px 0 #e5e5e5}#lvSnd i{font-style:normal;background:#e03131;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}body.crew.lvOn #lvSnd{display:flex}
 #lvLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#zoneNav{display:none;position:fixed;top:14px;right:70px;z-index:8;gap:4px;padding:4px;border-radius:14px;background:#1d2240;box-shadow:0 3px 10px rgba(16,20,44,.3)}
+body.crew.lobby:not(.closet):not(.lbShow):not(.pzOpen):not(.rmedit):not(.rmbuild):not(.lvTh) #zoneNav{display:flex}
+#zoneNav button{font:800 13px var(--df);border:0;border-radius:10px;background:transparent;color:#c9c3e0;padding:0 10px;min-height:40px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px}
+#zoneNav button:hover{background:#2f3768;color:#fff}#zoneNav button.on{background:#00b086;color:#fff;box-shadow:0 3px 0 #00966f}
+@media(max-width:600px){#zoneNav{top:66px;right:8px}#zoneNav button{padding:0 8px;font-size:12px;min-height:36px}}
 /* 광장(서버) 선택 */
 #pzChip{display:none;position:fixed;top:22px;left:128px;z-index:8;align-items:center;gap:8px;font:800 14px var(--df);border:0;border-radius:12px;background:rgba(16,20,44,.9);color:#fff;padding:0 12px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #pzChip em{font-style:normal;font-size:12px;color:#a9a3c8}#pzChip u{text-decoration:none;font-size:12px;background:rgba(255,255,255,.14);border-radius:8px;padding:3px 8px}
@@ -834,7 +839,7 @@ kbd{font-weight:800}
 <body>
 <div id="sky"></div><div id="sky2"></div><div id="sky3"></div><div id="skyP"></div>
 <div id="load">냥치가 섬을 쌓는 중…</div>
-<div id="lvLayer"></div><button id="pzChip" type="button" aria-label="광장 변경"><span id="pzChipN">📡 광장</span><em id="pzChipC"></em><u>변경</u></button>
+<div id="lvLayer"></div><nav id="zoneNav" aria-label="구역 바로 가기"><button type="button" data-z="plaza">🏠 광장</button><button type="button" data-z="game">🎮 게임존</button><button type="button" data-z="creator">🎤 크리에이터존</button></nav><button id="pzChip" type="button" aria-label="광장 변경"><span id="pzChipN">📡 광장</span><em id="pzChipC"></em><u>변경</u></button>
 <div id="pz" role="dialog" aria-modal="true" aria-labelledby="pzT"><div class="bx">
 <div class="hd"><div><h2 id="pzT">📡 광장을 골라 주세요</h2><p>광장마다 최대 50명까지 함께 놀 수 있어요</p></div><button class="x" id="pzX" type="button" aria-label="닫기">✕</button></div>
 <div class="info"><span>🏠 레이블 하우스는 모든 광장 공통</span><span>🎮 게임·내 방도 그대로</span><span>👥 친구와 같은 광장에서 만나요</span></div>
@@ -7011,6 +7016,20 @@ body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.adOpen
     if (crScene === 'lobby') KIO.forEach(k => { const dx = P.x - k.x, dz = P.z - k.z, d = Math.hypot(dx, dz); if (d < 2.6 && d > .001) { P.x = k.x + dx / d * 2.6; P.z = k.z + dz / d * 2.6; } });
   })(0);
   return { onJoin, open };
+})();
+/* 구역 바로 가기: 광장 · 게임존 · 크리에이터존(레이블 하우스 갤러리) 가운데로 순간 이동 */
+const ZONES = (() => {
+  const Z = { plaza: { x: 0, z: 6, f: [0, -1], n: '투네 광장 가운데' }, game: { x: -73, z: 0, f: [-1, 0], n: '게임존 가운데' }, creator: { x: (GAL_X0 + GAL_X1) / 2, z: 0, f: [1, 0], n: '크리에이터존 가운데' } };
+  const nav = $('zoneNav'), btns = [...nav.querySelectorAll('button')];
+  const where = () => inGameZone(P.x, P.z) ? 'game' : inGallery(P.x, P.z) ? 'creator' : 'plaza';
+  function go(k) {
+    const z = Z[k]; if (!z || crScene !== 'lobby' || fading) return; fading = true; $('fade').classList.add('on'); moveTarget = null; marker.visible = false;
+    setTimeout(() => { Object.assign(P, { x: LBY.x + z.x, y: 0, z: LBY.z + z.z, vx: 0, vy: 0, vz: 0, face: Math.atan2(z.f[0], z.f[1]) }); yaw = Math.atan2(-z.f[0], -z.f[1]); pitch = .3; first = true;
+      $('fade').classList.remove('on'); fading = false; toast(`${z.n}로 이동했어요`); canvas.focus(); }, 380);
+  }
+  btns.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); go(b.dataset.z); }));
+  (function loop() { requestAnimationFrame(loop); if (mode !== 'crew' || crScene !== 'lobby') return; const w = where(); btns.forEach(b => { const on = b.dataset.z === w; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'location' : 'false'); } }); })();
+  return { go };
 })();
 /* 내 캐릭터 표식: 광장에서 머리 위에 떠 있는 "나" 화살표와 발밑 빛 고리 */
 const MYTAG = (() => {
