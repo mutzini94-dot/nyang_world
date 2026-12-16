@@ -941,7 +941,7 @@ kbd{font-weight:800}
 <div id="emoteBar" class="card" aria-label="응원 이모트"></div>
 <div id="cheerCard" class="card"><div class="row"><span>응원 게이지</span><b id="chTxt">0%</b></div><div class="bar"><i id="chBar"></i></div>
   <div class="gd" id="gdRow">🔍 숨은 굿즈 <b id="gdTxt">0/5</b><span>가까이 가면 반짝여요</span></div>
-  <div class="btns"><button id="bRhythm">🎵 리듬 응원</button><button id="bQuiz">❓ 퀴즈·투표</button><button id="bPhoto">📷 포토존</button><button id="bShop">🛍️ 해금</button></div>
+  <div class="btns"><button id="bRhythm">🎵 리듬 응원</button><button id="bQuiz">🗳️ 무대 투표</button><button id="bPhoto">📷 포토존</button><button id="bShop">🛍️ 해금</button></div>
   <p class="hlp">WASD 이동 · 드래그 시점 · E 후원 · 1~6 응원 · B 나가기</p></div>
 <div id="rhythm" class="card"><div class="rh"><b>리듬 응원</b><span id="rhJudge"></span><span id="rhTime"></span></div><div class="track"><div class="lane" id="ln0"><kbd>F</kbd></div><div class="lane" id="ln1"><kbd>J</kbd></div></div></div>
 <div id="quizCard" class="card"><div class="qt" id="qTag"></div><div class="qq" id="qText"></div><div class="qbar"><i id="qBar"></i></div><div class="qh" id="qHint"></div></div>
@@ -3521,14 +3521,14 @@ const FUN = (() => {
   /* 퀴즈 · 투표 */
   function startQuiz() {
     if (quiz || rh || photo || crScene !== 'house') return;
-    const vote = rnd() < .35, host = crews.slice().sort((a, b) => a.rank - b.rank)[0];
+    const vote = true, host = crews.slice().sort((a, b) => a.rank - b.rank)[0];
     const q = vote ? null : QUIZ[(rnd() * QUIZ.length) | 0];
     quiz = { t: 0, dur: 11, vote, q, host };
     zones.forEach(z => z.m.visible = true);
     if (vote) { zones[0].m.material.map = zoneTex('댄스', '#7ed957'); zones[1].m.material.map = zoneTex('노래', '#9b7bff'); }
     else { zones[0].m.material.map = zoneTex('O', '#4fb8ee'); zones[1].m.material.map = zoneTex('X', '#ff6b5a'); }
     zones.forEach(z => z.m.material.needsUpdate = true);
-    setTxt('qTag', vote ? `${host.name}의 투표` : `${host.name}의 OX 퀴즈`);
+    setTxt('qTag', `${host.name}의 무대 투표`);
     setTxt('qText', vote ? '다음 무대, 뭐 할까요?' : `Q. ${q[0]}`);
     setTxt('qHint', vote ? '왼쪽 원 = 댄스 · 오른쪽 원 = 노래 · 원 안으로 걸어가세요' : '왼쪽 원 = O · 오른쪽 원 = X · 원 안으로 걸어가세요');
     $('quizCard').classList.add('on'); bubble(host, '', vote ? '다음 무대 골라 주세요! 원으로 모여요~' : `퀴즈! ${q[0]}? O, X 원으로 가 주세요!`);
@@ -7384,6 +7384,155 @@ body.mob #wpCap{top:110px;font-size:20px;padding:6px 16px}body.mob #wpPrompt{bot
   const api = { hook, start: k => { const p = pads.find(x => x.k === k && !x.ret); if (p) start(p); }, back: k => { const p = pads.find(x => x.k === k && x.ret); if (p) start(p); }, on: () => !!W, ph: () => W ? W.ph : 0, pads };
   window.__WARP = api; return api;
 })();
+/* 광장 정각 이벤트: 매시 정각 '강냉이 비'(60초), 매시 30분 '광장 OX 퀴즈'(생존형). 시작 1분 전 알림, 남은 시간 칩
+   일정은 PZ_SCHED만 바꾸면 돼요. 프로토타입에서는 칩을 눌러 바로 시작해 볼 수 있어요. */
+const PZ_SCHED = [{ min: 0, k: 'rain', name: '강냉이 비', ic: '🍿' }, { min: 30, k: 'quiz', name: '광장 OX 퀴즈', ic: '❓' }];
+const PZEV = (() => {
+  const X = LBY.x, Z = LBY.z, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+  const inLobby = () => mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible;
+  const BOTS = () => (window.__BOTS ? window.__BOTS.CR : []);
+  const css = document.createElement('style'); css.textContent = `
+#evChip{display:none;position:fixed;top:74px;left:128px;z-index:8;align-items:center;gap:6px;font:800 13px var(--df);border:0;border-radius:12px;background:rgba(16,20,44,.9);color:#fff;padding:0 12px;min-height:38px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);white-space:nowrap}
+#evChip b{color:#ffd43b;font-weight:800}#evChip.soon{animation:evP 1s ease-in-out infinite}#evChip.live{background:#00b086}#evChip.live b{color:#fff}
+@keyframes evP{50%{box-shadow:0 0 0 4px rgba(255,212,59,.55),0 4px 0 rgba(0,0,0,.25)}}
+body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.warping):not(.lvTh) #evChip{display:flex}
+#evMenu{display:none;position:fixed;top:118px;left:128px;z-index:9;flex-direction:column;gap:6px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 6px 0 #e5e5e5,0 8px 24px rgba(0,0,0,.25);font-family:var(--df);min-width:220px}
+#evMenu.on{display:flex}#evMenu p{margin:0 0 2px;font:800 12px var(--df);color:#777}#evMenu button{font:800 14px var(--df);border:0;border-radius:10px;background:#f2f2f2;color:#3c3c3c;min-height:42px;cursor:pointer;text-align:left;padding:0 12px}
+#evMenu button:hover{background:#e6f8f2}#evMenu small{display:block;font:700 11px var(--df);color:#999}
+#evBan{display:none;position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:7;font:400 30px Jua,sans-serif;color:#fff;background:rgba(16,14,40,.85);border:3px solid #ffd43b;border-radius:22px;padding:8px 26px;white-space:nowrap;text-shadow:0 0 10px #ffd43b;pointer-events:none}
+#evBan.on{display:block}#evBan span{font-size:22px;color:#ffd43b;margin-left:14px}body.warping #evBan,body:not(.lobby) #evBan{display:none}
+body.mob #evChip{top:auto;bottom:auto;top:112px;left:8px;min-height:34px;font-size:12px;padding:0 10px}body.mob #evMenu{top:152px;left:8px}
+body.mob #evChip.live{display:none!important}body.mob #evBan{top:150px;font-size:19px;padding:6px 14px}body.mob #evBan span{font-size:15px;margin-left:8px}`;
+  document.head.appendChild(css);
+  const chip = document.createElement('button'); chip.type = 'button'; chip.id = 'evChip'; chip.setAttribute('aria-haspopup', 'true');
+  const menu = document.createElement('div'); menu.id = 'evMenu'; menu.innerHTML = '<p>광장 이벤트 일정</p>' + PZ_SCHED.map(s => `<button type="button" data-k="${s.k}">${s.ic} ${s.name} <small>매시 ${s.min ? s.min + '분' : '정각'} · 지금 미리 해 보기</small></button>`).join('');
+  const ban = document.createElement('div'); ban.id = 'evBan'; ban.setAttribute('role', 'status');
+  document.body.append(chip, menu, ban);
+  chip.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('on'); chip.setAttribute('aria-expanded', menu.classList.contains('on')); });
+  menu.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button[data-k]'); if (!b) return; menu.classList.remove('on'); start(b.dataset.k, true); });
+  addEventListener('pointerdown', e => { if (!e.target.closest('#evMenu,#evChip')) menu.classList.remove('on'); });
+  const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  let cur = null; // { k, t0, ... }
+  const done = {}; let warned = '';
+  function nextEv(now) { const d = new Date(now); let best = null;
+    for (const s of PZ_SCHED) { const t = new Date(d); t.setMinutes(s.min, 0, 0); if (t <= d) t.setHours(t.getHours() + 1); if (!best || t < best.t) best = { s, t }; } return best; }
+
+  /* ---------- 강냉이 비 ---------- */
+  const RAIN_DUR = 60, rainG = new T.Group(); lobbyGroup.add(rainG); const drops = [];
+  const goldM = L(0xffd45a), goldM2 = L(0xffb02e);
+  function mkDrop(gold) { const g = new T.Group(), a = gold ? goldM : kMat, b = gold ? goldM2 : kMat2, s = gold ? 1.7 : 1;
+    part(.28 * s, .28 * s, .28 * s, a, -.08 * s, 0, 0, g); part(.26 * s, .26 * s, .26 * s, a, .1 * s, .08 * s, .04 * s, g); part(.22 * s, .22 * s, .22 * s, b, 0, -.1 * s, .12 * s, g);
+    if (gold) { part(.16, .2, .1, a, -.14 * s, .26 * s, 0, g); part(.16, .2, .1, a, .14 * s, .26 * s, 0, g); }
+    g.add(glow(gold ? 0xffd45a : 0xfff2c0, gold ? 1.6 : .8, glowTex, true, gold ? .75 : .4)); return g; }
+  function spawnDrop() { if (drops.length > 90) return; const gold = rnd() < .05, a = rnd() * Math.PI * 2, r = 5 + Math.sqrt(rnd()) * 28, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r;
+    const g = mkDrop(gold); g.position.set(x, 15 + rnd() * 5, z); rainG.add(g); drops.push({ g, x, z, gold, vy: -6 - rnd() * 4, land: false, t: 0, sp: (rnd() - .5) * 8 }); }
+  function takeDrop(i, byMe) { const d = drops[i]; drops.splice(i, 1); rainG.remove(d.g); burst(d.g.position.clone(), d.gold ? [goldM, goldM2] : [kMat, kMat2], d.gold ? 16 : 6, d.gold ? 5 : 3, .1);
+    if (byMe) { const v = d.gold ? 10 : 1; FUN.addKern(v); cur.got += v; blip(d.gold ? 600 : 760, d.gold ? 1600 : 1300, d.gold ? .25 : .1, 'triangle', d.gold ? .07 : .05); if (d.gold) toast('✨ 황금 냥 강냉이! +10'); } }
+  function rainStart(pre) { const left = pre ? RAIN_DUR : Math.max(5, RAIN_DUR - new Date().getSeconds());
+    cur = { k: 'rain', t: 0, dur: left, got: 0, spawn: 0 }; ban.style.borderColor = '#ffd43b'; ban.classList.add('on');
+    toast('🍿 강냉이 비가 내려요! 광장을 돌아다니며 주워 보세요'); blip(400, 1200, .3, 'triangle', .06);
+    BOTS().forEach(b => { b.__rain = rnd() < .6; if (b.__rain) { b.__sp0 = b.sp; b.sp *= 1.7; b.st = 'walk'; window.__BOTS.wpt(b); } }); }
+  function rainEnd() { BOTS().forEach(b => { if (b.__rain && b.__sp0) b.sp = b.__sp0; b.__rain = false; });
+    toast(`강냉이 비 끝! 내가 주운 강냉이 🍿${cur.got}`); ban.classList.remove('on'); cur = { k: 'rainOut', t: 0 }; }
+  function rainTick(dt) { const c = cur; c.t += dt;
+    if (c.k === 'rain') { c.spawn += dt * (c.t < c.dur - 3 ? 5 : 0); while (c.spawn >= 1) { c.spawn--; spawnDrop(); }
+      ban.innerHTML = `🍿 강냉이 비! ${fmtT(Math.max(0, c.dur - c.t))}<span>내가 주운 강냉이 ${c.got}</span>`; if (c.t >= c.dur) rainEnd(); }
+    else if (c.k === 'rainOut') { drops.forEach(d => d.g.scale.setScalar(Math.max(.01, 1 - c.t / 6))); if (c.t >= 6) { drops.splice(0).forEach(d => rainG.remove(d.g)); cur = null; } }
+    for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.t += dt;
+      if (!d.land) { d.vy -= 14 * dt; d.g.position.y += d.vy * dt; d.g.rotation.x += d.sp * dt; d.g.rotation.z += d.sp * dt * .7; if (d.g.position.y <= .45) { d.g.position.y = .45; d.land = true; d.g.rotation.set(0, d.g.rotation.y, 0); } }
+      else d.g.position.y = .45 + Math.abs(Math.sin(d.t * 3 + d.x)) * .15, d.g.rotation.y += dt * 1.5;
+      if (cur && cur.k === 'rain' && Math.hypot(d.x - P.x, d.z - P.z) < 1.3 && d.g.position.y < 2.4) { takeDrop(i, true); continue; }
+      if (d.land) for (const b of BOTS()) if (b.__rain && Math.hypot(d.x - b.x, d.z - b.z) < .7) { takeDrop(i, false); break; } } }
+
+  /* ---------- 광장 OX 퀴즈 (생존형) ---------- */
+  const QS = [['판다는 고양이과 동물이다', 'X'], ['개구리는 양서류다', 'O'], ['귤은 겨울이 제철이다', 'O'], ['달은 스스로 빛을 낸다', 'X'], ['1분은 100초다', 'X'],
+    ['시바견은 일본 원산 견종이다', 'O'], ['펭귄은 날 수 있는 새다', 'X'], ['고양이는 단맛을 느끼지 못한다', 'O'], ['문어의 심장은 3개다', 'O'], ['한글은 세종대왕 때 만들어졌다', 'O'],
+    ['물은 100°C에서 언다', 'X'], ['지구에서 가장 넓은 바다는 대서양이다', 'X'], ['거미는 곤충이다', 'X'], ['낙타의 혹에는 물이 가득 차 있다', 'X'], ['고래는 포유류다', 'O'],
+    ['소리는 진공에서도 전달된다', 'X'], ['해는 서쪽에서 뜬다', 'X'], ['딸기 씨는 열매 겉에 붙어 있다', 'O'], ['1년은 52주보다 길다', 'O'], ['무지개는 일곱 가지 색으로 부른다', 'O'],
+    ['픽셀은 화면을 이루는 아주 작은 점이다', 'O'], ['바나나는 나무가 아니라 풀에서 열린다', 'O'], ['음표 ♪ 하나는 8분음표다', 'O'], ['사람의 뼈는 어른이 되면 더 많아진다', 'X']];
+  const QZ = { z: 12.5, dx: 7.5, r: 4 }, ROUNDS = 7, ASK = 12, SHOW = 3.5;
+  const zoneTex = (ch, col) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = col; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 170px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 128, 140); return new T.CanvasTexture(c); };
+  const qzG = new T.Group(); qzG.visible = false; lobbyGroup.add(qzG);
+  const zones = [['O', '#1cb0f6', 1], ['X', '#ff4b4b', -1]].map(([ch, col, sd]) => { const x = X + sd * QZ.dx, z = Z + QZ.z;
+    const m = new T.Mesh(new T.CircleGeometry(QZ.r, 48), new T.MeshBasicMaterial({ map: zoneTex(ch, col), transparent: true, opacity: .85, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .06, z); m.renderOrder = 3; qzG.add(m);
+    const beam = new T.Mesh(new T.CylinderGeometry(QZ.r, QZ.r, 4, 40, 1, true), new T.MeshBasicMaterial({ color: new T.Color(col), transparent: true, opacity: .1, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); beam.position.set(x, 2, z); qzG.add(beam);
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = col; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 84px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 64, 70);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthWrite: false })); sp.scale.set(1.8, 1.8, 1); sp.position.set(x, 5, z); sp.renderOrder = 8; qzG.add(sp);
+    return { m, beam, sp, x, z, ch }; });
+  // 원 사이 공중 문제판
+  const qc = document.createElement('canvas'); qc.width = 1024; qc.height = 256; const qg = qc.getContext('2d'), qt = new T.CanvasTexture(qc);
+  const qSp = new T.Sprite(new T.SpriteMaterial({ map: qt, depthWrite: false })); qSp.scale.set(9, 2.25, 1); qSp.position.set(X, 6.8, Z + QZ.z + 1); qSp.renderOrder = 8; qzG.add(qSp);
+  function drawQ(top, txt, col = '#ffd43b') { qg.clearRect(0, 0, 1024, 256); qg.fillStyle = 'rgba(24,18,52,.92)'; rr(qg, 8, 8, 1008, 240, 60); qg.fill(); qg.strokeStyle = col; qg.lineWidth = 8; rr(qg, 8, 8, 1008, 240, 60); qg.stroke();
+    qg.textAlign = 'center'; qg.textBaseline = 'middle'; qg.fillStyle = col; qg.font = '48px Jua, sans-serif'; qg.fillText(top, 512, 70);
+    let f = 70; qg.font = `${f}px Jua, sans-serif`; while (qg.measureText(txt).width > 940 && f > 34) { f -= 4; qg.font = `${f}px Jua, sans-serif`; } qg.fillStyle = '#fff'; qg.fillText(txt, 512, 168); qt.needsUpdate = true; }
+  const card = () => $('quizCard');
+  function quizCard(tag, text, hint) { setTxt('qTag', tag); setTxt('qText', text); setTxt('qHint', hint); card().classList.add('on'); }
+  const inZ = (x, z) => zones.findIndex(o => Math.hypot(x - o.x, z - o.z) < QZ.r - .1);
+  function quizStart() {
+    const pool = QS.slice().sort(() => rnd() - .5).slice(0, ROUNDS);
+    cur = { k: 'quiz', ph: 'intro', t: 0, pool, i: -1, me: true, meOut: '', got: 0, alive: new Set(BOTS()), side: new Map() };
+    qzG.visible = true; zones.forEach(o => { o.m.material.opacity = .85; o.beam.material.opacity = .1; });
+    drawQ('광장 OX 퀴즈', '곧 시작! O · X 원 근처로 모여요'); quizCard('❓ 광장 OX 퀴즈 · 생존형', '곧 시작해요! 광장 남쪽 O · X 원으로 모여요', '틀리면 탈락 · 문제마다 강냉이 +10 · 끝까지 살아남으면 +50');
+    toast('❓ 광장 OX 퀴즈가 곧 시작돼요! 남쪽 O · X 원으로 모여요'); blip(500, 1000, .2, 'triangle', .05);
+    BOTS().forEach(b => { b.st = 'walk'; window.__BOTS.wpt(b); }); }
+  function quizAsk() { const c = cur; c.i++; c.ph = 'ask'; c.t = 0; const q = c.pool[c.i];
+    drawQ(`${c.i + 1}번 문제 · 생존 ${c.alive.size + (c.me ? 1 : 0)}명`, q[0]);
+    quizCard(`❓ 광장 OX 퀴즈 · ${c.i + 1} / ${ROUNDS}번 문제${c.me ? '' : ' · 관전 중'}`, `Q. ${q[0]}`, '정답이라고 생각하는 O 또는 X 원 안으로 들어가세요');
+    zones.forEach(o => { o.m.material.opacity = .85; o.beam.material.opacity = .1; });
+    c.alive.forEach(b => { const ok = rnd() < .72; c.side.set(b, ok === (q[1] === 'O') ? 0 : 1); b.st = 'walk'; window.__BOTS.wpt(b); }); blip(520, 1040, .15, 'triangle', .05); }
+  function quizReveal() { const c = cur, q = c.pool[c.i], ans = q[1] === 'O' ? 0 : 1; c.ph = 'show'; c.t = 0;
+    zones.forEach((o, k) => { o.m.material.opacity = k === ans ? 1 : .25; o.beam.material.opacity = k === ans ? .35 : .02; });
+    const out = []; c.alive.forEach(b => { if (c.side.get(b) !== ans) out.push(b); }); out.forEach(b => { c.alive.delete(b); if (rnd() < .5) window.__BOTS.say(b, rnd() < .5 ? '아앗 탈락!' : 'ㅠㅠ 틀렸다'); b.st = 'walk'; window.__BOTS.wpt(b); });
+    let msg; if (c.me) { const mz = inZ(P.x, P.z);
+      if (mz === ans) { FUN.addKern(10); c.got += 10; msg = '정답! 강냉이 +10'; popFx(V(P.x, P.y + 2.4, P.z)); blip(700, 1400, .2, 'triangle', .06); }
+      else { c.me = false; c.meOut = mz < 0 ? '원 밖에 있어서 탈락' : '오답으로 탈락'; msg = `${c.meOut}… 이제부터 관전해요`; blip(300, 150, .3, 'sawtooth', .04); } }
+    else msg = `정답은 ${q[1]}`;
+    drawQ(`정답은 ${q[1]}!`, `탈락 ${out.length}명 · 생존 ${c.alive.size + (c.me ? 1 : 0)}명`, ans ? '#ff4b4b' : '#1cb0f6');
+    quizCard(`❓ 광장 OX 퀴즈 · ${c.i + 1} / ${ROUNDS}번 문제`, `정답은 ${q[1]}!`, msg); toast(msg); }
+  function quizEnd() { const c = cur, n = c.alive.size + (c.me ? 1 : 0);
+    if (c.me) { FUN.addKern(50); c.got += 50; toast(`🏆 최후의 생존자! 보너스 +50 · 이번 퀴즈 강냉이 🍿${c.got}`); popFx(V(P.x, P.y + 2.4, P.z)); blip(600, 1500, .35, 'triangle', .07); }
+    else toast(`광장 OX 퀴즈 끝! 생존자 ${n}명${c.got ? ` · 내가 받은 강냉이 🍿${c.got}` : ''}`);
+    drawQ('광장 OX 퀴즈 끝!', n ? `최후의 생존자 ${n}명 축하해요` : '이번엔 생존자가 없어요', '#00b086');
+    c.alive.forEach(b => { if (rnd() < .6) window.__BOTS.say(b, '살아남았다!'); }); c.ph = 'end'; c.t = 0; card().classList.remove('on'); }
+  function quizTick(dt) { const c = cur; c.t += dt;
+    zones.forEach(o => { o.sp.position.y = 5 + Math.sin(performance.now() / 400 + o.x) * .15; });
+    if (c.ph === 'intro') { $('qBar').style.width = Math.max(0, 100 - c.t / 6 * 100) + '%'; if (c.t >= 6) quizAsk(); }
+    else if (c.ph === 'ask') { $('qBar').style.width = Math.max(0, 100 - c.t / ASK * 100) + '%'; zones.forEach(o => o.m.material.opacity = .7 + Math.sin(performance.now() / 200) * .15); if (c.t >= ASK) quizReveal(); }
+    else if (c.ph === 'show') { if (c.t >= SHOW) { if (c.i + 1 >= ROUNDS || c.alive.size + (c.me ? 1 : 0) <= 1) quizEnd(); else quizAsk(); } }
+    else if (c.ph === 'end') { if (c.t >= 5) { qzG.visible = false; cur = null; BOTS().forEach(b => { b.st = 'walk'; window.__BOTS.wpt(b); }); } } }
+  function quizAbort() { card().classList.remove('on'); qzG.visible = false; cur = null; }
+
+  /* 봇 목적지: 이벤트 중에는 강냉이 · O/X 원 쪽으로 */
+  function target(b) { if (!cur) return null;
+    if (cur.k === 'rain' && b.__rain && drops.length) { let best = null, bd = 1e9; for (let i = 0; i < 6; i++) { const d = drops[(rnd() * drops.length) | 0]; if (!d.land && d.g.position.y > 4) continue; const dd = Math.hypot(d.x - b.x, d.z - b.z); if (dd < bd) { bd = dd; best = d; } } return best ? [best.x, best.z] : null; }
+    if (cur.k === 'quiz') { if (cur.ph === 'intro') return [X + (rnd() - .5) * 18, Z + QZ.z + (rnd() - .5) * 8];
+      if (cur.alive.has(b) && (cur.ph === 'ask' || cur.ph === 'show')) { const o = zones[cur.side.get(b) || 0], a = rnd() * 6.28, r = Math.sqrt(rnd()) * (QZ.r - .8); return [o.x + Math.cos(a) * r, o.z + Math.sin(a) * r]; }
+      if (cur.ph === 'ask' || cur.ph === 'show') { const a = rnd() * 6.28, r = 10 + rnd() * 6; return [X + Math.cos(a) * r, Z + QZ.z + Math.sin(a) * r * .5]; } }
+    return null; }
+
+  function start(k, pre) { if (!inLobby()) { toast('광장에서만 열리는 이벤트예요'); return; }
+    if (cur && (cur.k === 'rain' || cur.k === 'quiz')) { toast('지금 다른 광장 이벤트가 진행 중이에요'); return; }
+    if (cur && cur.k === 'rainOut') { drops.splice(0).forEach(d => rainG.remove(d.g)); cur = null; }
+    if (k === 'rain') rainStart(pre); else quizStart(); }
+  let last = performance.now();
+  (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now;
+    const lob = inLobby(), wall = Date.now(), d = new Date(wall);
+    // 일정 확인 (정각 시작, 1분 전 알림)
+    const key = `${d.getHours()}:${d.getMinutes()}`, s = PZ_SCHED.find(x => x.min === d.getMinutes());
+    if (s && !done[key] && d.getSeconds() < (s.k === 'rain' ? 50 : 8)) { if (lob && (!cur || cur.k === 'rainOut')) { done[key] = 1; start(s.k, false); } }
+    const nx = nextEv(wall), left = (nx.t - wall) / 1000;
+    if (left <= 60 && warned !== nx.t.getTime() && mode === 'crew') { warned = nx.t.getTime(); toast(`⏰ 1분 뒤 광장에서 ${nx.s.ic} ${nx.s.name}이(가) 시작돼요!`); }
+    if (cur && (cur.k === 'rain' || cur.k === 'quiz')) { chip.className = 'live'; chip.innerHTML = `${cur.k === 'rain' ? '🍿 강냉이 비' : '❓ 광장 OX 퀴즈'} <b>진행 중</b>`; }
+    else { chip.className = left <= 60 ? 'soon' : ''; chip.innerHTML = `⏰ ${nx.s.ic} ${nx.s.name} <b>${fmtT(left)}</b>`; }
+    if (document.body.classList.contains('mob')) { const pb = $('pathBan'); chip.style.visibility = pb && pb.classList.contains('on') ? 'hidden' : ''; }
+    if (!cur) return;
+    if (!lob) { if (cur.k === 'quiz') { quizAbort(); } else if (cur.k === 'rain') { ban.classList.remove('on'); rainEnd(); } if (cur && cur.k === 'rainOut') { drops.splice(0).forEach(o => rainG.remove(o.g)); cur = null; } return; }
+    if (cur.k === 'rain' || cur.k === 'rainOut') rainTick(dt); else if (cur.k === 'quiz') quizTick(dt);
+  })(performance.now());
+  const api = { start, target, on: () => cur && cur.k, quiz: () => cur && cur.k === 'quiz' ? { ph: cur.ph, i: cur.i, me: cur.me, alive: cur.alive.size } : null, drops: () => drops.length, zones };
+  window.__PZEV = api; return api;
+})();
 /* 후원자 등급 표시 (B안): 머리 위에서 도는 등급 엠블럼 + 발밑 등급 색 오라, 다이아몬드부터 빛 입자, VVIP는 빛기둥
    실제 서비스에서는 투네이션 계정 연동 후 등급 API(등급·단계·진행률) 값으로 MY_GRADE와 다른 유저 등급을 채우면 돼요. */
 const DONOR = (() => {
@@ -7463,7 +7612,7 @@ const SERVER = (() => {
   const BPAL = ['#f08a4b', '#ffffff', '#8fd16a', '#9fdcf7', '#ffb3d1', '#c9b0ff', '#ffd45a', '#c98b5a'];
   const crowdG = new T.Group(); lobbyGroup.add(crowdG);
   function tagTex(txt, bg, fg, w = 256) { const c = document.createElement('canvas'); c.width = w; c.height = 64; const x = c.getContext('2d'); x.font = '800 30px Nunito, "Noto Sans KR", sans-serif'; const tw = Math.min(w - 8, x.measureText(txt).width + 32); x.fillStyle = bg; rr(x, (w - tw) / 2, 6, tw, 52, 22); x.fill(); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, 34); const t = new T.CanvasTexture(c); return t; }
-  function wpt(b) { const a = rnd() * Math.PI * 2, r = 4.6 + Math.sqrt(rnd()) * 28; b.tx = LBY.x + Math.cos(a) * r; b.tz = LBY.z + Math.sin(a) * r; }
+  function wpt(b) { const ov = window.__PZEV && window.__PZEV.target(b); if (ov) { b.tx = ov[0]; b.tz = ov[1]; return; } const a = rnd() * Math.PI * 2, r = 4.6 + Math.sqrt(rnd()) * 28; b.tx = LBY.x + Math.cos(a) * r; b.tz = LBY.z + Math.sin(a) * r; }
   function addBot(i, name) {
     const id = CH_ORDER[(i + ((rnd() * 5) | 0)) % 5], tint = rnd() < .55 ? BPAL[(rnd() * BPAL.length) | 0] : null, pal = tint ? Object.assign({}, CH[id].pal, { body: tint, arm: tint }) : null, c = buildChar(id, pal);
     c.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); c.root.scale.setScalar(.9); crowdG.add(c.root);
@@ -7481,6 +7630,7 @@ const SERVER = (() => {
     while (CR.length > want) dropBot(CR.splice((rnd() * CR.length) | 0, 1)[0]);
   }
   function say(b, txt) { if (b.bub) { b.c.root.remove(b.bub); b.bub.material.map.dispose(); b.bub.material.dispose(); } const sp = new T.Sprite(new T.SpriteMaterial({ map: tagTex(txt, '#ffffff', '#3c3c3c', 320), depthWrite: false, transparent: true })); sp.scale.set(2.5, .5, 1); sp.position.y = 2.6; sp.renderOrder = 10; b.c.root.add(sp); b.bub = sp; b.bubT = 3; }
+  window.__BOTS = { CR, wpt, say: (b, t) => say(b, t) };
   let lastT = 0, sayT = 2;
   (function crowdLoop(now) {
     requestAnimationFrame(crowdLoop);
