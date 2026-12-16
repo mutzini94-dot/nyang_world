@@ -826,6 +826,38 @@ body.lvTh #lvLayer{background:#000;z-index:30}body.lvTh canvas#gl{visibility:hid
 #lvFeed div{background:rgba(0,0,0,.55);border-radius:12px;padding:8px 12px;font-size:14px;animation:lvf .45s}#lvFeed div em{font-style:normal;color:#ffd45a}
 @keyframes lvf{from{opacity:0;transform:translateX(16px)}}
 #lvTh.idle .tb{opacity:0}#lvTh.idle{cursor:none}
+
+/* ===== 모바일 모드 (body.mob: 가로 600px 이하 또는 세로 화면 900px 이하) ===== */
+#zoneMap{display:none;position:fixed;top:14px;right:66px;z-index:9;width:44px;height:44px;border:0;border-radius:14px;background:#1d2240;color:#fff;font-size:20px;cursor:pointer;box-shadow:0 3px 10px rgba(16,20,44,.3)}
+#pzChip .ps{display:none}
+body.mob #pzChip{top:14px;left:112px;min-height:40px;padding:0 10px;gap:6px}body.mob #pzChip u,body.mob #pzChip .pl{display:none}body.mob #pzChip .ps{display:inline}
+body.mob.crew.lobby:not(.closet):not(.lbShow):not(.pzOpen):not(.rmedit):not(.rmbuild) #zoneMap{display:block}
+body.mob #zoneNav{display:none!important;top:64px!important;right:8px!important;flex-direction:column;padding:6px;gap:4px}
+body.mob.zoneOpen.crew.lobby #zoneNav{display:flex!important}body.mob #zoneNav button{min-height:44px;font-size:14px;padding:0 14px}
+body.mob #adBar{top:64px;bottom:auto;left:8px;right:8px;width:auto;padding:4px 6px;gap:8px;border-radius:12px}body.mob #adBar img{width:32px;height:32px;border-radius:7px}
+body.mob #adBar span{display:none}body.mob #adBar em{padding:5px 8px;font-size:11px}body.mob #adBar .adx{display:grid}
+#adBar .adx{display:none;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.12);font-style:normal;font-size:13px;flex:none}
+body.mob.adHide #adBar{display:none!important}
+body.mob #toast{top:110px!important;bottom:auto!important;font-size:13px!important;padding:6px 14px!important;border-radius:999px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 32px)!important}
+body.mob.adHide #toast{top:66px!important}body.mob.crew:not(.lobby) #toast{top:110px!important}
+body.mob #pathBan{top:112px;min-width:0;padding:8px 14px;gap:10px}body.mob #pathBan b{font-size:20px}body.mob #pathBan .i{font-size:26px}body.mob #pathBan span{font-size:12px}body.mob #pathBan .ar{font-size:18px}
+body.mob #crHelpBtn{display:none!important}
+body.mob #rmEdBtn,body.mob #crWal,body.mob #cheerCard{display:none!important}
+body.mob #crAlert{transform:translate(-50%,-30px) scale(.7);transform-origin:50% 0}body.mob #crAlert.on{transform:translate(-50%,0) scale(.7)}
+body.mob .bub{transform:translate(-50%,-100%) scale(.7);transform-origin:50% 100%}
+body.mob.crew:not(.lobby) #crWal.folded .big{font-size:18px!important;line-height:1.2}body.mob.crew:not(.lobby) #crWal.folded .fhead,body.mob.crew:not(.lobby) #crRank.folded .fhead,body.mob.crew:not(.lobby) #cheerCard.folded .row{font-size:12px!important}body.mob.crew:not(.lobby) #cheerCard.folded .bar{width:120px}
+body.mob.crew:not(.lobby) #crWal.folded{top:62px!important;left:8px!important;right:auto!important;width:auto!important;max-width:46vw;padding:6px 40px 6px 10px!important}
+body.mob.crew:not(.lobby) #crRank.folded{top:62px!important;right:60px!important;left:auto!important;width:auto!important;max-width:46vw;padding:6px 40px 6px 10px!important}
+body.mob.crew:not(.lobby) #cheerCard.folded{top:120px!important;left:8px!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:46vw;padding:6px 40px 6px 10px!important}
+body.mob.crew #crWal:not(.folded),body.mob.crew #crRank:not(.folded),body.mob.crew #cheerCard:not(.folded){position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;max-height:62vh;overflow:auto;border-radius:20px 20px 0 0!important;z-index:41!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+body.mob #lvTv{top:62px;right:8px;left:auto;bottom:auto;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:20px}body.mob #lvTv span,body.mob #lvTv kbd{display:none}
+body.mob #lvSnd{top:112px;right:8px;left:auto;bottom:auto;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;overflow:hidden}body.mob #lvSnd i{display:none}body.mob #lvSnd span{display:inline-block;width:1.3em;overflow:hidden;white-space:nowrap;font-size:18px}
+body.mob #pz{place-items:end center;padding:0}body.mob #pz .bx{width:100%;max-height:88vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;padding:12px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:none;border-bottom:0}
+body.mob #pz .bx::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#e5e5e5;margin:0 auto 10px;flex:none}
+body.mob #pz h2{font-size:20px}body.mob #pz .info{display:none}body.mob #pzList{overflow:auto;flex:1;min-height:0;margin-top:10px;grid-template-columns:1fr;padding:10px 2px 6px}
+body.mob #pzList button{padding:10px 12px;gap:4px}body.mob #pz .ft{margin-top:10px}body.mob #pz .ft p{display:none}body.mob #pzQuick{flex:1}
+body.mob.lbShow #lbList{top:auto!important;bottom:0!important;left:0!important;right:0!important;transform:none!important;width:auto!important;max-height:82vh!important;border-radius:22px 22px 0 0!important}
+body.mob #adCard{place-items:end center;padding:0}body.mob #adCard .c{width:100%;border-radius:22px 22px 0 0;border-bottom:0}body.mob #adCard img{max-height:46vh}body.mob #adCard .cb{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 /* ===== DESIGN: Duolingo-design-analysis 적용 (초록 #00b086 · Nunito 굵은 글꼴 · 둥근 3D 눌림 버튼 · 흰 카드) ===== */
 :root{--df:"Nunito","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--pri:#00b086;--pri-a:#00966f;--ink:#3c3c3c;--mut:#777;--hl:#e5e5e5}
 .card{background:#fff;border:2px solid var(--hl);border-radius:16px;box-shadow:0 4px 0 var(--hl);backdrop-filter:none}
@@ -839,13 +871,13 @@ kbd{font-weight:800}
 <body>
 <div id="sky"></div><div id="sky2"></div><div id="sky3"></div><div id="skyP"></div>
 <div id="load">냥치가 섬을 쌓는 중…</div>
-<div id="lvLayer"></div><nav id="zoneNav" aria-label="구역 바로 가기"><button type="button" data-z="plaza">🏠 광장</button><button type="button" data-z="game">🎮 게임존</button><button type="button" data-z="creator">🎤 크리에이터존</button></nav><button id="pzChip" type="button" aria-label="광장 변경"><span id="pzChipN">📡 광장</span><em id="pzChipC"></em><u>변경</u></button>
+<div id="lvLayer"></div><button id="zoneMap" type="button" aria-label="구역 이동" aria-expanded="false">🗺️</button><nav id="zoneNav" aria-label="구역 바로 가기"><button type="button" data-z="plaza">🏠 광장</button><button type="button" data-z="game">🎮 게임존</button><button type="button" data-z="creator">🎤 크리에이터존</button></nav><button id="pzChip" type="button" aria-label="광장 변경"><span id="pzChipN">📡 광장</span><em id="pzChipC"></em><u>변경</u></button>
 <div id="pz" role="dialog" aria-modal="true" aria-labelledby="pzT"><div class="bx">
 <div class="hd"><div><h2 id="pzT">📡 광장을 골라 주세요</h2><p>광장마다 최대 50명까지 함께 놀 수 있어요</p></div><button class="x" id="pzX" type="button" aria-label="닫기">✕</button></div>
 <div class="info"><span>🏠 레이블 하우스는 모든 광장 공통</span><span>🎮 게임·내 방도 그대로</span><span>👥 친구와 같은 광장에서 만나요</span></div>
 <div id="pzList"></div>
 <div class="ft"><p id="pzFoot">지금은 프로토타입이라 인원 수는 예시예요. 서버가 붙으면 실시간으로 바뀌어요.</p><button id="pzQuick" type="button">⚡ 빠른 입장</button></div>
-</div></div><canvas id="gl" tabindex="0"></canvas><button id="lvSnd" type="button" aria-label="무대 방송 소리"><i>LIVE</i><span>🔇 소리 켜기</span></button><button id="lvTv" type="button">📺 극장모드 <kbd>T</kbd></button>
+</div></div><canvas id="gl" tabindex="0"></canvas><button id="lvSnd" type="button" aria-label="무대 방송 소리"><i>LIVE</i><span>🔇 소리 켜기</span></button><button id="lvTv" type="button" aria-label="극장모드">📺<span> 극장모드</span> <kbd>T</kbd></button>
 <div id="lvTh" role="dialog" aria-label="극장모드"><div id="lvThV"></div>
 <div class="tb t"><span class="lv">LIVE</span><b id="lvThN">무대 방송</b><span class="vw" id="lvThW"></span><button id="lvThX" type="button">✕ 나가기 Esc</button></div>
 <div id="lvFeed"></div>
@@ -1929,7 +1961,7 @@ function newDecor(id) { const g = new T.Group(); g.visible = false; crewGroup.ad
 
 /* 레이블 하우스 무대 라이브: 유튜브 퍼가기 iframe을 스크린 자리에 3D로 정렬 (캔버스에 구멍을 내 앞의 캐릭터가 자연스럽게 가림) */
 const LIVE = (() => {
-  const YT_DEFAULT = 'woqPnUnwCsg', SW = 9.6, SH = 5.4, SY = 5.7, SZ = -10.86, PX = 1280 / SW;
+  const YT_DEFAULT = '6iJkm-hMD3k', YT_LIST = 'RD6iJkm-hMD3k', SW = 9.6, SH = 5.4, SY = 5.7, SZ = -10.86, PX = 1280 / SW;
   const q = new URLSearchParams(location.search), sandboxed = /claudeusercontent|claude\.ai|claudemcpcontent/.test(location.hostname);
   const real = q.get('live') === '1' || (q.get('live') !== '0' && !sandboxed && !!T.CSS3DRenderer && /^https?:$/.test(location.protocol));
   const g = new T.Group(); crewGroup.add(g);
@@ -1995,7 +2027,7 @@ const LIVE = (() => {
   }
   function enter(lb) {
     lbNow = lb; on = true; muted = true; setBtn(); document.body.classList.add('lvOn');
-    if (real) { const id = encodeURIComponent(lb.yt || YT_DEFAULT); frame.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`; ph.visible = false; hole.visible = true; css.domElement.style.display = ''; }
+    if (real) { const id = encodeURIComponent(lb.yt || YT_DEFAULT); frame.src = `https://www.youtube.com/embed/${id}?${!lb.yt && YT_LIST ? 'list=' + YT_LIST + '&' : ''}autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`; ph.visible = false; hole.visible = true; css.domElement.style.display = ''; }
     else { ph.visible = true; hole.visible = false; }
   }
   function leave() { if (th.on || th.dir) { th.on = false; th.dir = 0; th.k = 0; document.body.classList.remove('lvTh', 'lvGo'); feed.innerHTML = ''; } if (!on) return; on = false; lbNow = null; document.body.classList.remove('lvOn'); if (real) { frame.src = 'about:blank'; css.domElement.style.display = 'none'; } }
@@ -3086,7 +3118,9 @@ function crewUpdate(dt, now) {
   // 카메라
   camY = first ? P.y : camY + (P.y - camY) * Math.min(1, dt * 10); first = false;
   tgt.set(P.x, camY + 1.4, P.z);
-  { const cy = DC.ey, cp = DC.ep, cd = DC.ed; camera.position.copy(tgt).addScaledVector(tmp.set(Math.sin(cy) * Math.cos(cp), Math.sin(cp), Math.cos(cy) * Math.cos(cp)), cd); }
+  const mobK = document.body.classList.contains('mob') ? (house ? 1.2 : 1.4) : 1, wantFov = document.body.classList.contains('mob') && innerHeight > innerWidth ? 70 : 62;
+  if (!(typeof LIVE !== 'undefined' && LIVE.theater()) && Math.abs(camera.fov - wantFov) > .05) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
+  { const cy = DC.ey, cp = DC.ep, cd = DC.ed * mobK; camera.position.copy(tgt).addScaledVector(tmp.set(Math.sin(cy) * Math.cos(cp), Math.sin(cp), Math.cos(cy) * Math.cos(cp)), cd); }
   camera.position.y = Math.max(.4, camera.position.y); camera.lookAt(tgt); if (house) FUN.cam();
   if (shake > 0) { shake -= dt; camera.position.x += (rnd() - .5) * shake * .3; camera.position.y += (rnd() - .5) * shake * .3; }
   sun.position.set(C0.x + 18, 40, C0.z + 22); sun.target.position.set(C0.x, 0, C0.z - 2);
@@ -6992,7 +7026,7 @@ body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.adOpen
 @media(max-width:600px){#adBar{bottom:96px}}`;
   document.head.appendChild(css);
   const bar = document.createElement('button'); bar.id = 'adBar'; bar.type = 'button'; bar.setAttribute('aria-label', C.name + ' 광고 보기');
-  bar.innerHTML = `<img alt=""><div><b><i class="adT">AD</i></b><span></span></div><em></em>`; bar.querySelector('img').src = C.square; bar.querySelector('b').append(C.name); bar.querySelector('span').textContent = `${C.title}, ${C.sub}`; bar.querySelector('em').textContent = C.cta;
+  bar.innerHTML = `<img alt=""><div><b><i class="adT">AD</i></b><span></span></div><em></em><i class="adx" role="button" aria-label="광고 띠 닫기">✕</i>`; bar.querySelector('img').src = C.square; bar.querySelector('b').append(C.name); bar.querySelector('span').textContent = `${C.title}, ${C.sub}`; bar.querySelector('em').textContent = C.cta;
   const card = document.createElement('div'); card.id = 'adCard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '광고');
   card.innerHTML = `<div class="c"><img alt=""><div class="cb"><p><b><i class="adT">AD</i></b><span></span></p><button id="adX" type="button">5초 후 닫기</button></div></div>`;
   card.querySelector('img').src = C.square; card.querySelector('img').alt = C.name + ' ' + C.sub; card.querySelector('p b').append(C.title); card.querySelector('p span').textContent = C.perk;
@@ -7002,7 +7036,7 @@ body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.adOpen
   function open() { document.body.classList.add('adOpen'); for (const k in keys) keys[k] = false; let n = 5; xb.disabled = true; xb.textContent = `${n}초 후 닫기`; clearInterval(to);
     to = setInterval(() => { n--; if (n <= 0) { clearInterval(to); xb.disabled = false; xb.textContent = '닫기 ✕'; xb.focus(); } else xb.textContent = `${n}초 후 닫기`; }, 1000); }
   function close() { if (xb.disabled) return; document.body.classList.remove('adOpen'); canvas.focus(); }
-  xb.addEventListener('click', close); bar.addEventListener('click', e => { e.stopPropagation(); open(); });
+  xb.addEventListener('click', close); bar.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.adx')) { document.body.classList.add('adHide'); return; } open(); });
   go.addEventListener('click', () => { if (!C.url) toast(`${C.name} 광고주 페이지로 이동해요 (시안에서는 링크 없음)`); xb.disabled = false; close(); });
   addEventListener('keydown', e => { if (!document.body.classList.contains('adOpen')) return; if (e.code === 'Escape') close(); if (e.code !== 'Tab' && e.code !== 'Enter' && e.code !== 'Space') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   const day = Math.floor((Date.now() + 9 * 3600e3) / 864e5), KEY = 'nyang-ad-' + C.id;
@@ -7016,6 +7050,58 @@ body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.adOpen
     if (crScene === 'lobby') KIO.forEach(k => { const dx = P.x - k.x, dz = P.z - k.z, d = Math.hypot(dx, dz); if (d < 2.6 && d > .001) { P.x = k.x + dx / d * 2.6; P.z = k.z + dz / d * 2.6; } });
   })(0);
   return { onJoin, open };
+})();
+/* 모바일 모드: 가로 600px 이하 또는 세로 화면(900px 이하)에서 body.mob */
+const MOB = (() => {
+  const mq = matchMedia('(max-width: 600px), (max-width: 900px) and (orientation: portrait)');
+  const set = () => { document.body.classList.toggle('mob', mq.matches); if (!mq.matches) document.body.classList.remove('zoneOpen'); };
+  set(); (mq.addEventListener ? mq.addEventListener('change', set) : mq.addListener(set));
+  const mapB = $('zoneMap'); mapB.addEventListener('click', e => { e.stopPropagation(); const v = !document.body.classList.contains('zoneOpen'); document.body.classList.toggle('zoneOpen', v); mapB.setAttribute('aria-expanded', v); });
+  $('zoneNav').addEventListener('click', () => { document.body.classList.remove('zoneOpen'); mapB.setAttribute('aria-expanded', false); });
+  addEventListener('pointerdown', e => { if (!e.target.closest('#zoneNav,#zoneMap')) document.body.classList.remove('zoneOpen'); });
+  return { on: () => mq.matches };
+})();
+/* 구역 길 안내: 광장 가운데에서 게임존(서쪽)·크리에이터존(동쪽)으로 이어지는 빛나는 길 + 흐르는 화살표, 길 위에 서면 상단 안내판 */
+const PATHS = (() => {
+  const G = new T.Group(); lobbyGroup.add(G); const X = LBY.x, Z = LBY.z, X0 = 7.2, X1 = 37.6, W = 4.4, LEN = X1 - X0;
+  function chevTex(col) { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(30,24,60,.55)'; g.fillRect(0, 0, 128, 128); g.strokeStyle = col; g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = .9;
+    g.beginPath(); g.moveTo(44, 26); g.lineTo(84, 64); g.lineTo(44, 102); g.stroke();
+    g.globalAlpha = .35; g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 3); g.fillRect(0, 125, 128, 3);
+    const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.wrapT = T.ClampToEdgeWrapping; t.repeat.set(LEN / 3.2, 1); t.anisotropy = 8; return t; }
+  function bigChev(col) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    g.strokeStyle = col; g.lineWidth = 16; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.globalAlpha = .5; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 90, 0, 7); g.stroke();
+    g.globalAlpha = 1; g.lineWidth = 26; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(100, 70); g.lineTo(158, 128); g.lineTo(100, 186); g.stroke(); return new T.CanvasTexture(c); }
+  const lanes = [];
+  [['game', -1, '#ffb02e', 0xffb02e, '🎮', '게임존으로 가는 길', () => `테마 거리 · 게임 7개`],
+   ['creator', 1, '#ff7eb6', 0xff7eb6, '🎤', '크리에이터존으로 가는 길', () => `레이블 하우스 · ${LABELS.length}곳`]].forEach(([id, sd, css, hex, ic, title, sub]) => {
+    const tx = chevTex(css), m = new T.Mesh(new T.PlaneGeometry(LEN, W), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }));
+    m.rotation.set(-Math.PI / 2, 0, sd < 0 ? Math.PI : 0); m.position.set(X + sd * (X0 + LEN / 2), .05, Z); m.renderOrder = 2; G.add(m);
+    [-1, 1].forEach(e => { const st = part(LEN, .06, .16, new T.MeshBasicMaterial({ color: hex }), X + sd * (X0 + LEN / 2), .07, Z + e * (W / 2 + .05), G);
+      const gl = new T.Mesh(new T.PlaneGeometry(LEN, .9), new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: .22, blending: T.AdditiveBlending, depthWrite: false })); gl.rotation.x = -Math.PI / 2; gl.position.set(X + sd * (X0 + LEN / 2), .06, Z + e * (W / 2 + .3)); G.add(gl); });
+    const pad = new T.Mesh(new T.CircleGeometry(2.6, 40), new T.MeshBasicMaterial({ map: bigChev(css), transparent: true, depthWrite: false })); pad.rotation.set(-Math.PI / 2, 0, sd < 0 ? Math.PI : 0); pad.position.set(X + sd * (X0 - .4), .055, Z); pad.renderOrder = 3; G.add(pad);
+    // 길 시작 위에 떠 있는 안내 간판
+    const c = document.createElement('canvas'); c.width = 512; c.height = 160; const g = c.getContext('2d');
+    const dr = () => { g.clearRect(0, 0, 512, 160); g.fillStyle = 'rgba(24,18,52,.9)'; rr(g, 8, 10, 496, 140, 40); g.fill(); g.strokeStyle = css; g.lineWidth = 7; rr(g, 8, 10, 496, 140, 40); g.stroke();
+      g.fillStyle = '#fff'; g.font = '56px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${sd < 0 ? '◀ ' : ''}${ic} ${id === 'game' ? '게임존' : '크리에이터존'}${sd > 0 ? ' ▶' : ''}`, 256, 64);
+      g.fillStyle = css; g.font = '30px Jua, sans-serif'; g.fillText(sub(), 256, 116); sgT.needsUpdate = true; };
+    const sgT = new T.CanvasTexture(c); dr(); if (document.fonts) document.fonts.load('56px Jua').then(dr).catch(() => {});
+    const sg = new T.Sprite(new T.SpriteMaterial({ map: sgT, depthWrite: false })); sg.scale.set(4.2, 1.31, 1); sg.position.set(X + sd * (X0 + 3.2), 3.1, Z - 4.6); sg.renderOrder = 8; G.add(sg);
+    lanes.push({ id, sd, tx, css, ic, title, sub, sg });
+  });
+  // 상단 안내판 (길 위에 서 있을 때)
+  const st = document.createElement('style'); st.textContent = `#pathBan{position:fixed;left:50%;top:76px;transform:translate(-50%,-12px);z-index:7;display:flex;align-items:center;gap:18px;padding:14px 30px 14px 22px;border-radius:26px;min-width:min(520px,calc(100% - 24px));background:rgba(36,26,74,.72);border:3px solid var(--pc,#ff7eb6);box-shadow:0 0 24px var(--pc,#ff7eb6);color:#fff;font-family:var(--df);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;backdrop-filter:blur(4px)}
+#pathBan.on{opacity:1;transform:translate(-50%,0)}#pathBan .i{font-size:50px;line-height:1}#pathBan b{display:block;white-space:nowrap;font:400 42px/1.1 Jua,sans-serif;letter-spacing:.5px;text-shadow:0 0 12px var(--pc,#ff7eb6)}#pathBan span{display:block;font-size:17px;font-weight:800;color:var(--pc,#ff7eb6);margin-top:2px}
+#pathBan .ar{margin-left:auto;font:400 32px Jua,sans-serif;color:var(--pc,#ff7eb6);animation:pbA 1s ease-in-out infinite}@keyframes pbA{50%{transform:translateX(var(--dx,6px))}}
+@media(max-width:600px){#pathBan{top:112px;padding:8px 14px}#pathBan b{font-size:22px}#pathBan .i{font-size:28px}}`; document.head.appendChild(st);
+  const ban = document.createElement('div'); ban.id = 'pathBan'; ban.setAttribute('role', 'status'); ban.innerHTML = '<span class="i"></span><div><b></b><span class="s"></span></div><span class="ar"></span>'; document.body.appendChild(ban);
+  let curL = null;
+  (function loop(now) { requestAnimationFrame(loop); const t = now / 1000, vis = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible;
+    if (vis) lanes.forEach(l => { l.tx.offset.x = -(t * .9) % 1; l.sg.position.y = 3.1 + Math.sin(t * 2 + l.sd) * .08; l.sg.visible = camera.position.distanceTo(l.sg.position) > 4.5; });
+    let on = null; if (vis && !document.body.classList.contains('closet')) { const ox = P.x - X, oz = P.z - Z; if (Math.abs(oz) < W / 2 + .4 && Math.abs(ox) > X0 - 2.5 && Math.abs(ox) < GZ_X0 + 1) on = lanes.find(l => Math.sign(ox) === l.sd) || null; }
+    if (on !== curL) { curL = on; if (on) { ban.style.setProperty('--pc', on.css); ban.style.setProperty('--dx', on.sd > 0 ? '6px' : '-6px'); ban.querySelector('.i').textContent = on.ic; ban.querySelector('b').textContent = on.title; ban.querySelector('.s').textContent = on.sub(); ban.querySelector('.ar').textContent = on.sd > 0 ? '▶▶' : '◀◀'; ban.classList.add('on'); } else ban.classList.remove('on'); }
+  })(0);
+  return { lanes };
 })();
 /* 구역 바로 가기: 광장 · 게임존 · 크리에이터존(레이블 하우스 갤러리) 가운데로 순간 이동 */
 const ZONES = (() => {
@@ -7061,7 +7147,7 @@ const DONOR = (() => {
     const o = { g, em, es, ring, dots, y, gr, sc, ph: rnd() * 6 }; list.push(o); return o;
   }
   function detach(o) { const i = list.indexOf(o); if (i >= 0) list.splice(i, 1); if (o.g.parent) o.g.parent.remove(o.g); o.em.material.dispose(); o.dots.forEach(d => d.material.dispose()); }
-  (function loop(now) { requestAnimationFrame(loop); if (!lobbyGroup.visible || mode !== 'crew') return; const t = now / 1000;
+  (function loop(now) { requestAnimationFrame(loop); if (!lobbyGroup.visible || mode !== 'crew') return; const t = now / 1000; pillarM.opacity = document.body.classList.contains('mob') ? .05 : .12;
     for (const o of list) { if (!o.g.visible || (o.g.parent && !o.g.parent.visible)) continue;
       o.em.scale.x = o.es * Math.max(.18, Math.abs(Math.cos(t * 1.6 + o.ph))); o.em.position.y = o.y + Math.sin(t * 2 + o.ph) * .06;
       o.ring.material.opacity = .38 + Math.sin(t * 2.4) * .12;
@@ -7082,7 +7168,7 @@ const MYTAG = (() => {
   (function loop(now) {
     requestAnimationFrame(loop);
     const v = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible && !document.body.classList.contains('closet'); g.visible = v; if (!v) return; myG.position.set(P.x, P.y, P.z);
-    const t = now / 1000; sp.position.set(P.x, P.y + 2.75 + Math.sin(t * 3) * .12, P.z);
+    const t = now / 1000, mb = document.body.classList.contains('mob'); sp.scale.set(mb ? .82 : 1.1, mb ? .52 : .69, 1); sp.position.set(P.x, P.y + 2.75 + Math.sin(t * 3) * .12, P.z);
     ring.position.set(P.x, .05, P.z); ring2.position.set(P.x, .05, P.z); const k = 1 + (t * .8 % 1) * .5; ring2.scale.setScalar(k); ring2.material.opacity = .55 * (1 - (k - 1) / .5);
   })(0);
   return { g };
@@ -7152,7 +7238,7 @@ const SERVER = (() => {
       return `<button type="button" data-id="${id}" class="${id === last ? 'last' : ''}" ${full ? 'disabled' : ''}>${id === cur ? '<span class="tag">지금 여기</span>' : id === last ? '<span class="tag">최근</span>' : ''}<span class="nm">${nm}<small style="background:${c}">${t}</small></span><span class="bar"><i style="width:${n / MAX * 100}%;background:${c}"></i></span><span class="ct"><span>👥 ${n} / ${MAX}</span><span>${full ? '입장 불가' : id === cur ? '접속 중' : '입장'}</span></span></button>`; }).join('');
     const tot = SV.reduce((a, [id]) => a + pop[id], 0); setTxt('pzFoot', `지금 ${tot}명이 ${SV.length}개 광장에서 놀고 있어요 · 인원 수는 프로토타입 예시예요`);
   }
-  function chip() { if (!cur) return; setTxt('pzChipN', '📡 ' + name(cur)); setTxt('pzChipC', `${pop[cur]}/${MAX}`); }
+  function chip() { if (!cur) return; $('pzChipN').innerHTML = '📡 <span class="pl"></span><span class="ps"></span>'; $('pzChipN').querySelector('.pl').textContent = name(cur); $('pzChipN').querySelector('.ps').textContent = name(cur).replace('투네 광장 ', '').replace(' 광장', ''); setTxt('pzChipC', `${pop[cur]}/${MAX}`); }
   function open(force) { chosen = chosen && !force ? chosen : chosen; draw(); document.body.classList.add('pzOpen'); $('pzX').hidden = !cur; for (const k in keys) keys[k] = false; setTimeout(() => { const b = $('pzList').querySelector('button.last:not(:disabled)') || $('pzQuick'); b.focus(); }, 30); }
   function close() { if (!cur) return; document.body.classList.remove('pzOpen'); canvas.focus(); }
   function join(id) {
