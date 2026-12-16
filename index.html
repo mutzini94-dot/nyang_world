@@ -2498,7 +2498,7 @@ const holo = new T.Group(); holo.position.set(LBY.x, 4.4, LBY.z); lobbyGroup.add
 /* 광장 전광판: 방송 시작 · 공지 */
 const BOARD = (() => {
   const CW = 640, CH_ = 360, c = document.createElement('canvas'); c.width = CW; c.height = CH_; const g = c.getContext('2d'), tx = new T.CanvasTexture(c);
-  const grp = new T.Group(); grp.position.set(LBY.x, 9.2, LBY.z); lobbyGroup.add(grp);
+  const grp = new T.Group(); grp.position.set(LBY.x, 9.2, LBY.z); /* 공중 전광판은 광장에서 뺐어요 (다시 쓰려면 lobbyGroup.add(grp)) */
   const dk = L(0x1b1630), W = 4.1, H = 2.4;
   part(W + .25, H + .25, W + .25, dk, 0, 0, 0, grp);
   const fr = new T.MeshBasicMaterial({ color: 0xff6fa0 }); [H / 2 + .14, -H / 2 - .14].forEach(y => part(W + .32, .07, W + .32, fr, 0, y, 0, grp));
@@ -2847,8 +2847,8 @@ const PLAZA = (() => {
     shop(-24, -10, Math.atan2(24, 10), '🛍 굿즈 숍', 0xd06fe0, 0xff6fa0); shop(-22, 13, Math.atan2(22, -13), '☕ 냥 카페', 0xff8fb1, 0x7c8cf8);
     // 벤치 · 꽃 화단 · 깃발
     const wood = L(0x9a6a44), iron = L(0x3a3445);
-    [[-14.5, 6], [-14.5, -6], [-6, 14.6], [6, 14.6]].forEach(([x, z]) => { const g = new T.Group(); g.position.set(X + x, 0, Z + z); g.lookAt(X, 0, Z); cityG.add(g); part(2, .12, .6, wood, 0, .5, 0, g); part(2, .5, .1, wood, 0, .8, -.28, g); [-.8, .8].forEach(x2 => part(.1, .5, .5, iron, x2, .25, 0, g)); });
-    { const pl = new T.Group(); pl.position.set(X - 9.5, 0, Z + 9.5); cityG.add(pl); const ring = new T.Mesh(new T.CylinderGeometry(1.6, 1.7, .6, 24), L(0x8f8c86)); ring.position.y = .3; pl.add(ring); const soil = new T.Mesh(new T.CylinderGeometry(1.45, 1.45, .62, 24), L(0x5aa548)); soil.position.y = .31; pl.add(soil);
+    /* 벤치: 광장에서 뺐어요 */ if (false) [[-14.5, 6], [-14.5, -6], [-6, 14.6], [6, 14.6]].forEach(([x, z]) => { const g = new T.Group(); g.position.set(X + x, 0, Z + z); g.lookAt(X, 0, Z); cityG.add(g); part(2, .12, .6, wood, 0, .5, 0, g); part(2, .5, .1, wood, 0, .8, -.28, g); [-.8, .8].forEach(x2 => part(.1, .5, .5, iron, x2, .25, 0, g)); });
+    /* 꽃 화단: 광장에서 뺐어요 */ if (false) { const pl = new T.Group(); pl.position.set(X - 9.5, 0, Z + 9.5); cityG.add(pl); const ring = new T.Mesh(new T.CylinderGeometry(1.6, 1.7, .6, 24), L(0x8f8c86)); ring.position.y = .3; pl.add(ring); const soil = new T.Mesh(new T.CylinderGeometry(1.45, 1.45, .62, 24), L(0x5aa548)); soil.position.y = .31; pl.add(soil);
       for (let k = 0; k < 14; k++) { const a = k * 2.4, r = .3 + (k % 4) * .28, f = new T.Mesh(new T.SphereGeometry(.14, 8, 6), new T.MeshBasicMaterial({ color: [0xff6fa0, 0xffd45a, 0xffffff, 0xb18cff][k % 4] })); f.position.set(Math.sin(a) * r, .72, Math.cos(a) * r); pl.add(f); } }
     LOOK.bulbs.forEach((b, i) => { if (i >= 10) return; const fl = new T.Mesh(new T.PlaneGeometry(.55, 1.1), new T.MeshLambertMaterial({ color: i % 2 ? 0xff6fa0 : 0x4fb8ee, side: T.DoubleSide })); fl.position.set(b.position.x, 1.75, b.position.z); fl.lookAt(X, 1.75, Z); fl.rotateY(Math.PI / 2); fl.translateX(.36); cityG.add(fl); });
     // 광장이 2배로 넓어져서, 바깥쪽 소품(소나무·시계탑·가게)은 그만큼 바깥으로 밀어냄
@@ -6995,7 +6995,7 @@ const ADS = (() => {
   const blink = [];
   // ① 중앙 대형 전광판: 가로형 ↔ 정사각형으로 8초마다 모양을 바꿈
   const TW = 10, TH = TW * 275 / 879, SQ = 7.4, tower = new T.Group(); tower.position.set(X, 16.8, Z); G.add(tower);
-  { const pole = new T.Mesh(new T.CylinderGeometry(.35, .45, 3, 12), L(0x2b2140)); pole.position.set(X, 11.8, Z); G.add(pole); }
+  
   const frame = new T.Mesh(new T.BoxGeometry(1, 1, 1), dk); tower.add(frame);
   const faces = [0, 1, 2, 3].map(k => { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: tW, fog: false })); m.userData.a = k * Math.PI / 2; m.rotation.y = m.userData.a; tower.add(m); return m; });
   const edges = [1, -1].map(sg => { const e = new T.Mesh(new T.BoxGeometry(1, .22, 1), Bm(C.col)); e.userData.sg = sg; tower.add(e); blink.push(e); return e; });
