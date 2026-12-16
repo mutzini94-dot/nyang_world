@@ -2869,7 +2869,7 @@ const PLAZA = (() => {
     hemi.intensity = (light ? .78 : .5) * st.bright; sun.intensity = (light ? .85 : .42) * st.bright;
     const city = st.deco === 'city'; if (city && !cityG.children.length) buildCity(); cityG.visible = city; if (city && clockDraw) clockDraw();
     window.__fogAdd = city ? 50 : 0;
-    clouds.forEach((c, i) => { if (city) { const a = i / clouds.length * Math.PI * 2 + .4; c.position.set(LBY.x + Math.sin(a) * (45 + (i % 3) * 18), 26 + (i % 4) * 3, LBY.z - Math.cos(a) * (45 + (i % 3) * 18)); } else c.position.set(0, -300, 0); });
+    clouds.forEach((c, i) => { if (false) { const a = i / clouds.length * Math.PI * 2 + .4; c.position.set(LBY.x + Math.sin(a) * (45 + (i % 3) * 18), 26 + (i % 4) * 3, LBY.z - Math.cos(a) * (45 + (i % 3) * 18)); } else c.position.set(0, -300, 0); });
   }
   (function loop() { const v = lobbyGroup.visible && mode === 'crew'; if (v && !vis) apply(); if (!v && vis) $('skyP').style.opacity = 0; vis = v; requestAnimationFrame(loop); })();
   const pnl = $('psPanel');
@@ -7004,7 +7004,7 @@ const ADS = (() => {
     edges.forEach(e => { e.scale.set(w + .8, 1, w + .8); e.position.y = e.userData.sg * (h / 2 + .36); }); tTag.position.y = h / 2 + 1.3; }
   shape(0);
   // ② 하늘 비행선
-  const blimp = new T.Group(); G.add(blimp);
+  const blimp = new T.Group(); // 비행선은 광장에서 뺐어요 (다시 쓰려면 G.add(blimp))
   { const body = new T.Mesh(new T.SphereGeometry(1, 24, 16), L(0xf4f2ff)); body.scale.set(6.5, 2.2, 2.2); blimp.add(body);
     [[1.3, 0], [-1.3, 0]].forEach(([y]) => part(1.5, 1.5, .14, L(C.col2), -6, y, 0, blimp)); part(1.5, .14, 3.4, L(C.col2), -6, 0, 0, blimp); part(2.8, .9, 1.1, L(0x3a3560), 0, -2.5, 0, blimp);
     const ban = new T.Mesh(new T.PlaneGeometry(8.4, 8.4 * 275 / 879), new T.MeshBasicMaterial({ map: tW, side: T.DoubleSide, fog: false })); ban.position.set(0, -4.6, 0); blimp.add(ban);
