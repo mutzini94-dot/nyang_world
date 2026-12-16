@@ -7075,7 +7075,7 @@ const MOB = (() => {
 })();
 /* 구역 길 안내: 광장 가운데에서 네 존(게임·크리에이터·캐릭터 꾸미기·내 방)으로 이어지는 빛나는 길 + 흐르는 화살표, 길 위에 서면 상단 안내판 */
 /* 꾸미기 존: 광장 밖 북쪽 캐릭터 꾸미기 존 · 남쪽 내 방 존 (게임존처럼 통로 + 자동문 아치로 연결) */
-const CZ_Z0 = 38.8, CZ_Z1 = 84, CZ_W = 18;
+const CZ_Z0 = 38.8, CZ_Z1 = 58, CZ_W = 18;
 const inCZone = (x, z) => { const ox = x - LBY.x, oz = z - LBY.z; return Math.abs(ox) <= CZ_W + .2 && Math.abs(oz) >= CZ_Z0 - .2 && Math.abs(oz) <= CZ_Z1 + .2; };
 const CZ_BLOCK = [];
 function czPush() { const r = .35; CZ_BLOCK.forEach(([x0, x1, z0, z1]) => { const x = P.x - LBY.x, z = P.z - LBY.z; if (x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) {
@@ -7088,7 +7088,7 @@ const CZONE = (() => {
     const dr = () => { g.clearRect(0, 0, 512, 128); g.fillStyle = 'rgba(16,14,30,.92)'; rr(g, 6, 12, 500, 104, 30); g.fill(); g.strokeStyle = col; g.lineWidth = 6; rr(g, 6, 12, 500, 104, 30); g.stroke(); g.fillStyle = '#fff'; g.font = '52px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 66); t.needsUpdate = true; };
     const t = new T.CanvasTexture(c); dr(); if (document.fonts) document.fonts.load('52px Jua').then(dr).catch(() => {});
     const sp = new T.Sprite(new T.SpriteMaterial({ map: t })); sp.scale.set(w, w / 4, 1); sp.position.set(X + x, y, Z + z); G.add(sp); return sp; };
-  const tileTex = (a, b) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = a; g.fillRect(0, 0, 64, 64); g.fillStyle = b; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(12, 15); return t; };
+  const tileTex = (a, b) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = a; g.fillRect(0, 0, 64, 64); g.fillStyle = b; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(12, 7); return t; };
   const doors = [];
   function zoneBase(sd, a, b, col, hex) {
     const cz = sd * (CZ_Z0 + CZ_Z1) / 2, L_ = CZ_Z1 - CZ_Z0;
@@ -7105,7 +7105,7 @@ const CZONE = (() => {
   // ── 북쪽: 캐릭터 꾸미기 존 ──
   zoneBase(-1, '#24345e', '#2b3d6c', '#5cc8ff', 0x5cc8ff);
   sign('👕 캐릭터 꾸미기 존', '#5cc8ff', 5.4, 0, 6.2, -38.6);
-  const SZn = -72; // 스튜디오 중심 z
+  const SZn = -50; // 스튜디오 중심 z
   Pt(20, .3, 10, 0x1a1730, 0, .15, SZn - 3); Pt(20, 7, .4, 0x2a3f7a, 0, 3.5, SZn - 8); [-10, 10].forEach(x => Pt(.4, 7, 10, 0x2a3f7a, x, 3.5, SZn - 3)); Pt(20.6, .6, 10.6, 0x5cc8ff, 0, 7.3, SZn - 3); Pt(20, 1, .4, 0x2a3f7a, 0, 6.5, SZn + 2); Pt(19.2, 6.2, .1, 0x0e0c1c, 0, 3.3, SZn - 7.7);
   const glass = part(14.4, 5.6, .1, new T.MeshLambertMaterial({ color: 0x9fd8ff, transparent: true, opacity: .16, depthWrite: false }), X - 1.6, 3, Z + SZn + 2.05, G);
   const tt = new T.Mesh(new T.CylinderGeometry(2, 2.2, .45, 36), L(0x3a3560)); tt.position.set(X - 1.6, .7, Z + SZn - 1); G.add(tt);
@@ -7122,16 +7122,16 @@ const CZONE = (() => {
   const sPad = new T.Mesh(new T.RingGeometry(.9, 1.2, 32), new T.MeshBasicMaterial({ color: 0x5cc8ff })); sPad.rotation.x = -Math.PI / 2; sPad.position.set(X + 7.6, .04, Z + SZn + 4); G.add(sPad);
   doors.push({ dL: sdL, dR: sdR, x: 7.6, z: SZn + 2.4, k: 0, w: .75, ins: sIn, pad: sPad.position, act: 'closet', name: '캐릭터 꾸미기' });
   // 피팅룸 · 포토월
-  [[-14, -52], [-14, -60]].forEach(([x, z]) => { Pt(3, 3.6, 3, 0xf2e2c0, x, 1.8, z); Pt(3.2, .3, 3.2, 0x5cc8ff, x, 3.75, z); Pt(.1, 3, 2.2, 0xff6fa0, x + 1.55, 1.6, z); CZ_BLOCK.push([x - 1.6, x + 1.6, z - 1.6, z + 1.6]); });
-  sign('피팅룸', '#ff6fa0', 3, -14, 5, -56);
-  { Pt(.4, 4, 7, 0xffffff, 15.6, 2, -56); for (let k = 0; k < 12; k++) Pt(.1, .6, .6, [0xff6fa0, 0x5cc8ff, 0xffd45a][k % 3], 15.35, .8 + (k % 4) * .9, -58.6 + Math.floor(k / 4) * 1.9 + (k % 2) * .4, true); sign('📸 포토월', '#ffd45a', 3, 15.6, 5, -56); CZ_BLOCK.push([15.2, 16, -59.6, -52.4]); }
+  [[-14.5, -43], [-14.5, -48]].forEach(([x, z]) => { Pt(3, 3.6, 3, 0xf2e2c0, x, 1.8, z); Pt(3.2, .3, 3.2, 0x5cc8ff, x, 3.75, z); Pt(.1, 3, 2.2, 0xff6fa0, x + 1.55, 1.6, z); CZ_BLOCK.push([x - 1.6, x + 1.6, z - 1.6, z + 1.6]); });
+  sign('피팅룸', '#ff6fa0', 3, -14.5, 5, -45.5);
+  { Pt(.4, 4, 7, 0xffffff, 15.6, 2, -45); for (let k = 0; k < 12; k++) Pt(.1, .6, .6, [0xff6fa0, 0x5cc8ff, 0xffd45a][k % 3], 15.35, .8 + (k % 4) * .9, -47.6 + Math.floor(k / 4) * 1.9 + (k % 2) * .4, true); sign('📸 포토월', '#ffd45a', 3, 15.6, 5, -45); CZ_BLOCK.push([15.2, 16, -48.6, -41.4]); }
   // ── 남쪽: 내 방 존 ──
   zoneBase(1, '#5a4a3a', '#64523f', '#ffd43b', 0xffd43b);
   sign('🏡 내 방 존', '#ffd43b', 4.6, 0, 6.2, 38.6);
-  [[-11, 47], [11, 47]].forEach(([x, z]) => { Pt(5, .6, 3, 0x8a5a33, x, .3, z); for (let k = 0; k < 5; k++) { const f = new T.Mesh(new T.SphereGeometry(.38, 8, 6), L([0xff6fa0, 0xffd45a, 0xffffff, 0xb18cff, 0xff922b][k])); f.position.set(X + x - 2 + k, .85, Z + z); G.add(f); } CZ_BLOCK.push([x - 2.5, x + 2.5, z - 1.5, z + 1.5]); });
-  Pt(.2, 1.4, .2, 0x8a5a33, 6, .7, 53); Pt(.9, .6, .6, 0xff6b5a, 6, 1.6, 53); Pt(.04, .5, .3, 0xffd45a, 6.47, 1.9, 53, true);
-  for (let z = 44; z < 62; z += 2) Pt(1.6, .04, 1, 0xd9c2a0, 0, .03, z);
-  const HZ = 70; // 집 중심 z (앞면은 광장 쪽 -z)
+  [[-12, 42], [12, 42]].forEach(([x, z]) => { Pt(5, .6, 3, 0x8a5a33, x, .3, z); for (let k = 0; k < 5; k++) { const f = new T.Mesh(new T.SphereGeometry(.38, 8, 6), L([0xff6fa0, 0xffd45a, 0xffffff, 0xb18cff, 0xff922b][k])); f.position.set(X + x - 2 + k, .85, Z + z); G.add(f); } CZ_BLOCK.push([x - 2.5, x + 2.5, z - 1.5, z + 1.5]); });
+  Pt(.2, 1.4, .2, 0x8a5a33, 7, .7, 42); Pt(.9, .6, .6, 0xff6b5a, 7, 1.6, 42); Pt(.04, .5, .3, 0xffd45a, 7.47, 1.9, 42, true);
+  for (let z = 41; z < 44; z += 2) Pt(1.6, .04, 1, 0xd9c2a0, 0, .03, z);
+  const HZ = 51; // 집 중심 z (앞면은 광장 쪽 -z)
   const H = new T.Group(); H.position.set(X, 0, Z + HZ); G.add(H);
   const floorM = L(0xc98b5a), wallM = L(0xffd1e1), sideM = L(0xffe3ef);
   part(16, .4, 10, floorM, 0, .2, 0, H); part(16, 7, .3, wallM, 0, 3.7, 5, H); part(.3, 7, 10, sideM, -8, 3.7, 0, H); part(.3, 7, 10, sideM, 8, 3.7, 0, H);
@@ -7139,17 +7139,15 @@ const CZONE = (() => {
   const miniG = new T.Group(); miniG.position.set(0, .4, 0); H.add(miniG);
   CZ_BLOCK.push([-8.2, 8.2, HZ - 5, HZ + 5.2]);
   const hs = sign('내 방', '#ffd43b', 4.2, 0, 8.4, HZ - 5.4);
-  // 현관 (집 왼쪽 앞)
-  Pt(3.8, 4.6, 3, 0xffe3ef, -10.6, 2.3, HZ - 2); Pt(4.2, .4, 3.4, 0xffd43b, -10.6, 4.8, HZ - 2); const hIn = Pt(2.8, 3.6, .05, 0x2a2350, -10.6, 1.9, HZ - 3.53, true);
-  const hdL = part(1.4, 3.6, .12, gm2(), X - 11.3, 1.9, Z + HZ - 3.6, G), hdR = part(1.4, 3.6, .12, gm2(), X - 9.9, 1.9, Z + HZ - 3.6, G);
-  const hPad = new T.Mesh(new T.RingGeometry(.9, 1.2, 32), new T.MeshBasicMaterial({ color: 0xffd43b })); hPad.rotation.x = -Math.PI / 2; hPad.position.set(X - 10.6, .04, Z + HZ - 5.4); G.add(hPad);
-  doors.push({ dL: hdL, dR: hdR, x: -10.6, z: HZ - 3.6, k: 0, w: .7, ins: hIn, pad: hPad.position, act: 'home', name: '내 방' });
-  CZ_BLOCK.push([-12.5, -8.7, HZ - 3.5, HZ - .5]);
+  // 집 앞 발판: 서면 '내 방 들어가기'
+  const hPad = new T.Mesh(new T.RingGeometry(1.3, 1.7, 40), new T.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: .9 })); hPad.rotation.x = -Math.PI / 2; hPad.position.set(X, .04, Z + HZ - 7.2); G.add(hPad);
+  const hArrow = new T.Mesh(new T.ConeGeometry(.45, .8, 4), new T.MeshBasicMaterial({ color: 0xffd43b })); hArrow.rotation.x = Math.PI; hArrow.position.set(X, 2.6, Z + HZ - 7.2); G.add(hArrow);
+  doors.push({ x: 0, z: HZ - 7.2, k: 0, pad: hPad.position, act: 'home', name: '내 방', arrow: hArrow, padR: 1.9 });
   // 내 방 미니어처: 저장된 가구·벽·바닥 그대로
   let miniKey = '';
   function buildMini() { const d = ROOM.miniData ? ROOM.miniData() : null, key = JSON.stringify(d); if (key === miniKey) return; miniKey = key;
     miniG.children.slice().forEach(o => miniG.remove(o));
-    if (!d) { const tip = sign('+ 내 방 만들기', '#ffd43b', 4.6, 0, 3, HZ - 1); miniG.userData.tip = tip; return; }
+    if (!d) { const tip = sign('+ 내 방 만들기', '#ffd43b', 4.6, 0, 3.4, HZ - 1); miniG.userData.tip = tip; return; }
     if (miniG.userData.tip) { G.remove(miniG.userData.tip); miniG.userData.tip = null; }
     if (d.wall != null) wallM.color.setHex(d.wall); if (d.floor != null) floorM.color.setHex(d.floor);
     ROOM.miniBuild(miniG, .6);
@@ -7159,14 +7157,17 @@ const CZONE = (() => {
   function enter(o) { if (performance.now() - lastAct < 1200) return; lastAct = performance.now();
     if (o.act === 'closet') { $('crCloset').click(); } else { ROOM.goRoom(true); } }
   addEventListener('keydown', e => { if (e.code !== 'KeyE' || !near || mode !== 'crew' || crScene !== 'lobby') return; const tg = e.target; if (tg && /INPUT|TEXTAREA/.test(tg.tagName)) return; e.preventDefault(); e.stopImmediatePropagation(); enter(near); }, true);
-  const prm = document.createElement('button'); prm.type = 'button'; prm.id = 'czPrompt'; prm.style.cssText = 'display:none;position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:7;font:800 16px var(--df);border:0;border-radius:14px;background:#fff;color:#3c3c3c;padding:0 18px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #e5e5e5';
+  const prm = document.createElement('button'); prm.type = 'button'; prm.id = 'czPrompt'; prm.style.cssText = 'display:none;position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:7;font:800 16px var(--df);border:0;border-radius:14px;background:#fff;color:#3c3c3c;padding:0 18px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #e5e5e5';
   document.body.appendChild(prm); prm.addEventListener('click', e => { e.stopPropagation(); if (near) enter(near); });
-  let miniT = 0;
-  (function loop(now) { requestAnimationFrame(loop); const vis = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible; if (!vis) { prm.style.display = 'none'; near = null; return; }
+  let miniT = 0, lz = null;
+  (function loop(now) { requestAnimationFrame(loop); const vis = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible; if (!vis) { prm.style.display = 'none'; near = null; lz = null; return; }
+    // 입구 문을 걸어서 통과하면 바로 입장 (북쪽: 캐릭터 꾸미기, 남쪽: 내 방 꾸미기). 순간 이동은 제외
+    { const oz = P.z - Z, ox = P.x - X; if (lz !== null && Math.abs(oz - lz) < 2 && Math.abs(ox) < 3.2 && !document.body.classList.contains('closet') && !fading) {
+        if (lz > -38.6 && oz <= -38.6) enter({ act: 'closet' }); else if (lz < 38.6 && oz >= 38.6) enter({ act: 'home' }); } lz = oz; }
     const t = now / 1000, dt = 1 / 60; let nr = null;
-    doors.forEach(o => { const dx = P.x - (X + o.x), dz = P.z - (Z + o.z), d = Math.hypot(dx, dz); o.k += ((d < 5 ? 1 : 0) - o.k) * .12; o.dL.position.x = X + o.x - o.w - o.k * o.w * 1.9; o.dR.position.x = X + o.x + o.w + o.k * o.w * 1.9;
-      if (o.ins) o.ins.material.color.setHSL(.72, .35, .16 + o.k * .5); if (o.pad && Math.hypot(P.x - o.pad.x, P.z - o.pad.z) < 1.5) nr = o; });
-    if (nr !== near) { near = nr; if (nr) { prm.innerHTML = (isTouch ? '' : '<kbd>E</kbd> ') + `${nr.act === 'closet' ? '👕' : '🏡'} ${nr.name} 들어가기`; prm.style.display = 'block'; } else prm.style.display = 'none'; }
+    doors.forEach(o => { const dx = P.x - (X + o.x), dz = P.z - (Z + o.z), d = Math.hypot(dx, dz); o.k += ((d < (o.ax ? 9 : 5) ? 1 : 0) - o.k) * .12; if (o.dL) { o.dL.position.x = X + o.x - o.w - o.k * o.w * 1.9; o.dR.position.x = X + o.x + o.w + o.k * o.w * 1.9; } if (o.arrow) { o.arrow.position.y = 2.6 + Math.sin(t * 4) * .25; o.arrow.rotation.y = t * 2; }
+      if (o.ins) o.ins.material.color.setHSL(.72, .35, .16 + o.k * .5); if (o.pad && Math.hypot(P.x - o.pad.x, P.z - o.pad.z) < (o.padR || 1.5)) nr = o; });
+    if (nr !== near) { near = nr; if (nr) { prm.innerHTML = (isTouch ? '' : '<kbd>E</kbd> ') + `${nr.act === 'closet' ? '👕 캐릭터 꾸미기' : '🏡 내 방'} 들어가기`; prm.style.display = 'block'; } else prm.style.display = 'none'; }
     // 스튜디오: 지금 내 캐릭터를 회전대에 (주기적으로 새로 복제)
     if (now - miniT > 1500) { miniT = now; buildMini();
       if (P.z - Z < 0) { showG.children.slice().forEach(o => showG.remove(o)); const c = cat.clone(true); c.traverse(o => { if (o.isSprite) o.visible = false; }); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.setScalar(1.9); showG.add(c); } }
@@ -7213,14 +7214,14 @@ const PATHS = (() => {
   let curL = null;
   (function loop(now) { requestAnimationFrame(loop); const t = now / 1000, vis = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible;
     if (vis) lanes.forEach(l => { l.tx.offset.x = -(t * .9) % 1; l.sg.position.y = 3.1 + Math.sin(t * 2 + l.sd + (l.ax === 'z' ? 1 : 0)) * .08; l.sg.visible = camera.position.distanceTo(l.sg.position) > 4.5; });
-    let on = null; if (vis && !document.body.classList.contains('closet')) { const ox = P.x - X, oz = P.z - Z; on = lanes.find(l => { const a = l.ax === 'x' ? ox : oz, b = l.ax === 'x' ? oz : ox; return Math.abs(b) < W / 2 + .4 && Math.sign(a) === l.sd && Math.abs(a) > X0 - 2.5 && Math.abs(a) < GZ_X0 + 1; }) || null; }
+    let on = null; if (vis && !document.body.classList.contains('closet')) { const ox = P.x - X, oz = P.z - Z; on = lanes.find(l => { const a = l.ax === 'x' ? ox : oz, b = l.ax === 'x' ? oz : ox; return Math.abs(b) < W / 2 + .4 && Math.sign(a) === l.sd && Math.abs(a) > X0 + 1 && Math.abs(a) < GZ_X0 + 1; }) || null; }
     if (on !== curL) { curL = on; if (on) { ban.style.setProperty('--pc', on.css); ban.style.setProperty('--dx', on.ax === 'z' ? '0px' : on.sd > 0 ? '6px' : '-6px'); ban.querySelector('.i').textContent = on.ic; ban.querySelector('b').textContent = on.title; ban.querySelector('.s').textContent = on.sub(); ban.querySelector('.ar').textContent = on.ax === 'z' ? (on.sd > 0 ? '▼▼' : '▲▲') : on.sd > 0 ? '▶▶' : '◀◀'; ban.classList.add('on'); } else ban.classList.remove('on'); }
   })(0);
   return { lanes };
 })();
 /* 구역 바로 가기: 광장 · 게임존 · 크리에이터존(레이블 하우스 갤러리) 가운데로 순간 이동 */
 const ZONES = (() => {
-  const Z = { plaza: { x: 0, z: 6, f: [0, -1], n: '투네 광장 가운데' }, game: { x: -73, z: 0, f: [-1, 0], n: '게임존 가운데' }, creator: { x: (GAL_X0 + GAL_X1) / 2, z: 0, f: [1, 0], n: '크리에이터존 가운데' }, closet: { x: 4, z: -56, f: [0, -1], n: '캐릭터 꾸미기 존' }, home: { x: 4, z: 56, f: [0, 1], n: '내 방 존' } };
+  const Z = { plaza: { x: 0, z: 6, f: [0, -1], n: '투네 광장 가운데' }, game: { x: -73, z: 0, f: [-1, 0], n: '게임존 가운데' }, creator: { x: (GAL_X0 + GAL_X1) / 2, z: 0, f: [1, 0], n: '크리에이터존 가운데' }, closet: { x: 0, z: -44.5, f: [0, -1], n: '캐릭터 꾸미기 존' }, home: { x: 0, z: 41, f: [0, 1], n: '내 방 존' } };
   const nav = $('zoneNav'), btns = [...nav.querySelectorAll('button')];
   const where = () => inGameZone(P.x, P.z) ? 'game' : inGallery(P.x, P.z) ? 'creator' : inCZone(P.x, P.z) ? (P.z < LBY.z ? 'closet' : 'home') : 'plaza';
   function go(k) {
@@ -7279,11 +7280,20 @@ const MYTAG = (() => {
   const tx = new T.CanvasTexture(c); const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true })); sp.scale.set(1.1, .69, 1); sp.renderOrder = 20; g.add(sp);
   const ring = new T.Mesh(new T.RingGeometry(.62, .82, 40), new T.MeshBasicMaterial({ color: 0x00b086, transparent: true, opacity: .85, side: T.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; g.add(ring);
   const ring2 = new T.Mesh(new T.RingGeometry(.86, .92, 40), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false })); ring2.rotation.x = -Math.PI / 2; g.add(ring2);
+  // C안: 바닥 스포트라이트 (위에서 내려오는 빛 원뿔 + 밝은 원판 + 화면 가장자리 살짝 어둡게)
+  const spotCone = new T.Mesh(new T.ConeGeometry(1.7, 7.5, 32, 1, true), new T.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: .15, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); g.add(spotCone);
+  const spotDisc = new T.Mesh(new T.CircleGeometry(1.9, 48), new T.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: .42, depthWrite: false })); spotDisc.rotation.x = -Math.PI / 2; spotDisc.renderOrder = 1; g.add(spotDisc);
+  const spotHalo = new T.Mesh(new T.RingGeometry(1.9, 2.6, 48), new T.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: .16, depthWrite: false })); spotHalo.rotation.x = -Math.PI / 2; g.add(spotHalo);
+  const vig = document.createElement('div'); vig.id = 'meVig'; vig.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .4s'; canvas.after(vig);
+  const vp = new T.Vector3();
   const myG = new T.Group(); g.add(myG); DONOR.attach(myG, DONOR.MY_GRADE, 3.55, 1.15);
   (function loop(now) {
     requestAnimationFrame(loop);
-    const v = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible && !document.body.classList.contains('closet'); g.visible = v; if (!v) return; myG.position.set(P.x, P.y, P.z);
+    const v = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible && !document.body.classList.contains('closet'); g.visible = v; vig.style.opacity = v && !document.body.classList.contains('pzOpen') && !document.body.classList.contains('lbShow') ? '1' : '0'; if (!v) return; myG.position.set(P.x, P.y, P.z);
     const t = now / 1000, mb = document.body.classList.contains('mob'); sp.scale.set(mb ? .82 : 1.1, mb ? .52 : .69, 1); sp.position.set(P.x, P.y + 2.75 + Math.sin(t * 3) * .12, P.z);
+    spotCone.position.set(P.x, P.y + 3.75, P.z); spotDisc.position.set(P.x, .03, P.z); spotHalo.position.set(P.x, .028, P.z); spotDisc.material.opacity = .38 + Math.sin(t * 2) * .05;
+    vp.set(P.x, P.y + 1, P.z).project(camera); const vx = (vp.x * .5 + .5) * 100, vy = (-vp.y * .5 + .5) * 100;
+    vig.style.background = `radial-gradient(circle at ${vx.toFixed(1)}% ${vy.toFixed(1)}%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 14%, rgba(8,6,24,.32) 46%, rgba(8,6,24,.5) 100%)`;
     ring.position.set(P.x, .05, P.z); ring2.position.set(P.x, .05, P.z); const k = 1 + (t * .8 % 1) * .5; ring2.scale.setScalar(k); ring2.material.opacity = .55 * (1 - (k - 1) / .5);
   })(0);
   return { g };
