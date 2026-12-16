@@ -2477,12 +2477,12 @@ const LOOK = { rings: [], bulbs: [], glows: [], floors: [] };
   ft.wrapS = ft.wrapT = T.RepeatWrapping; ft.repeat.set(40, 40);
   const floor = new T.Mesh(new T.CylinderGeometry(38, 38, 1, 96), new T.MeshLambertMaterial({ map: ft }));
   floor.position.set(LBY.x, -.5, LBY.z); floor.receiveShadow = true; lobbyGroup.add(floor); LOOK.floors.push([floor, 40]);
-  [[8.6, 9, 0x7c8cf8, .55], [PAD_R + 1.9, PAD_R + 2.1, 0xff6fa0, .35]].forEach(([a, b, c, o]) => {
+  [[13.4, 13.7, 0x7c8cf8, .55], [14.3, 14.45, 0xff6fa0, .35]].forEach(([a, b, c, o]) => {
     const r = new T.Mesh(new T.RingGeometry(a, b, 72), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: T.DoubleSide }));
     r.rotation.x = -Math.PI / 2; r.position.set(LBY.x, .03, LBY.z); lobbyGroup.add(r); LOOK.rings.push(r);
   });
-  const base = new T.Mesh(new T.CircleGeometry(6.4, 64), new T.MeshBasicMaterial({ color: 0x1c1838, transparent: true, opacity: .8, depthWrite: false })); base.rotation.x = -Math.PI / 2; base.position.set(LBY.x, .04, LBY.z); base.renderOrder = 1; lobbyGroup.add(base);
-  const rim = new T.Mesh(new T.RingGeometry(6.2, 6.5, 72), new T.MeshBasicMaterial({ color: 0xff6fa0, side: T.DoubleSide })); rim.rotation.x = -Math.PI / 2; rim.position.set(LBY.x, .045, LBY.z); lobbyGroup.add(rim); LOOK.rim = rim;
+  const base = new T.Mesh(new T.CircleGeometry(12.8, 96), new T.MeshBasicMaterial({ color: 0x1c1838, transparent: true, opacity: .8, depthWrite: false })); base.rotation.x = -Math.PI / 2; base.position.set(LBY.x, .04, LBY.z); base.renderOrder = 1; lobbyGroup.add(base);
+  const rim = new T.Mesh(new T.RingGeometry(12.5, 12.9, 128), new T.MeshBasicMaterial({ color: 0xff6fa0, side: T.DoubleSide })); rim.rotation.x = -Math.PI / 2; rim.position.set(LBY.x, .045, LBY.z); lobbyGroup.add(rim); LOOK.rim = rim;
   for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; if (Math.abs(Math.sin(a) * 36) > 33 && Math.abs(Math.cos(a) * 36) < 4) continue; if (Math.abs(Math.sin(a) * 36) < 4) continue; const post = new T.Mesh(new T.BoxGeometry(.18, 2.4, .18), L(0x2b2140)); post.position.set(LBY.x + Math.sin(a) * 36, 1.2, LBY.z + Math.cos(a) * 36); lobbyGroup.add(post);
     const bulb = new T.Mesh(new T.BoxGeometry(.4, .4, .4), new T.MeshBasicMaterial({ color: 0xfff2a8 })); bulb.position.set(post.position.x, 2.55, post.position.z); lobbyGroup.add(bulb);
     const gl = glow(0xffe08a, 1.6, glowTex, true, .5); gl.position.copy(bulb.position); lobbyGroup.add(gl); LOOK.bulbs.push(bulb); LOOK.glows.push(gl); }
@@ -3079,6 +3079,9 @@ function crewUpdate(dt, now) {
   jumpReq = false;
   const pX_ = P.x, pZ_ = P.z;
   P.vy -= 26 * dt; P.x += P.vx * dt; P.z += P.vz * dt; P.y += P.vy * dt;
+  { const bd = !house && !window.__warping && !window.__pzFocus && P.y < .3 && window.__BELT ? window.__BELT(P.x, P.z) : null, against = bd && (mx * bd[0] + mz * bd[1]) < -1;
+    P.belt = (P.belt || 0) + ((bd && !against ? 1 : 0) - (P.belt || 0)) * Math.min(1, dt * (bd && !against ? 4 : 6));
+    if (bd) P.beltD = bd; if (P.belt > .01 && P.beltD) { P.x += P.beltD[0] * 6 * P.belt * dt; P.z += P.beltD[1] * 6 * P.belt * dt; } }
   { const gy = house ? (curLabel.mine ? ROOM.ground(P.x, P.z, P.y) : FUN.groundY(P.x, P.z)) : 0; if (P.y <= gy) { P.y = gy; P.vy = 0; P.ground = true; } }
   if (house) {
     P.x = Math.max(CB.x - 15.5, Math.min(CB.x + 15.5, P.x)); P.z = Math.max(FUN.onStageOK() || (curLabel.mine && ROOM.stageOpen()) ? CB.z - 9.8 : CB.z - 3.8, Math.min(CB.z + 15.5, P.z));
@@ -7175,7 +7178,7 @@ const CZONE = (() => {
   return { doors };
 })();
 const PATHS = (() => {
-  const G = new T.Group(); lobbyGroup.add(G); const X = LBY.x, Z = LBY.z, X0 = 7.2, X1 = 37.6, W = 4.4, LEN = X1 - X0;
+  const G = new T.Group(); lobbyGroup.add(G); const X = LBY.x, Z = LBY.z, X0 = 15, X1 = 37.6, W = 4.4, LEN = X1 - X0;
   function chevTex(col) { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
     g.fillStyle = 'rgba(30,24,60,.55)'; g.fillRect(0, 0, 128, 128); g.strokeStyle = col; g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = .9;
     g.beginPath(); g.moveTo(44, 26); g.lineTo(84, 64); g.lineTo(44, 102); g.stroke();
@@ -7212,10 +7215,13 @@ const PATHS = (() => {
   const ban = document.createElement('div'); ban.id = 'pathBan'; ban.setAttribute('role', 'status'); ban.innerHTML = '<span class="i"></span><div><b></b><span class="s"></span></div><span class="ar"></span>'; document.body.appendChild(ban);
   let curL = null;
   (function loop(now) { requestAnimationFrame(loop); const t = now / 1000, vis = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible;
-    if (vis) lanes.forEach(l => { l.tx.offset.x = -(t * .9) % 1; l.sg.position.y = 3.1 + Math.sin(t * 2 + l.sd + (l.ax === 'z' ? 1 : 0)) * .08; l.sg.visible = camera.position.distanceTo(l.sg.position) > 4.5; });
-    let on = null; if (vis && !document.body.classList.contains('closet')) { const ox = P.x - X, oz = P.z - Z; on = lanes.find(l => { const a = l.ax === 'x' ? ox : oz, b = l.ax === 'x' ? oz : ox; return Math.abs(b) < W / 2 + .4 && Math.sign(a) === l.sd && Math.abs(a) > X0 + 1 && Math.abs(a) < GZ_X0 + 1; }) || null; }
+    if (vis) lanes.forEach(l => { l.tx.offset.x = -(t * 1.8) % 1; l.sg.position.y = 3.1 + Math.sin(t * 2 + l.sd + (l.ax === 'z' ? 1 : 0)) * .08; l.sg.visible = camera.position.distanceTo(l.sg.position) > 4.5; });
+    let on = null; if (vis && !window.__pzFocus && !document.body.classList.contains('closet')) { const ox = P.x - X, oz = P.z - Z; on = lanes.find(l => { const a = l.ax === 'x' ? ox : oz, b = l.ax === 'x' ? oz : ox; return Math.abs(b) < W / 2 + .4 && Math.sign(a) === l.sd && Math.abs(a) > X0 + 1 && Math.abs(a) < GZ_X0 + 1; }) || null; }
     if (on !== curL) { curL = on; if (on) { ban.style.setProperty('--pc', on.css); ban.style.setProperty('--dx', on.ax === 'z' ? '0px' : on.sd > 0 ? '6px' : '-6px'); ban.querySelector('.i').textContent = on.ic; ban.querySelector('b').textContent = on.title; ban.querySelector('.s').textContent = on.sub(); ban.querySelector('.ar').textContent = on.ax === 'z' ? (on.sd > 0 ? '▼▼' : '▲▲') : on.sd > 0 ? '▶▶' : '◀◀'; ban.classList.add('on'); } else ban.classList.remove('on'); }
   })(0);
+  // 무빙워크: 길 위에 서 있으면 화살표 방향(광장 → 각 존)으로 실려 감
+  window.__BELT = (px, pz) => { const ox = px - X, oz = pz - Z; for (const l of lanes) { const a = l.ax === 'x' ? ox : oz, b = l.ax === 'x' ? oz : ox;
+      if (Math.abs(b) < W / 2 && Math.sign(a) === l.sd && Math.abs(a) > X0 - .2 && Math.abs(a) < X1 - .8) return l.ax === 'x' ? [l.sd, 0] : [0, l.sd]; } return null; };
   return { lanes };
 })();
 /* 구역 바로 가기: 광장 · 게임존 · 크리에이터존(레이블 하우스 갤러리) 가운데로 순간 이동 */
@@ -7236,7 +7242,7 @@ const ZONES = (() => {
    발판에 서서 잠깐 기다리거나 E(모바일은 버튼)를 누르면: 준비 → 질주(잔상·집중선) → 소용돌이로 빨려듦 → 존 입구에서 튀어나와 멈춤
    각 존 입구에는 광장으로 돌아오는 귀환 발판이 있어요. 워프 중 화면을 누르면 바로 도착해요. */
 const WARP = (() => {
-  const X = LBY.x, Z = LBY.z, C0 = new T.Vector3(X, 0, Z), PR = 4.2, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+  const X = LBY.x, Z = LBY.z, C0 = new T.Vector3(X, 0, Z), PR = 8.4, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const mobQ = () => document.body.classList.contains('mob');
   const ZS = {
     game: { d: [-1, 0], col: 0xffb02e, css: '#ffb02e', n: '게임존', to: '게임존으로', ic: '🎮', end: 45, ret: [-41, 3.4] },
@@ -7307,7 +7313,7 @@ body.mob #wpCap{top:110px;font-size:20px;padding:6px 16px}body.mob #wpPrompt{bot
     const z = p.z, o = V(p.out[0], 0, p.out[1]), from = V(p.x, 0, p.zz);
     let inC, exA, exB;
     if (!p.ret) { inC = C0.clone().addScaledVector(o, 30); exA = C0.clone().addScaledVector(o, 39.2); exB = C0.clone().addScaledVector(o, z.end); }
-    else { inC = from.clone().addScaledVector(o, 12); exA = C0.clone().addScaledVector(o, -15); exB = C0.clone().addScaledVector(o, -8.5); }
+    else { inC = from.clone().addScaledVector(o, 12); exA = C0.clone().addScaledVector(o, -18); exB = C0.clone().addScaledVector(o, -11); }
     const dl = Math.max(4, from.distanceTo(inC) - 4);
     W = { p, z, o, from, inC, exA, exB, dl, ph: 1, t0: performance.now(), cp: camera.position.clone(), cl: tgt.clone(), fov: camera.fov, col: p.ret ? 0xff6fa0 : z.col, css: p.ret ? '#ff6fa0' : z.css, n: p.ret ? '투네 광장' : z.n, so: cat.scale.clone() };
     tint(pIn, W.col); tint(pOut, W.col); place(pIn, inC, o); place(pOut, exA, o); pOut.p.visible = false;
@@ -7343,7 +7349,7 @@ body.mob #wpCap{top:110px;font-size:20px;padding:6px 16px}body.mob #wpPrompt{bot
     else prm.style.setProperty('--p', 0);
   }
   function hook(dt, now) {
-    if (!W) { idle(dt, now); return; }
+    if (!W) { if (!window.__pzFocus) idle(dt, now); return; }
     const w = W, o = w.o, e = (now - w.t0) / 1000, bk = mobQ() ? 1.25 : 1, base = camera.fov, t = now / 1000;
     pIn.disk.rotation.z = -t * 4; pOut.disk.rotation.z = t * 4;
     let pos = w.from.clone(), y = 0, sx = 1, sy = 1, sz = 1, lean = 0, spin = 0, run = 0, sp = 0, vis = true, funnel = 0, fov = base, lf = dt * 7;
@@ -7386,7 +7392,7 @@ body.mob #wpCap{top:110px;font-size:20px;padding:6px 16px}body.mob #wpPrompt{bot
 })();
 /* 광장 정각 이벤트: 매시 정각 '강냉이 비'(60초), 매시 30분 '광장 OX 퀴즈'(생존형). 시작 1분 전 알림, 남은 시간 칩
    일정은 PZ_SCHED만 바꾸면 돼요. 프로토타입에서는 칩을 눌러 바로 시작해 볼 수 있어요. */
-const PZ_SCHED = [{ min: 0, k: 'rain', name: '강냉이 비', ic: '🍿' }, { min: 30, k: 'quiz', name: '광장 OX 퀴즈', ic: '❓' }];
+const PZ_SCHED = [{ mins: [0], k: 'rain', name: '강냉이 비', ic: '🍿', when: '매시 정각' }, { mins: [5, 15, 25, 35, 45, 55], k: 'quiz', name: '광장 OX 퀴즈', ic: '❓', when: '10분마다 (매시 5분 · 15분 …)' }];
 const PZEV = (() => {
   const X = LBY.x, Z = LBY.z, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const inLobby = () => mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible;
@@ -7400,12 +7406,12 @@ body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.warpin
 #evMenu.on{display:flex}#evMenu p{margin:0 0 2px;font:800 12px var(--df);color:#777}#evMenu button{font:800 14px var(--df);border:0;border-radius:10px;background:#f2f2f2;color:#3c3c3c;min-height:42px;cursor:pointer;text-align:left;padding:0 12px}
 #evMenu button:hover{background:#e6f8f2}#evMenu small{display:block;font:700 11px var(--df);color:#999}
 #evBan{display:none;position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:7;font:400 30px Jua,sans-serif;color:#fff;background:rgba(16,14,40,.85);border:3px solid #ffd43b;border-radius:22px;padding:8px 26px;white-space:nowrap;text-shadow:0 0 10px #ffd43b;pointer-events:none}
-#evBan.on{display:block}#evBan span{font-size:22px;color:#ffd43b;margin-left:14px}body.warping #evBan,body:not(.lobby) #evBan{display:none}
+#evBan.on{display:block}body.pzFocus #pathBan,body.pzFocus #wpPrompt,body.pzFocus #czPrompt,body.pzFocus #crPrompt{display:none!important}#evBan span{font-size:22px;color:#ffd43b;margin-left:14px}body.warping #evBan,body:not(.lobby) #evBan{display:none}
 body.mob #evChip{top:auto;bottom:auto;top:112px;left:8px;min-height:34px;font-size:12px;padding:0 10px}body.mob #evMenu{top:152px;left:8px}
 body.mob #evChip.live{display:none!important}body.mob #evBan{top:150px;font-size:19px;padding:6px 14px}body.mob #evBan span{font-size:15px;margin-left:8px}`;
   document.head.appendChild(css);
   const chip = document.createElement('button'); chip.type = 'button'; chip.id = 'evChip'; chip.setAttribute('aria-haspopup', 'true');
-  const menu = document.createElement('div'); menu.id = 'evMenu'; menu.innerHTML = '<p>광장 이벤트 일정</p>' + PZ_SCHED.map(s => `<button type="button" data-k="${s.k}">${s.ic} ${s.name} <small>매시 ${s.min ? s.min + '분' : '정각'} · 지금 미리 해 보기</small></button>`).join('');
+  const menu = document.createElement('div'); menu.id = 'evMenu'; menu.innerHTML = '<p>광장 이벤트 일정</p>' + PZ_SCHED.map(s => `<button type="button" data-k="${s.k}">${s.ic} ${s.name} <small>${s.when} · 지금 미리 해 보기</small></button>`).join('');
   const ban = document.createElement('div'); ban.id = 'evBan'; ban.setAttribute('role', 'status');
   document.body.append(chip, menu, ban);
   chip.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('on'); chip.setAttribute('aria-expanded', menu.classList.contains('on')); });
@@ -7415,7 +7421,7 @@ body.mob #evChip.live{display:none!important}body.mob #evBan{top:150px;font-size
   let cur = null; // { k, t0, ... }
   const done = {}; let warned = '';
   function nextEv(now) { const d = new Date(now); let best = null;
-    for (const s of PZ_SCHED) { const t = new Date(d); t.setMinutes(s.min, 0, 0); if (t <= d) t.setHours(t.getHours() + 1); if (!best || t < best.t) best = { s, t }; } return best; }
+    for (const s of PZ_SCHED) for (const m of s.mins) { const t = new Date(d); t.setMinutes(m, 0, 0); if (t <= d) t.setHours(t.getHours() + 1); if (!best || t < best.t) best = { s, t }; } return best; }
 
   /* ---------- 강냉이 비 ---------- */
   const RAIN_DUR = 60, rainG = new T.Group(); lobbyGroup.add(rainG); const drops = [];
@@ -7450,7 +7456,7 @@ body.mob #evChip.live{display:none!important}body.mob #evBan{top:150px;font-size
     ['물은 100°C에서 언다', 'X'], ['지구에서 가장 넓은 바다는 대서양이다', 'X'], ['거미는 곤충이다', 'X'], ['낙타의 혹에는 물이 가득 차 있다', 'X'], ['고래는 포유류다', 'O'],
     ['소리는 진공에서도 전달된다', 'X'], ['해는 서쪽에서 뜬다', 'X'], ['딸기 씨는 열매 겉에 붙어 있다', 'O'], ['1년은 52주보다 길다', 'O'], ['무지개는 일곱 가지 색으로 부른다', 'O'],
     ['픽셀은 화면을 이루는 아주 작은 점이다', 'O'], ['바나나는 나무가 아니라 풀에서 열린다', 'O'], ['음표 ♪ 하나는 8분음표다', 'O'], ['사람의 뼈는 어른이 되면 더 많아진다', 'X']];
-  const QZ = { z: 12.5, dx: 7.5, r: 4 }, ROUNDS = 7, ASK = 12, SHOW = 3.5;
+  const QZ = { z: 19, dx: 10, r: 8 }, ROUNDS = 7, ASK = 12, SHOW = 3.5;
   const zoneTex = (ch, col) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = col; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 170px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 128, 140); return new T.CanvasTexture(c); };
   const qzG = new T.Group(); qzG.visible = false; lobbyGroup.add(qzG);
@@ -7466,12 +7472,18 @@ body.mob #evChip.live{display:none!important}body.mob #evBan{top:150px;font-size
   function drawQ(top, txt, col = '#ffd43b') { qg.clearRect(0, 0, 1024, 256); qg.fillStyle = 'rgba(24,18,52,.92)'; rr(qg, 8, 8, 1008, 240, 60); qg.fill(); qg.strokeStyle = col; qg.lineWidth = 8; rr(qg, 8, 8, 1008, 240, 60); qg.stroke();
     qg.textAlign = 'center'; qg.textBaseline = 'middle'; qg.fillStyle = col; qg.font = '48px Jua, sans-serif'; qg.fillText(top, 512, 70);
     let f = 70; qg.font = `${f}px Jua, sans-serif`; while (qg.measureText(txt).width > 940 && f > 34) { f -= 4; qg.font = `${f}px Jua, sans-serif`; } qg.fillStyle = '#fff'; qg.fillText(txt, 512, 168); qt.needsUpdate = true; }
+  // 집중 모드: 광장 바닥 원판 · O/X 원 · 참가자만 남기고 나머지 구조물과 바닥 효과는 잠시 치워 둠
+  const stash = new T.Group(); stash.visible = false; scene.add(stash); let stashed = null;
+  function focus(on) {
+    if (on && !stashed) { const keep = new Set([qzG, rainG, window.__BOTS && window.__BOTS.G].filter(Boolean)), floor = lobbyGroup.children.find(o => o.geometry && o.geometry.type === 'CylinderGeometry' && o.geometry.parameters.radiusTop === 38);
+      if (floor) keep.add(floor); stashed = lobbyGroup.children.filter(o => !keep.has(o)); stashed.forEach(o => stash.add(o)); window.__pzFocus = true; document.body.classList.add('pzFocus'); }
+    else if (!on && stashed) { stashed.forEach(o => lobbyGroup.add(o)); stashed = null; window.__pzFocus = false; document.body.classList.remove('pzFocus'); } }
   const card = () => $('quizCard');
   function quizCard(tag, text, hint) { setTxt('qTag', tag); setTxt('qText', text); setTxt('qHint', hint); card().classList.add('on'); }
   const inZ = (x, z) => zones.findIndex(o => Math.hypot(x - o.x, z - o.z) < QZ.r - .1);
   function quizStart() {
     const pool = QS.slice().sort(() => rnd() - .5).slice(0, ROUNDS);
-    cur = { k: 'quiz', ph: 'intro', t: 0, pool, i: -1, me: true, meOut: '', got: 0, alive: new Set(BOTS()), side: new Map() };
+    focus(true); cur = { k: 'quiz', ph: 'intro', t: 0, pool, i: -1, me: true, meOut: '', got: 0, alive: new Set(BOTS()), side: new Map() };
     qzG.visible = true; zones.forEach(o => { o.m.material.opacity = .85; o.beam.material.opacity = .1; });
     drawQ('광장 OX 퀴즈', '곧 시작! O · X 원 근처로 모여요'); quizCard('❓ 광장 OX 퀴즈 · 생존형', '곧 시작해요! 광장 남쪽 O · X 원으로 모여요', '틀리면 탈락 · 문제마다 강냉이 +10 · 끝까지 살아남으면 +50');
     toast('❓ 광장 OX 퀴즈가 곧 시작돼요! 남쪽 O · X 원으로 모여요'); blip(500, 1000, .2, 'triangle', .05);
@@ -7500,8 +7512,8 @@ body.mob #evChip.live{display:none!important}body.mob #evBan{top:150px;font-size
     if (c.ph === 'intro') { $('qBar').style.width = Math.max(0, 100 - c.t / 6 * 100) + '%'; if (c.t >= 6) quizAsk(); }
     else if (c.ph === 'ask') { $('qBar').style.width = Math.max(0, 100 - c.t / ASK * 100) + '%'; zones.forEach(o => o.m.material.opacity = .7 + Math.sin(performance.now() / 200) * .15); if (c.t >= ASK) quizReveal(); }
     else if (c.ph === 'show') { if (c.t >= SHOW) { if (c.i + 1 >= ROUNDS || c.alive.size + (c.me ? 1 : 0) <= 1) quizEnd(); else quizAsk(); } }
-    else if (c.ph === 'end') { if (c.t >= 5) { qzG.visible = false; cur = null; BOTS().forEach(b => { b.st = 'walk'; window.__BOTS.wpt(b); }); } } }
-  function quizAbort() { card().classList.remove('on'); qzG.visible = false; cur = null; }
+    else if (c.ph === 'end') { if (c.t >= 5) { qzG.visible = false; focus(false); cur = null; BOTS().forEach(b => { b.st = 'walk'; window.__BOTS.wpt(b); }); } } }
+  function quizAbort() { card().classList.remove('on'); qzG.visible = false; focus(false); cur = null; }
 
   /* 봇 목적지: 이벤트 중에는 강냉이 · O/X 원 쪽으로 */
   function target(b) { if (!cur) return null;
@@ -7519,7 +7531,7 @@ body.mob #evChip.live{display:none!important}body.mob #evBan{top:150px;font-size
   (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now;
     const lob = inLobby(), wall = Date.now(), d = new Date(wall);
     // 일정 확인 (정각 시작, 1분 전 알림)
-    const key = `${d.getHours()}:${d.getMinutes()}`, s = PZ_SCHED.find(x => x.min === d.getMinutes());
+    const key = `${d.getHours()}:${d.getMinutes()}`, s = PZ_SCHED.find(x => x.mins.includes(d.getMinutes()));
     if (s && !done[key] && d.getSeconds() < (s.k === 'rain' ? 50 : 8)) { if (lob && (!cur || cur.k === 'rainOut')) { done[key] = 1; start(s.k, false); } }
     const nx = nextEv(wall), left = (nx.t - wall) / 1000;
     if (left <= 60 && warned !== nx.t.getTime() && mode === 'crew') { warned = nx.t.getTime(); toast(`⏰ 1분 뒤 광장에서 ${nx.s.ic} ${nx.s.name}이(가) 시작돼요!`); }
@@ -7630,7 +7642,7 @@ const SERVER = (() => {
     while (CR.length > want) dropBot(CR.splice((rnd() * CR.length) | 0, 1)[0]);
   }
   function say(b, txt) { if (b.bub) { b.c.root.remove(b.bub); b.bub.material.map.dispose(); b.bub.material.dispose(); } const sp = new T.Sprite(new T.SpriteMaterial({ map: tagTex(txt, '#ffffff', '#3c3c3c', 320), depthWrite: false, transparent: true })); sp.scale.set(2.5, .5, 1); sp.position.y = 2.6; sp.renderOrder = 10; b.c.root.add(sp); b.bub = sp; b.bubT = 3; }
-  window.__BOTS = { CR, wpt, say: (b, t) => say(b, t) };
+  window.__BOTS = { CR, wpt, say: (b, t) => say(b, t), G: crowdG };
   let lastT = 0, sayT = 2;
   (function crowdLoop(now) {
     requestAnimationFrame(crowdLoop);
