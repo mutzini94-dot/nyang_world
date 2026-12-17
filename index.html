@@ -7204,7 +7204,7 @@ const AD_CONF = { on: true, id: 'legendary-sword', name: 'LEGENDARY SWORD', wide
   title: '운명을 가르는 전설의 검', sub: '사전예약 진행 중', perk: '사전예약 시 냥치 월드 한정 「검사 냥치」 의상 지급', cta: '사전예약', url: '', col: 0xffd43b, col2: 0xff8a2a };
 const ADS = (() => {
   const C = AD_CONF; if (!C.on) return { onJoin() {} };
-  const G = new T.Group(); lobbyGroup.add(G); const OFF = new T.Group(); /* OFF: 광장에서 뺀 광고 구조물(입구 아치 현수막 · 키오스크) */ const X = LBY.x, Z = LBY.z;
+  const G = new T.Group(); G.userData.keepCol = true; /* 네온 모드에서도 광고는 원래 색 */ lobbyGroup.add(G); const OFF = new T.Group(); /* OFF: 광장에서 뺀 광고 구조물(입구 아치 현수막 · 키오스크) */ const X = LBY.x, Z = LBY.z;
   const ld = new T.TextureLoader(), tW = ld.load(C.wide), tS = ld.load(C.square); [tW, tS].forEach(t => { t.anisotropy = 8; });
   const Bm = c => new T.MeshBasicMaterial({ color: c }), dk = L(0x14102a);
   const tagTx = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#ffd43b'; rr(g, 4, 8, 120, 48, 12); g.fill(); g.fillStyle = '#2b2140'; g.font = '900 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AD', 64, 34); return new T.CanvasTexture(c); })();
