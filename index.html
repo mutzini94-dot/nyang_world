@@ -983,7 +983,7 @@ kbd{font-weight:800}
   <div id="slPrompt" class="card"><span><kbd>E</kbd> 냥냥 럭키 슬롯에 앉기</span><button id="slSit">🎰 앉아서 하기</button></div>
   <p id="slMsg" class="card" aria-live="polite"></p>
   <div id="slBar" class="card">
-    <button id="slStand">🚶 일어나기<small>E</small></button>
+    <button id="slStand">🏠 광장으로<small>B</small></button>
     <button id="slBetBtn">베팅 <b id="slBet">🍿100</b><small>누를 때마다 ×1 · ×2 · ×5 · ↑↓</small></button>
     <button id="slAuto">🔁 자동<small>A</small></button>
     <button id="slSpin">🎰 돌리기<small>Space · 레버</small></button>
@@ -2347,7 +2347,7 @@ function showAlert(a) {
   if (a.me) speak(`${a.donor}님, ${a.item ? a.item.name + ' 선물' : fmt(a.amt) + '캐시 후원'}. ${a.msg || ''}`);
 }
 function donate(cr, donor, amt, msg, item, force) {
-  const isMe = donor === ME, lv0 = fanLv(cr.mine);
+  const isMe = donor === ME, lv0 = fanLv(cr.mine); if (window.__LHC) window.__LHC.don(donor, amt, cr, msg);
   cr.total += amt; cr.donors[donor] = (cr.donors[donor] || 0) + amt;
   if (isMe) { cr.mine += amt; wallet -= amt; if (cr.lb === todayLb && !todayUsed()) { setTodayUsed(); const bn = Math.round(amt * .1); wallet += bn; setTimeout(() => toast(`오늘의 레이블 첫 후원 보너스 +${fmt(bn)}캐시!`), 1300); } }
   const lvUp = isMe && fanLv(cr.mine) > lv0;
@@ -4101,7 +4101,7 @@ function setMode(m) {
   if (prev === 'island') islandSave = { x: P.x, y: P.y, z: P.z };
   cat.rotation.z = 0; cat.visible = true; guns.forEach(g => g.visible = false);
   if (m === 'stairs') { stReset(); camera.fov = 62; camera.updateProjectionMatrix(); toast(isTouch ? '하늘 계단 · 오르기·방향 바꾸기 버튼으로 올라가요' : '하늘 계단 · J·→ 오르기, F·← 방향 바꾸기 · B 광장으로'); }
-  else if (m === 'slot') { SLOT.enter(); toast(isTouch ? '냥냥 럭키 슬롯 · 걸어가서 슬롯머신에 앉아요!' : '냥냥 럭키 슬롯 · 걸어서 슬롯머신 앞에서 E로 앉아요 (B: 광장으로)'); }
+  else if (m === 'slot') { SLOT.enter(); toast('🍒 냥냥 럭키 슬롯 · 레버를 당겨 보세요!'); }
   else if (m === 'pachi') { PACHI.enter(); toast(isTouch ? '냥냥 구슬 오락기 · 구슬을 사고 세기를 맞춰 발사!' : '냥냥 구슬 오락기 · N 구슬 사기, ←→ 세기, Space 발사, A 자동 (B: 광장으로)'); }
   else if (m === 'rlgl') { RLGL.enter(); toast(isTouch ? '냥냥 무궁화 · 참가하고, 노래하는 동안만 꾹 눌러 앞으로!' : '냥냥 무궁화 · Space 참가, 노래하는 동안만 W로 앞으로 (B: 광장으로)'); }
   else if (m === 'kart') { KART.enter(); toast(isTouch ? '냥냥 카트 · 응원할 선수와 참가비를 고르고 출발!' : '냥냥 카트 · 1~5 선수 고르기, T 1착/3착 안, Space 출발 (B: 광장으로)'); }
@@ -6572,8 +6572,8 @@ const SLOT = (() => {
       [[-.3, .28], [.3, .32]].forEach(([x, y]) => { g.fillStyle = '#e03131'; g.beginPath(); g.arc(x * s, y * s, s * .26, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x * s - s * .09, y * s - s * .09, s * .07, 0, 7); g.fill(); }); }
     g.restore();
   }
-  /* 오락실 방 */
-  { const fl = new T.Mesh(new T.BoxGeometry(60, 1, 40), L(0x241a3a)); fl.position.set(SB.x, -.5, SB.z + 6); G.add(fl);
+  /* 오락실 방 (사용 안 함: 입장하면 슬롯머신만 보임) */
+  if (false) { const fl = new T.Mesh(new T.BoxGeometry(60, 1, 40), L(0x241a3a)); fl.position.set(SB.x, -.5, SB.z + 6); G.add(fl);
     for (let i = 0; i < 10; i++) { const s = new T.Mesh(new T.BoxGeometry(60, .02, 1.6), new T.MeshBasicMaterial({ color: i % 2 ? 0x34284f : 0x3d2f5e })); s.position.set(SB.x, .01, SB.z - 3 + i * 3.2); G.add(s); }
     const wall = new T.Mesh(new T.BoxGeometry(60, 16, 1), L(0x1b1330)); wall.position.set(SB.x, 8, SB.z - 2.2); G.add(wall);
     [-1, 1].forEach(sd => { for (let k = 0; k < 3; k++) { const c = new T.Group(); c.position.set(SB.x + sd * (5.4 + k * 3.4) * K, 0, SB.z - 1.2 * K); c.scale.setScalar(K); G.add(c); const col = [0x4fa8e6, 0xb18cff, 0x51cf66][k];
@@ -6643,8 +6643,8 @@ const SLOT = (() => {
   const lever = new T.Group(); lever.position.set(2.32, 4.6, .1); cab.add(lever);
   { part(.34, .7, .7, chrome, 0, 0, 0, cab).position.set(2.25, 4.6, .1); const rod = new T.Mesh(new T.CylinderGeometry(.06, .06, 2.1, 10), chrome); rod.position.set(.18, 1.05, 0); lever.add(rod);
     const ball = new T.Mesh(new T.SphereGeometry(.26, 18, 14), L(0xe03131)); ball.position.set(.18, 2.15, 0); lever.add(ball); }
-  // 냥치가 올라설 높은 의자
-  { const st = new T.Group(); st.position.set(3.1, 0, .9); cab.add(st); part(1.1, .2, 1.1, L(0xffd43b), 0, 3.3, 0, st); [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]].forEach(([x, z]) => part(.12, 3.2, .12, chrome, x, 1.6, z, st)); part(.9, .08, .9, chrome, 0, 1.3, 0, st); }
+  // 냥치가 올라설 높은 의자 (사용 안 함)
+  if (false) { const st = new T.Group(); st.position.set(3.1, 0, .9); cab.add(st); part(1.1, .2, 1.1, L(0xffd43b), 0, 3.3, 0, st); [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]].forEach(([x, z]) => part(.12, 3.2, .12, chrome, x, 1.6, z, st)); part(.9, .08, .9, chrome, 0, 1.3, 0, st); }
   // 버튼 (선반 위)
   const btnM = [0x51cf66, 0xffd43b, 0x4fa8e6].map(c => new T.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .15 }));
   const btns = btnM.map((m, i) => { const b = new T.Mesh(new T.CylinderGeometry(.2, .2, .12, 16), m); b.position.set(-1.2 + i * 1.2, 3.86, .95); cab.add(b); return b; });
@@ -6654,9 +6654,10 @@ const SLOT = (() => {
   let shT = 0; function shout(txt, col) { const e = $s('slShout'); e.textContent = txt; e.style.color = col; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(shT); shT = setTimeout(() => e.classList.remove('on'), 1300); }
   const busy = () => !!S.spin;
   function setSeat(on) {
-    if (on === S.seated) return; if (!on && S.spin) { toast('릴이 다 멈춘 뒤에 일어날 수 있어요'); return; }
+    if (on === S.seated) return; if (!on && S.spin) { toast('릴이 다 멈춘 뒤에 나갈 수 있어요'); return; }
+    if (!on) { goMode('crew'); return; }
     S.seated = on; document.body.classList.toggle('slseat', on); S.camFirst = !on ? false : S.camFirst; S.blend = 0; for (const k in keys) keys[k] = false; jx = jz = 0;
-    if (on) { blip(500, 800, .1, 'triangle', .05); msg(`레버를 당기면(🍿${BASE}부터) 릴 3개가 돌아요 · 같은 그림 3개면 배수만큼!` + (isTouch ? '' : ' · <b>E</b> 일어나기')); }
+    if (on) { blip(500, 800, .1, 'triangle', .05); msg(`레버를 당기면(🍿${BASE}부터) 릴 3개가 돌아요 · 같은 그림 3개면 배수만큼!` + (isTouch ? '' : ' · <b>B</b> 광장으로')); }
     else { S.auto = false; S.autoT = 0; Object.assign(P, { x: SB.x + .2, y: 0, z: SB.z + 2.1, vx: 0, vy: 0, vz: 0, face: 0 }); yaw = 0; pitch = .32; dist = 6; walkMsg(); }
     hud();
   }
@@ -6754,12 +6755,12 @@ const SLOT = (() => {
     if (!S.seated) walk(dt, now); else {
     shadowDisc.visible = false;
     // 냥치 (레버 옆에 서서 당김)
-    cat.visible = true; cat.position.set(SB.x + 3.1 * K, 3.4 * K, SB.z + .9 * K); cat.rotation.set(0, -Math.PI / 2 + .5, 0); hipL.rotation.x = hipR.rotation.x = 0;
+    cat.visible = false; cat.position.set(SB.x + 3.1 * K, 3.4 * K, SB.z + .9 * K); cat.rotation.set(0, -Math.PI / 2 + .5, 0); hipL.rotation.x = hipR.rotation.x = 0;
     armR.rotation.set(-2.5 + S.lever * 1.4, 0, .1); armL.rotation.set(S.win && S.win.t < 3 ? -2.8 + Math.sin(t * 12) * .3 : reach ? -1.4 + Math.sin(t * 16) * .2 : -.2, 0, 0);
     // 카메라 (세로 화면이면 뒤로 물러남)
     const asp = camera.aspect || 1.6, back = (asp < 1 ? 7.2 / asp : 9.4) * .64;
     const shakeK = S.win && S.win.s.mult >= 55 && S.win.t < 1 ? .05 : 0;
-    camP.set(SB.x + .5 + (rnd() - .5) * shakeK, 2.9 + (asp < 1 ? .5 : 0), SB.z + back); camL.set(SB.x + .45, 2.45, SB.z);
+    camP.set(SB.x + .25 + (rnd() - .5) * shakeK, 2.9 + (asp < 1 ? .5 : 0), SB.z + back); camL.set(SB.x + .25, 2.45, SB.z);
     if (S.camFirst) { camera.position.copy(camP); S.camFirst = false; } else camera.position.lerp(camP, 1 - Math.exp(-dt * 4)); camera.lookAt(camL);
     }
     sun.position.set(SB.x + 10, 30, SB.z + 30); sun.target.position.set(SB.x, 3, SB.z); stars.position.copy(camera.position);
@@ -6779,7 +6780,7 @@ const SLOT = (() => {
   $s('slInfoTb').innerHTML = SYMS.map(s => { const p = s.w / WSUM, p3 = p * p * p; return `<tr><td>${s.em}${s.em}${s.em} ${s.name}</td><td>×${s.mult}</td><td>${(p * 100).toFixed(0)}%</td><td>${p3 >= .001 ? (p3 * 100).toFixed(2) + '%' : '1/' + fmt(Math.round(1 / p3))}</td></tr>`; }).join('');
   $s('slRtp').textContent = (SYMS.reduce((a, s) => a + Math.pow(s.w / WSUM, 3) * s.mult, 0) * 100).toFixed(1) + '%';
   function enter() { G.visible = true; $s('slUI').classList.add('on'); S.camFirst = true; S.lastNow = 0; S.seated = false; S.near = false; $s('slPrompt').classList.remove('on'); document.body.classList.remove('slseat'); camera.fov = 55; camera.updateProjectionMatrix(); setSky(0, 1);
-    Object.assign(P, { x: SB.x, y: 0, z: SB.z + 9, vx: 0, vy: 0, vz: 0, face: Math.PI }); yaw = 0; pitch = .32; dist = 6; walkMsg(); hud(); drawDisp(0); for (const k in keys) keys[k] = false; }
+    Object.assign(P, { x: SB.x, y: 0, z: SB.z + 9, vx: 0, vy: 0, vz: 0, face: Math.PI }); yaw = 0; pitch = .32; dist = 6; S.seated = true; document.body.classList.add('slseat'); msg(`레버를 당기면(🍿${BASE}부터) 릴 3개가 돌아요 · 같은 그림 3개면 배수만큼!` + (isTouch ? '' : ' · <b>Space</b> 돌리기 · <b>B</b> 광장으로')); hud(); drawDisp(0); for (const k in keys) keys[k] = false; }
   function leave() { G.visible = false; $s('slUI').classList.remove('on'); document.body.classList.remove('slseat'); S.seated = false; $s('slPrompt').classList.remove('on'); body.position.y = 0; $s('slInfo').classList.remove('on'); S.auto = false; S.autoT = 0; camera.fov = 62; camera.updateProjectionMatrix(); hipL.rotation.x = hipR.rotation.x = 0; armL.rotation.set(0, 0, 0); armR.rotation.set(0, 0, 0); }
   function key(e) {
     if (!S.seated) {
@@ -6788,7 +6789,6 @@ const SLOT = (() => {
       if ((e.code === 'KeyE' || e.code === 'Enter') && S.near) { setSeat(true); return; }
       keys[e.code] = true; if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); return;
     }
-    if (e.code === 'KeyE' && !e.repeat) { setSeat(false); return; }
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (e.repeat) return; if (S.spin) quickStop(); else if (!S.autoT) spin(); return; }
     if (e.repeat) return;
     if (e.code === 'KeyB' || e.code === 'Escape') { if ($s('slInfo').classList.contains('on')) { $s('slInfo').classList.remove('on'); return; } setSeat(false); return; }
@@ -7316,6 +7316,65 @@ body.mob #miniMap{left:8px;bottom:58px;width:172px;padding:4px}.touch #miniMap{b
   })(0);
   return { go, where };
 })();
+/* 레이블하우스 채팅 (C안: 왼쪽 아래 반투명 로그 + 머리 위 말풍선 + 빠른 반응 칩 + 후원 강조) */
+const LHCHAT = (() => {
+  const st = document.createElement('style'); st.textContent = `#lhChat{display:none;position:fixed;left:14px;bottom:208px;width:340px;z-index:6;pointer-events:none;font-family:var(--df)}
+body.lhc:not(.rmedit):not(.rmbuild):not(.closet) #lhChat{display:block}
+#lhLog{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;max-height:260px;overflow:hidden;margin-bottom:6px;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+#lhLog .l{align-self:flex-start;max-width:100%;padding:3px 9px;border-radius:9px;background:rgba(27,21,48,.62);color:#fff;font-size:13px;font-weight:700;line-height:1.4;word-break:break-all;animation:lhIn .25s ease-out}
+#lhLog .l b{margin-right:5px;font-weight:900}#lhLog .l.me b{color:#4ee8a8}#lhLog .l.don{background:#ffd43b;color:#3d3000}#lhLog .l.sys{background:rgba(255,255,255,.7);color:#5b5275;font-weight:700}
+@keyframes lhIn{from{transform:translateY(6px);opacity:0}}
+#lhQk{display:flex;gap:5px;margin-bottom:6px;pointer-events:auto}#lhQk button{border:0;border-radius:12px;padding:4px 10px;background:#fff;color:#2b2140;font:800 12px var(--df);box-shadow:0 2px 0 rgba(0,0,0,.18);cursor:pointer}#lhQk button:active{transform:translateY(2px);box-shadow:none}
+#lhForm{display:flex;gap:5px;pointer-events:auto}#lhIn{flex:1;min-width:0;height:36px;border:2px solid transparent;border-radius:18px;padding:0 14px;background:rgba(255,255,255,.94);color:#2b2140;font:700 14px var(--df);outline:none}#lhIn:focus{border-color:#58cc02}
+#lhSend{height:36px;border:0;border-radius:18px;padding:0 14px;background:#58cc02;color:#fff;font:800 14px var(--df);box-shadow:0 3px 0 #46a302;cursor:pointer}#lhSend:active{transform:translateY(2px);box-shadow:none}
+body.lvTh #lhLog,body.lvTh #lhQk{display:none}
+.bub.cb{font-size:13px;border-width:2px;padding:4px 9px;max-width:190px;border-radius:12px}.bub.cb.me{background:#e6fff4;border-color:#20a26b}
+body.mob #lhChat{left:8px;right:8px;width:auto;bottom:264px}body.mob #lhLog{max-height:116px}body.mob #lhLog .l{font-size:12px}body.mob #lhQk button{font-size:11px;padding:3px 8px}`;
+  document.head.appendChild(st);
+  const el = document.createElement('div'); el.id = 'lhChat';
+  el.innerHTML = '<div id="lhLog" role="log" aria-live="polite" aria-label="레이블하우스 채팅"></div><div id="lhQk"><button type="button">👏 최고</button><button type="button">ㅋㅋㅋ</button><button type="button">❤️ 사랑해요</button><button type="button">🔥 가즈아</button></div><form id="lhForm" autocomplete="off"><input id="lhIn" maxlength="60" placeholder="채팅 · Enter" aria-label="채팅 메시지"><button id="lhSend" type="submit">전송</button></form>';
+  document.body.appendChild(el);
+  const log = el.querySelector('#lhLog'), inp = el.querySelector('#lhIn');
+  const BAD = /(시발|씨발|씨빨|ㅅㅂ|병신|ㅂㅅ|개새|좆|존나|fuck|shit)/gi, clean = t => t.replace(BAD, m => '●'.repeat(Math.min(3, m.length)));
+  function line(name, txt, cls) { const d = document.createElement('div'); d.className = 'l' + (cls ? ' ' + cls : ''); if (name) { const b = document.createElement('b'); b.textContent = name; d.appendChild(b); } d.appendChild(document.createTextNode(txt)); log.appendChild(d); while (log.children.length > 30) log.firstElementChild.remove(); }
+  /* 말풍선 */
+  const bubs = [];
+  function bubble(getPos, txt, me) { let b = bubs.find(x => x.getPos === getPos); if (!b) { const e = document.createElement('div'); e.className = 'bub cb' + (me ? ' me' : ''); $('bubbles').appendChild(e); b = { e, getPos, t: 0 }; bubs.push(b); } b.e.textContent = txt; b.t = 5; }
+  const meP = () => tmpV.set(P.x, (P.y || 0) + 2.35, P.z), tmpV = new T.Vector3();
+  const npcP = crowd.map(c => () => tmpV.set(c.root.position.x, c.root.position.y + 1.95, c.root.position.z));
+  /* 보내기 */
+  let lastT = 0, hist = [];
+  function send(raw) { let t = (raw || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!t) return false; const now = performance.now();
+    if (now - lastT < 1200) { toast('채팅은 천천히 보내 주세요'); return false; }
+    hist = hist.filter(h => now - h.t < 10000); if (hist.filter(h => h.s === t).length >= 2) { toast('같은 말을 너무 자주 보냈어요'); return false; }
+    lastT = now; hist.push({ s: t, t: now }); t = clean(t); line(ME, t, 'me'); bubble(meP, t, true); blip(760, 900, .05, 'triangle', .03);
+    if (rnd() < .45) setTimeout(() => npcReply(t), 1200 + rnd() * 1800); return true; }
+  el.querySelector('#lhForm').addEventListener('submit', e => { e.preventDefault(); if (send(inp.value)) inp.value = ''; inp.focus(); });
+  el.querySelectorAll('#lhQk button').forEach(b => b.addEventListener('click', () => send(b.textContent)));
+  inp.addEventListener('focus', () => { for (const k in keys) keys[k] = false; jx = jz = 0; moveTarget = null; });
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { inp.blur(); canvas.focus(); } });
+  el.addEventListener('pointerdown', e => e.stopPropagation());
+  addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || !document.body.classList.contains('lhc') || panelCr) return; const tg = e.target; if (tg && /INPUT|TEXTAREA|SELECT|BUTTON/.test(tg.tagName)) return;
+    if (document.querySelector('.modal.on,#shop.on,#mDim.on')) return; e.preventDefault(); inp.focus(); }, true);
+  /* 서버 없는 목업: 관객 캐릭터들이 가끔 채팅 */
+  const LINES = () => { const c = crews.length ? crews[(rnd() * crews.length) | 0].name : '크루'; return [`${c} 무대 기다렸어요!`, '오늘 분위기 최고 👏', 'ㅋㅋㅋㅋ', `${curLabel.name} 화이팅!`, '응원봉 흔들어요 🔦', '처음 왔어요 반가워요~', `${c} 노래 한 곡만요!`, '후원 순위 치열하네요', '❤️❤️❤️', '여기 자리 좋다', '오늘 몇 시까지 해요?']; };
+  function npcSay(t, i) { i = i == null ? (rnd() * crowd.length) | 0 : i; const c = crowd[i]; if (!c || !c.root.visible) return; line(c.name, t); bubble(npcP[i], t); }
+  function npcReply(t) { if (!on) return; npcSay(/ㅋ/.test(t) ? 'ㅋㅋㅋ 공감' : /사랑|❤/.test(t) ? '저도요 ❤️' : /안녕|반가/.test(t) ? `${ME}님 반가워요!` : pick(['맞아요!', `${ME}님 ㅎㅇ`, '인정 👍', '오 좋아요'])); }
+  function don(donor, amt, cr, msg) { if (!on) return; line('🍿 ' + donor, `${cr.name}에게 ${fmt(amt)}캐시 후원!` + (msg ? ` “${clean(String(msg)).slice(0, 30)}”` : ''), 'don'); }
+  let on = false, npcT = 3, lbShown = null;
+  (function loop(now) { requestAnimationFrame(loop); const want = mode === 'crew' && crScene === 'house' && !fading;
+    if (want !== on) { on = want; document.body.classList.toggle('lhc', on); if (!on) { inp.blur(); bubs.forEach(b => { b.t = 0; b.e.style.display = 'none'; }); } }
+    if (!on) { lbShown = null; return; }
+    if (lbShown !== curLabel) { lbShown = curLabel; log.textContent = ''; line('', `💬 ${curLabel.name} 하우스 채팅에 들어왔어요 · Enter로 채팅`, 'sys'); npcT = 2.5; }
+    const dt = Math.min(.1, (now - (loop.t || now)) / 1000); loop.t = now;
+    if ((npcT -= dt) <= 0) { npcT = 4 + rnd() * 6; if (!(edOpenRoom())) npcSay(pick(LINES())); }
+    for (const b of bubs) { if (b.t <= 0) continue; b.t -= dt; const v = b.getPos().project(camera);
+      if (b.t > 0 && v.z < 1 && v.z > -1) { b.e.style.display = 'block'; b.e.style.left = ((v.x * .5 + .5) * innerWidth) + 'px'; b.e.style.top = ((-v.y * .5 + .5) * innerHeight) + 'px'; b.e.style.opacity = Math.min(1, b.t * 2); } else b.e.style.display = 'none'; }
+  })(0);
+  const edOpenRoom = () => document.body.classList.contains('rmedit') || document.body.classList.contains('rmbuild');
+  return { send, don, npcSay };
+})();
+window.__LHC = LHCHAT;
 /* 워프 허브 (B안): 광장 가운데 원형 허브의 네 발판에서 각 존으로 질주 워프. 전광판은 허브 위 공중에 떠 있음
    발판에 서서 잠깐 기다리거나 E(모바일은 버튼)를 누르면: 준비 → 질주(잔상·집중선) → 소용돌이로 빨려듦 → 존 입구에서 튀어나와 멈춤
    각 존 입구에는 광장으로 돌아오는 귀환 발판이 있어요. 워프 중 화면을 누르면 바로 도착해요. */
