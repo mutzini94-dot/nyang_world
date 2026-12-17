@@ -4038,8 +4038,8 @@ const CUSTOM = (() => {
     const hl = new T.HemisphereLight(0xffffff, 0x4a4470, .45); studio.add(hl); }
   const hid = [];
   function studioOn() {
-    studio.visible = true; studio.position.set(cat.position.x, cat.position.y, cat.position.z);
-    hid.length = 0; scene.children.forEach(o => { if (o === cat || o === studio || (typeof PET !== 'undefined' && o === PET.g) || o.isLight || !o.visible || fx.some(f => f.obj === o)) return; o.visible = false; hid.push(o); });
+    studio.visible = true; studio.position.set(cat.position.x, P.y, cat.position.z); /* 탈것을 타면 캐릭터가 떠 있으므로 받침은 땅 높이에 */
+    hid.length = 0; scene.children.forEach(o => { if (o === cat || o === studio || (typeof PET !== 'undefined' && o === PET.g) || (window.__RIDE && o === window.__RIDE.g) || o.isLight || !o.visible || fx.some(f => f.obj === o)) return; o.visible = false; hid.push(o); });
     hid.bg = scene.background; hid.fog = scene.fog; scene.background = stBg; scene.fog = null;
   }
   function studioOff() { hid.forEach(o => o.visible = true); hid.length = 0; scene.background = hid.bg; scene.fog = hid.fog; studio.visible = false; }
@@ -4050,7 +4050,7 @@ const CUSTOM = (() => {
   function renderCloset(s, c) {
     {
       if (!drag && autoRot) rotT += .006; showA += (rotT - showA) * .16; P.hurtT = Math.max(P.hurtT, .7); cat.visible = true;
-      const face = P.face + showA; cat.rotation.y = face;
+      const face = P.face + showA; cat.rotation.y = face; if (window.__RIDE) window.__RIDE.face(face);
       const p = cat.position, cd = innerWidth <= 700 ? 7.4 : 5.4; camera.position.set(p.x + Math.sin(P.face) * cd, p.y + 1.9, p.z + Math.cos(P.face) * cd); camera.lookAt(p.x, p.y + 1.35, p.z);
       if (Math.abs(camera.fov - 50) > .1) { camera.fov = 50; camera.updateProjectionMatrix(); }
     }
@@ -6830,19 +6830,22 @@ const ROUL = (() => {
   const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18]), LUCK_AT = 5, CHIPS = [100, 500, 1000], NEO = 0x2ee6ff;
   const colOf = n => n === 0 ? 'g' : RED.has(n) ? 'r' : 'b', HEX = { g: '#1fbf5a', r: '#d8344a', b: '#141a22' };
   const S = { lose: 0, lucky: false, st: 'bet', bets: {}, hist: [], last: null, chip: 1, t: 0, res: null, k: 0, streak: 0, best: 0, w: 0, camFirst: true, lastNow: 0, stack: [] };
+  const PROF = [[5.0, .5], [5.3, .57], [5.75, .72], [6.05, .84], [6.18, 1.0], [6.32, 1.06]], DIA = Array.from({ length: 8 }, (_, i) => i / 8 * Math.PI * 2 + .2);
+  const hs = r => { if (r <= 5.0) return .53; for (let i = 1; i < PROF.length; i++) { const [r1, y1] = PROF[i], [r0, y0] = PROF[i - 1]; if (r <= r1) return y0 + (y1 - y0) * (r - r0) / (r1 - r0); } return 1.06; };
   const G = new T.Group(); G.visible = false; scene.add(G);
   const nb = (c, op = 1, add) => new T.MeshBasicMaterial({ color: c, transparent: op < 1 || add, opacity: op, blending: add ? T.AdditiveBlending : T.NormalBlending, depthWrite: !add });
   /* 바닥 · 홀로그램 그릇 */
   { const fl = new T.Mesh(new T.CircleGeometry(40, 64), nb(0x050d14)); fl.rotation.x = -Math.PI / 2; fl.position.set(RB.x, -.02, RB.z); G.add(fl);
     const gh = new T.GridHelper(80, 40, NEO, NEO); gh.material.transparent = true; gh.material.opacity = .08; gh.position.set(RB.x, 0, RB.z); G.add(gh);
     const base = new T.Mesh(new T.CylinderGeometry(6.4, 6.8, .5, 64), nb(0x08202c)); base.position.set(RB.x, .25, RB.z); G.add(base);
-    const track = new T.Mesh(new T.RingGeometry(5.0, 6.15, 96), nb(0x0b2a38)); track.rotation.x = -Math.PI / 2; track.position.set(RB.x, .52, RB.z); G.add(track);
+    /* 비스듬한 그릇 벽 (공이 도는 트랙 → 경사면 → 회전판) */
+    const bowl = new T.Mesh(new T.LatheGeometry(PROF.map(([r, y]) => new T.Vector2(r, y)), 120), new T.MeshLambertMaterial({ color: 0x0d3242, side: T.DoubleSide })); bowl.position.set(RB.x, 0, RB.z); G.add(bowl);
     const ring = (r, y, op) => { const pts = Array.from({ length: 129 }, (_, i) => { const a = i / 128 * Math.PI * 2; return new T.Vector3(RB.x + Math.cos(a) * r, y, RB.z + Math.sin(a) * r); });
       const l = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: NEO, transparent: true, opacity: op })); G.add(l); return l; };
-    ring(6.2, .55, .9); ring(5.0, .54, .6); ring(7.4, 1.9, .35); ring(7.4, .1, .35); ring(7.9, 1.2, .18);
+    ring(6.32, 1.06, .95); ring(5.02, .53, .6); ring(5.9, .83, .22); ring(5.45, .66, .14); ring(7.4, 1.9, .35); ring(7.4, .1, .35); ring(7.9, 1.2, .18);
     const vs = []; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; vs.push(new T.Vector3(RB.x + Math.cos(a) * 7.4, .1, RB.z + Math.sin(a) * 7.4), new T.Vector3(RB.x + Math.cos(a) * 7.4, 1.9, RB.z + Math.sin(a) * 7.4)); }
     G.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(vs), new T.LineBasicMaterial({ color: NEO, transparent: true, opacity: .16 })));
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + .2, d = new T.Mesh(new T.OctahedronGeometry(.16), nb(0xffffff, .9)); d.position.set(RB.x + Math.cos(a) * 6.15, .62, RB.z + Math.sin(a) * 6.15); G.add(d); }
+    DIA.forEach(a => { const d = new T.Mesh(new T.OctahedronGeometry(.2), new T.MeshPhongMaterial({ color: 0xe8fbff, shininess: 100, specular: 0xffffff, emissive: 0x2a5a66 })); d.scale.set(.7, .55, 1.5); d.position.set(RB.x + Math.sin(a) * 5.45, hs(5.45) + .1, RB.z - Math.cos(a) * 5.45); d.rotation.y = Math.PI - a; G.add(d); });
     const gl = glow(NEO, 16, glowTex, true, .12); gl.position.set(RB.x, .3, RB.z); G.add(gl); }
   /* 휠 (그림 한 장으로) */
   const wc = document.createElement('canvas'); wc.width = wc.height = 1024; const wx = wc.getContext('2d'), wTex = new T.CanvasTexture(wc); wTex.anisotropy = 8;
@@ -6859,15 +6862,22 @@ const ROUL = (() => {
   const wheel = new T.Group(); wheel.position.set(RB.x, .5, RB.z); G.add(wheel);
   { const d = new T.Mesh(new T.CircleGeometry(5, 96), new T.MeshBasicMaterial({ map: wTex })); d.rotation.x = -Math.PI / 2; d.position.y = .03; wheel.add(d);
     const hub = new T.Mesh(new T.CylinderGeometry(.35, .5, .9, 24), nb(0xd9f9ff)); hub.position.y = .45; wheel.add(hub);
-    [0, Math.PI / 2].forEach(r => { const b = new T.Mesh(new T.BoxGeometry(1.8, .08, .08), nb(0xd9f9ff)); b.position.y = .85; b.rotation.y = r; wheel.add(b); }); }
+    [0, Math.PI / 2].forEach(r => { const b = new T.Mesh(new T.BoxGeometry(1.8, .08, .08), nb(0xd9f9ff)); b.position.y = .85; b.rotation.y = r; wheel.add(b); });
+    /* 칸막이 · 칸 테두리 (공이 넘나드는 턱) */
+    const fm = new T.MeshPhongMaterial({ color: 0xcff8ff, shininess: 90, specular: 0xffffff, emissive: 0x1d5866 });
+    for (let i = 0; i < NP; i++) { const a = i * AA + AA / 2, f = new T.Mesh(new T.BoxGeometry(.06, .16, 1.22), fm); f.position.set(Math.sin(a) * 4.0, .1, -Math.cos(a) * 4.0); f.rotation.y = Math.PI - a; wheel.add(f); }
+    [[4.62, .07], [3.4, .05]].forEach(([r, t]) => { const tr = new T.Mesh(new T.TorusGeometry(r, t, 8, 96), fm); tr.rotation.x = Math.PI / 2; tr.position.y = .08; wheel.add(tr); }); }
   const hiM = new T.LineBasicMaterial({ color: 0xffe14d, transparent: true, opacity: 1 }); let hiL = null;
   function highlight(k) { if (hiL) { wheel.remove(hiL); hiL.geometry.dispose(); hiL = null; } if (k == null) return; const ph = k * AA, pts = [], R0 = 3.42, R1 = 4.59;
     for (let s = 0; s <= 8; s++) { const a = ph - AA / 2 + AA * s / 8; pts.push(new T.Vector3(Math.sin(a) * R1, .06, -Math.cos(a) * R1)); }
     for (let s = 8; s >= 0; s--) { const a = ph - AA / 2 + AA * s / 8; pts.push(new T.Vector3(Math.sin(a) * R0, .06, -Math.cos(a) * R0)); }
     pts.push(pts[0].clone()); hiL = new T.Line(new T.BufferGeometry().setFromPoints(pts), hiM); wheel.add(hiL); }
-  const ball = new T.Mesh(new T.SphereGeometry(.2, 18, 14), nb(0xffffff)); G.add(ball); const bGl = glow(0xffffff, 1.3, glowTex, true, .6); ball.add(bGl);
+  const ball = new T.Mesh(new T.SphereGeometry(.2, 24, 18), new T.MeshPhongMaterial({ color: 0xffffff, shininess: 140, specular: 0xffffff, emissive: 0x3a3a3a })); G.add(ball); const bGl = glow(0xffffff, 1.1, glowTex, true, .45); ball.add(bGl);
+  { const sp = new T.Mesh(new T.BoxGeometry(.03, .03, .41), nb(0x9ab0bc)); ball.add(sp); }
+  const bSh = new T.Mesh(new T.CircleGeometry(.22, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .4, depthWrite: false })); bSh.rotation.x = -Math.PI / 2; G.add(bSh);
+  const ghosts = Array.from({ length: 7 }, (_, i) => { const m = new T.Mesh(new T.SphereGeometry(.18 - i * .015, 12, 10), nb(0xffffff, .3 - i * .04, true)); m.visible = false; G.add(m); return m; }), past = [];
   const ringFx = new T.Mesh(new T.TorusGeometry(.42, .05, 8, 32), nb(0x2dff9a, .9, true)); ringFx.rotation.x = Math.PI / 2; ringFx.visible = false; G.add(ringFx);
-  const ballAt = (beta, r, y) => ball.position.set(RB.x + Math.sin(beta) * r, y, RB.z - Math.cos(beta) * r);
+  const ballAt = (beta, r, yb = 0) => { const y = hs(r) + .2 + yb; ball.position.set(RB.x + Math.sin(beta) * r, y, RB.z - Math.cos(beta) * r); bSh.position.set(ball.position.x, hs(r) + .015, ball.position.z); bSh.scale.setScalar(1 - Math.min(.6, yb)); bSh.material.opacity = .4 * (1 - Math.min(.8, yb * 1.5)); };
   /* UI */
   const st_ = document.createElement('style'); st_.textContent = `#ruUI{display:none;font-family:var(--df)}#ruUI.on{display:block}
 #ruUI .rt{position:fixed;top:14px;right:14px;z-index:6;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-radius:16px;background:rgba(6,20,30,.88);border:2px solid rgba(46,230,255,.45);color:#bff6ff;font-size:14px;font-weight:800}
@@ -6884,7 +6894,7 @@ const ROUL = (() => {
 #ruGrid button{position:relative;border:1px solid rgba(46,230,255,.35);border-radius:6px;font:800 14px var(--df);color:#fff;cursor:pointer;padding:0;min-width:0}#ruGrid button:hover{filter:brightness(1.25)}#ruGrid button.r{background:#c42e43}#ruGrid button.b{background:#151b24}#ruGrid button.g{background:#18a14b}#ruGrid button.o{background:#0d2c3a;font-size:13px}
 #ruGrid button.win{outline:3px solid #ffe14d;z-index:1}#ruGrid button em{position:absolute;right:-4px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ffd43b;color:#3d2a00;font:900 10px/18px var(--df);font-style:normal;box-shadow:0 1px 0 rgba(0,0,0,.4);pointer-events:none}
 #ruCtl{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}#ruCtl button{border:0;border-radius:12px;min-height:40px;padding:0 12px;font:800 14px var(--df);cursor:pointer;background:rgba(46,230,255,.14);color:#dffbff}
-#ruCtl .ch{width:52px;border-radius:20px;background:#22303c;color:#ffd43b;border:2px dashed rgba(255,212,59,.5)}#ruCtl .ch.on{background:#ffd43b;color:#3d2a00;border-style:solid;border-color:#fff}
+#ruCtl #ruFast.on{background:#ffd43b;color:#3d2a00}#ruCtl .ch{width:52px;border-radius:20px;background:#22303c;color:#ffd43b;border:2px dashed rgba(255,212,59,.5)}#ruCtl .ch.on{background:#ffd43b;color:#3d2a00;border-style:solid;border-color:#fff}
 #ruCtl .tot{margin-left:auto;font-size:14px;font-weight:800;color:#bff6ff}#ruCtl #ruSpin{background:#2ee6ff;color:#032430;box-shadow:0 4px 0 #1497ad;min-width:118px}#ruCtl #ruSpin:active{transform:translateY(3px);box-shadow:none}#ruCtl #ruSpin:disabled{opacity:.5}
 #ruCtl small{display:block;font-size:10px;opacity:.75}
 #ruInfo{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(420px,calc(100% - 24px));padding:18px;border-radius:18px;background:#fff;color:#2b2140}#ruInfo.on{display:block}#ruInfo h3{margin:0 0 8px;font:400 22px Jua,sans-serif}#ruInfo table{width:100%;border-collapse:collapse;font-size:14px}#ruInfo td,#ruInfo th{padding:6px 4px;border-bottom:1px solid #eee;text-align:left}#ruInfo p{font-size:12px;color:#777;margin:8px 0 0}#ruInfo .x{position:absolute;right:12px;top:12px;border:0;background:#eee;border-radius:10px;width:30px;height:30px;cursor:pointer}
@@ -6896,11 +6906,13 @@ body.roul #modeBtn,body.roul #pop,body.roul #hpc,body.roul #wpn,body.roul #help,
 <div id="ruHist" aria-label="최근 결과"></div><div id="ruStreak"></div><div id="ruRes" role="status" aria-live="polite"><div class="n"></div><div class="m"></div></div>
 <div id="ruBoard"><p style="margin:0 2px 8px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span id="ruMsg" style="margin:0"></span><span id="ruLuck"></span></p><div id="ruGrid"></div><div id="ruCtl"><button type="button" class="ch" data-i="0">100</button><button type="button" class="ch" data-i="1">500</button><button type="button" class="ch" data-i="2">1천</button>
 <button type="button" id="ruUndo" title="되돌리기 (Z)">↩<small>Z</small></button><button type="button" id="ruRep" title="같은 베팅 (R)">🔁<small>R</small></button><button type="button" id="ruClr" title="모두 지우기 (C)">🗑<small>C</small></button>
-<span class="tot">베팅 🍿<b id="ruTot">0</b></span><button type="button" id="ruSpin">🎡 돌리기<small>Space</small></button></div></div>
+<button type="button" id="ruFast" title="빠르게 보기 (F) · 도는 중 화면을 누르면 건너뛰기">⏩<small>F</small></button><span class="tot">베팅 🍿<b id="ruTot">0</b></span><button type="button" id="ruSpin">🎡 돌리기<small>Space</small></button></div></div>
 <div id="ruInfo" role="dialog" aria-labelledby="ruInfoT"><button type="button" class="x" aria-label="닫기">✕</button><h3 id="ruInfoT">ⓘ 배당표 (18칸 미니 룰렛)</h3><table><tr><th>베팅</th><th>받는 강냉이</th><th>확률</th></tr>
 <tr><td>숫자 하나 (1~18)</td><td>×17</td><td>5.6%</td></tr><tr><td>🔴 빨강 / ⚫ 검정</td><td>×2</td><td>50%</td></tr><tr><td>홀 / 짝</td><td>×2</td><td>50%</td></tr><tr><td>1–9 / 10–18</td><td>×2</td><td>50%</td></tr><tr><td>1–6 · 7–12 · 13–18</td><td>×3</td><td>33.3%</td></tr></table>
 <p>🍀 럭키 찬스: 5판 연속으로 못 맞히면 다음 한 판은 당첨금이 2배예요 · 무료 강냉이로만 즐기는 게임이에요</p></div>`;
   document.body.appendChild(ui);
+  $('ruBoard').appendChild($('ruRes')); /* 결과는 베팅판 바로 위에 (공이 보이는 위쪽을 가리지 않게) */
+  { const x = document.createElement('style'); x.textContent = '#ruRes{position:absolute!important;top:auto!important;bottom:calc(100% + 12px);left:50%;transform:translate(-50%,0) scale(.9)!important;white-space:nowrap}#ruRes.on{transform:translate(-50%,0) scale(1)!important}'; document.head.appendChild(x); }
   const grid = $('ruGrid'), cells = {};
   const addCell = (key, label, cls, style) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; if (style) b.style.cssText = style; b.dataset.k = key; b.setAttribute('aria-label', label + ' 베팅'); grid.appendChild(b); cells[key] = b; b.addEventListener('click', () => place(key)); };
   for (let row = 0; row < 3; row++) for (let c = 0; c < 6; c++) { const n = c * 3 + (3 - row); addCell('n' + n, String(n), colOf(n), `grid-row:${row + 1};grid-column:${c + 1}`); }
@@ -6923,13 +6935,16 @@ body.roul #modeBtn,body.roul #pop,body.roul #hpc,body.roul #wpn,body.roul #help,
       case 'd1': return n <= 6 ? 3 : 0; case 'd2': return n >= 7 && n <= 12 ? 3 : 0; case 'd3': return n >= 13 ? 3 : 0; } return 0; }
   function luckUI() { const e = $('ruLuck'); if (!e) return; e.classList.toggle('on', S.lucky); e.textContent = S.lucky ? '🍀 럭키 찬스! 이번 판 당첨금 2배' : `🍀 럭키 찬스까지 ${LUCK_AT - S.lose}판`; }
   /* 스핀 */
-  const T1 = 2.6, T2 = 4.3, WV = .55; let beta0 = 0, D = 0, bTarget = 0, tw0 = 0;
+  /* 움직임 일정(게임 시간 초): 트랙 질주 → 경사 하강 → 다이아몬드 튕김 → 칸 덜컹임 → 정착. 결과는 먼저 정하고 공이 그 칸에 들어가도록 길을 맞춤(확률은 그대로) */
+  const T1 = 2.4, T2 = 3.4, T3 = 4.3, T4 = 5.9, WV = .9, WK = 1.6, WTAU = 2.4, PW = 2.2; let D = 0, tw0 = 0, lead = 0;
+  try { S.fast = localStorage.getItem('nyang-roul-fast') === '1'; } catch (e) {}
+  const Wint = t => WV * t + WK * WTAU * (1 - Math.exp(-t / WTAU)), pw = t => S.k * AA - (tw0 + Wint(t));
   function spin() { if (S.st !== 'bet') return; const tot = total(); if (!tot) { msg('먼저 베팅판의 칸을 눌러 칩을 올려 주세요'); blip(260, 200, .1, 'square', .03); return; }
     if (!FUN.spend(tot)) { toast('강냉이가 부족해요'); return; }
     S.last = Object.assign({}, S.bets); S.spinLucky = S.lucky; S.k = (Math.random() * NP) | 0; S.res = ORD[S.k]; S.st = 'spin'; S.t = 0; highlight(null); ringFx.visible = false;
     Object.values(cells).forEach(b => b.classList.remove('win')); $('ruRes').classList.remove('on', 'win');
-    tw0 = S.w; bTarget = S.k * AA - (tw0 + WV * T2); D = Math.PI * 2 * 4; beta0 = bTarget + D;
-    msg('공이 굴러가요… 행운을 빌어요!'); blip(300, 600, .3, 'sawtooth', .04); hud(); }
+    tw0 = S.w; S.hop = 1 + ((Math.random() * 3) | 0); D = (S.hop + 1) * AA / Math.pow(1 - T3 / T4, PW); /* 칸 덜컹임이 칸 가운데(높이 0)에서 시작하도록 */ S.ph = -1; S.ck = -1; S.rollT = 0; past.length = 0;
+    msg('공이 굴러가요… 행운을 빌어요!' + (S.fast ? '' : ' · 화면을 누르면 건너뛰어요')); blip(300, 600, .3, 'sawtooth', .04); setTimeout(() => blip(900, 1400, .08, 'square', .03), 160); hud(); }
   function settle() { const n = S.res, lk = S.spinLucky; let won = 0; Object.entries(S.bets).forEach(([k, v]) => { won += v * payMul(k, n); }); if (lk) won *= 2; if (won) FUN.addKern(won);
     if (won) S.lose = 0; else S.lose++; if (lk) { S.lucky = false; S.lose = 0; } if (S.lose >= LUCK_AT) S.lucky = true;
     S.hist.unshift(n); S.hist = S.hist.slice(0, 10); const h = $('ruHist'); h.textContent = ''; S.hist.forEach(x => { const i = document.createElement('i'); i.className = colOf(x); i.textContent = x; h.appendChild(i); });
@@ -6944,34 +6959,54 @@ body.roul #modeBtn,body.roul #pop,body.roul #hpc,body.roul #wpn,body.roul #help,
   function nextRound() { S.st = 'bet'; S.bets = {}; S.stack = []; $('ruRes').classList.remove('on'); msg(S.lucky ? '🍀 이번 판은 럭키 찬스예요 · 맞히면 당첨금 2배!' : '칸을 눌러 칩을 올려요 · 여러 곳에 걸 수 있어요'); luckUI(); hud(); }
   /* 매 프레임 */
   const camP = new T.Vector3(), camL = new T.Vector3();
-  function update(dt0, now) { const dt = S.lastNow ? Math.min(.1, (now - S.lastNow) / 1000) : dt0; S.lastNow = now;
-    S.w += WV * dt; wheel.rotation.y = S.w; /* 휠 로컬 각 φ의 월드 각 = φ - w */
-    if (S.st === 'spin') { S.t += dt; const t = Math.min(S.t, T2), u = t / T2, beta = bTarget + D * Math.pow(1 - u, 2.4);
-      let r = 5.55, y = .66; if (t > T1) { const v = (t - T1) / (T2 - T1); r = 5.55 - (5.55 - 4.0) * (1 - Math.pow(1 - v, 2)); y = .66 - .08 * v + Math.abs(Math.sin(v * Math.PI * 4)) * .3 * (1 - v); if (!S.bounce || v - S.bounce > .12) { S.bounce = v; blip(1400 - v * 600, 1200, .03, 'square', .03); } }
-      ballAt(beta, r, y); if (S.t >= T2 + .25) { S.bounce = 0; settle(); } }
-    else if (S.st === 'result' || (S.st === 'bet' && S.res != null)) { ballAt(S.k * AA - S.w, 4.0, .6); if (S.st === 'result' && (S.t += dt) > 2.8) nextRound(); }
-    else ballAt(-S.w * 1.6 + 1, 5.55, .66);
+  function update(dt0, now) { const rdt = S.lastNow ? Math.min(.1, (now - S.lastNow) / 1000) : dt0; S.lastNow = now;
+    const smo = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), slowK = S.st === 'spin' && !S.fast ? smo((S.t - (T3 - .6)) / .6) * (1 - smo((S.t - T4) / .5)) : 0, dt = rdt * (S.st === 'spin' ? (S.fast ? 2.4 : 1 - .5 * slowK) : 1);
+    if (S.st === 'spin') { S.t += dt; S.w = tw0 + Wint(Math.min(S.t, 30)); } else S.w += WV * dt; wheel.rotation.y = S.w; /* 휠 로컬 각 φ의 월드 각 = φ - w */
+    let showTrail = false;
+    if (S.st === 'spin') { const t = Math.min(S.t, T4), u = t / T4;
+      /* 공의 각 = 목표 칸의 월드 각 + 남은 거리(휠 기준). 남은 거리를 부드럽게 0으로 줄여서 속도가 끊기지 않게 함 */
+      const R = D * Math.pow(1 - u, PW), Rd = D * PW / T4 * Math.pow(1 - u, PW - 1), wvNow = WV + WK * Math.exp(-t / WTAU), om = Math.abs(Rd - wvNow), beta = pw(S.t) - R, q = R / AA;
+      const smo2 = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); let r, yb = 0;
+      if (t < T1) r = 5.86;
+      else if (t < T2) r = 5.86 - .8 * smo2((t - T1) / (T2 - T1));
+      else if (t < T3) { const v = (t - T2) / (T3 - T2), ph = Math.floor(v * 3); r = 5.06 - .56 * smo2(v); yb = Math.abs(Math.sin(v * Math.PI * 3)) * .46 * Math.pow(1 - v, 1.3);
+        if (ph !== S.ph) { S.ph = ph; blip(2000 - ph * 200, 1500, .045, 'square', .05); } }
+      else { const v = (t - T3) / (T4 - T3); r = 4.5 - .5 * smo2(v); /* 칸막이 위에서 가장 높고 칸 가운데에 닿는 연속 포물선 */
+        const amp = .4 * Math.min(1, q / (S.hop + 1)) * Math.pow(1 - v, .8); yb = amp * Math.pow(Math.abs(Math.sin(Math.PI * q)), .85);
+        const ck = Math.floor(q + .5); if (ck !== S.ck) { if (S.ck !== -1) blip(1500 - ck * 60, 1200, .03, 'square', .045); S.ck = ck; } }
+      ballAt(beta, r, yb); ball.rotation.z -= om * dt * 3; showTrail = t < T2 + .3;
+      if (t < T2 && (S.rollT -= dt) <= 0) { S.rollT = Math.max(.045, .5 / Math.max(.6, om)); blip(70 + om * 22, 60 + om * 18, .05, 'triangle', .014); }
+      if (S.t >= T4) { if (!S.clunk) { S.clunk = true; blip(240, 140, .14, 'triangle', .08); } if (S.t >= T4 + .35) { S.clunk = false; settle(); } } }
+    else if (S.st === 'result' || (S.st === 'bet' && S.res != null)) { ballAt(S.k * AA - S.w, 4.0, 0); if (S.st === 'result' && (S.t += dt) > 2.8) nextRound(); }
+    else ballAt(-S.w, 4.0, 0);
+    past.unshift(ball.position.clone()); if (past.length > 14) past.pop(); ghosts.forEach((g_, i) => { const p_ = past[i * 2 + 2]; g_.visible = showTrail && !!p_; if (p_) g_.position.copy(p_); });
     if (ringFx.visible) { ringFx.position.copy(ball.position); ringFx.position.y = .62; ringFx.scale.setScalar(1 + Math.sin(now / 120) * .15); }
     if (hiL) hiM.opacity = .6 + Math.sin(now / 100) * .4;
-    const asp = camera.aspect || 1.6, port = asp < 1, zoom = S.st === 'spin' && S.t > T1 ? (S.t - T1) / (T2 - T1) : S.st === 'result' ? 1 : 0;
-    const back = (port ? 15 : 11.5) - zoom * (port ? 1.5 : .8), hgt = (port ? 21 : 20) - zoom * (port ? 2 : 1.2);
-    camP.set(RB.x, hgt, RB.z + back); camL.set(RB.x, 0, RB.z + (port ? 4.6 : 4.3));
-    if (S.camFirst) { camera.position.copy(camP); S.camFirst = false; } else camera.position.lerp(camP, 1 - Math.exp(-dt * 3)); camera.lookAt(camL);
+    /* 카메라: 전체 → 공 따라 다가가기 → 덜컹일 때 클로즈업(슬로모션) → 결과 때 물러나기 */
+    const asp = camera.aspect || 1.6, port = asp < 1, sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    let f = 0; if (!S.fast) { if (S.st === 'spin') { const t = S.t; f = t < T1 ? 0 : t < T2 ? .35 * sm((t - T1) / (T2 - T1)) : t < T3 ? .35 + .65 * sm((t - T2) / (T3 - T2)) : 1; } else if (S.st === 'result') f = 1 - sm((S.t - .6) / 1.3); }
+    camP.set(RB.x, port ? 21 : 20, RB.z + (port ? 15 : 11.5)); camL.set(RB.x, 0, RB.z + (port ? 4.6 : 4.3));
+    if (f > 0) { const b = ball.position, bx_ = b.x * .6 + RB.x * .4, bz_ = b.z * .6 + RB.z * .4; camP.lerp(tmp.set(bx_, b.y + (port ? 13 : 9.5), bz_ + (port ? 11 : 9)), f); camL.lerp(tmp.set(bx_, b.y, bz_ + (port ? 3.8 : 3.4)), f); }
+    if (S.camFirst) { camera.position.copy(camP); S.cl = camL.clone(); S.camFirst = false; } else { const k = 1 - Math.exp(-rdt * 4); camera.position.lerp(camP, k); S.cl.lerp(camL, k); } camera.lookAt(S.cl);
     sun.position.set(RB.x + 10, 30, RB.z + 30); sun.target.position.set(RB.x, 0, RB.z); stars.position.copy(camera.position);
-    if ((S.hudT = (S.hudT || 0) - dt) <= 0) { S.hudT = .3; setTxt('ruKern', fmt(FUN.getKern())); }
+    if ((S.hudT = (S.hudT || 0) - rdt) <= 0) { S.hudT = .3; setTxt('ruKern', fmt(FUN.getKern())); }
     for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t -= dt; s.v.y -= 14 * dt; s.s.position.addScaledVector(s.v, dt); if (s.t <= 0) { scene.remove(s.s); sparks.splice(i, 1); } }
     if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
     renderer.render(scene, camera); }
   /* 버튼 · 키 */
   document.querySelectorAll('#ruCtl .ch').forEach(b => b.addEventListener('click', () => { S.chip = +b.dataset.i; hud(); }));
+  function setFast(v) { S.fast = v; $('ruFast').classList.toggle('on', v); try { localStorage.setItem('nyang-roul-fast', v ? '1' : '0'); } catch (e) {} }
+  function skip() { if (S.st !== 'spin' || S.t >= T4) return; S.t = T4; S.w = tw0 + Wint(T4); }
+  $('ruFast').addEventListener('click', () => setFast(!S.fast)); setFast(!!S.fast);
+  canvas.addEventListener('pointerdown', () => { if (mode === 'roul') skip(); });
   $('ruUndo').addEventListener('click', undo); $('ruRep').addEventListener('click', repeat); $('ruClr').addEventListener('click', clear); $('ruSpin').addEventListener('click', spin);
   $('ruHome').addEventListener('click', () => { if (S.st === 'spin') { toast('공이 멈춘 뒤에 나갈 수 있어요'); return; } goMode('crew'); });
   $('ruInfoBtn').addEventListener('click', () => $('ruInfo').classList.add('on')); $('ruInfo').querySelector('.x').addEventListener('click', () => $('ruInfo').classList.remove('on'));
   function key(e) { if (e.repeat) return; const c = e.code;
     if (c === 'Escape' && $('ruInfo').classList.contains('on')) { $('ruInfo').classList.remove('on'); return; }
     if (c === 'KeyB' || c === 'Escape') { if (S.st === 'spin') { toast('공이 멈춘 뒤에 나갈 수 있어요'); return; } goMode('crew'); return; }
-    if (c === 'Space' || c === 'Enter') { e.preventDefault(); spin(); return; }
-    if (c === 'KeyZ' || c === 'Backspace') { undo(); return; } if (c === 'KeyR') { repeat(); return; } if (c === 'KeyC') { clear(); return; } if (c === 'KeyI') { $('ruInfo').classList.toggle('on'); return; }
+    if (c === 'Space' || c === 'Enter') { e.preventDefault(); if (S.st === 'spin') skip(); else spin(); return; }
+    if (c === 'KeyZ' || c === 'Backspace') { undo(); return; } if (c === 'KeyR') { repeat(); return; } if (c === 'KeyC') { clear(); return; } if (c === 'KeyI') { $('ruInfo').classList.toggle('on'); return; } if (c === 'KeyF') { setFast(!S.fast); return; }
     if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') { S.chip = +c.slice(5) - 1; hud(); } }
   function enter() { G.visible = true; ui.classList.add('on'); S.camFirst = true; S.lastNow = 0; S.st = 'bet'; S.bets = {}; S.stack = []; cat.visible = false; shadowDisc.visible = false;
     camera.fov = 52; camera.updateProjectionMatrix(); setSky(0, 1); msg(S.lucky ? '🍀 이번 판은 럭키 찬스예요 · 맞히면 당첨금 2배!' : '칸을 눌러 칩을 올려요 · 여러 곳에 걸 수 있어요'); luckUI(); hud(); for (const k in keys) keys[k] = false; }
@@ -7596,7 +7631,7 @@ body.mob #rideBtns{left:188px}body.mob #rideBtns button{width:44px;height:44px;f
   function setVeh(id) { const prev = S.v; S.v = VEH[id] ? id : 'none'; if (!VEH[S.v]) S.on = false; else if (prev !== S.v) S.on = true; sync(); }
   sync();
   let lastCall = 0;
-  function pose(dt, now, house) { lastCall = now; const prevw = document.body.classList.contains('closet') && VEH[S.v], riding = (S.on || prevw) && !house && !window.__warping && !window.__trans && VEH[S.v];
+  function pose(dt, now, house) { lastCall = now; const prevw = document.body.classList.contains('closet') && VEH[S.v], riding = ((S.on && !house) || prevw) && !window.__warping && !window.__trans && VEH[S.v];
     vehG.visible = !!riding; if (!riding) return; const v = S.v, bob = v === 'scooter' ? 0 : Math.sin(now / 380) * .07, lift = LIFT[v] + bob;
     vehG.position.set(P.x, P.y + bob * .3, P.z); vehG.rotation.y = P.face; cat.position.y = P.y + lift;
     const hs = Math.hypot(P.vx, P.vz); vehG.rotation.x = v === 'scooter' ? 0 : -Math.min(.12, hs * .01);
@@ -7606,7 +7641,7 @@ body.mob #rideBtns{left:188px}body.mob #rideBtns button{width:44px;height:44px;f
     else { armL.rotation.set(0, 0, -1.1); armR.rotation.set(0, 0, 1.1); hipL.rotation.x = .25; hipR.rotation.x = -.25; vm.hover.userData.gl.material.opacity = .45 + Math.sin(now / 150) * .1; }
     shadowDisc.position.y = .02; }
   (function hideLoop(now) { requestAnimationFrame(hideLoop); if (now - lastCall > 300) vehG.visible = false; })(0);
-  return { k: () => (S.on && VEH[S.v] && crScene === 'lobby' && !window.__warping ? VEH[S.v][2] : 1), pose, toggle, setVeh, state: () => S };
+  return { k: () => (S.on && VEH[S.v] && crScene === 'lobby' && !window.__warping ? VEH[S.v][2] : 1), pose, toggle, setVeh, state: () => S, g: vehG, face: f => { vehG.rotation.y = f; } };
 })();
 window.__RIDE = RIDE;
 
