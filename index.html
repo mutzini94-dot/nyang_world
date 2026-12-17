@@ -7023,7 +7023,7 @@ body.roul #modeBtn,body.roul #pop,body.roul #hpc,body.roul #wpn,body.roul #help,
     const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c) })); sp.scale.set(2.4, .6, 1); sp.position.y = 2.6; g.add(sp);
     Object.assign(door, { portal: g, pl: rim, padPos: new T.Vector3(LBY.x - 88.4, 0, LBY.z + 6.5), glow: gl }); DOORS.push(door);
     (function lp(now) { requestAnimationFrame(lp); if (!lobbyGroup.visible) return; dk.rotation.z = now / 900; gl.material.opacity = nearLb === door ? .9 : .35 + Math.sin(now / 300) * .1; })(performance.now()); }
-  return { update, enter, leave, key, busy: () => S.st === 'spin', S };
+  return { update, enter, leave, key, busy: () => S.st === 'spin', S, tex: wTex };
 })();
 /* 전역 메뉴 · 접히는 카드 */
 const GM = (() => {
@@ -7193,28 +7193,42 @@ const GAMEZONE = (() => {
   [-1, 1].forEach(s => P_(GZ_X1 - GZ_X0 + 1.4, .5, .2, 0x2b2140, cxm, .25, s * (GZ_Z + .7))); P_(.4, 2, GZ_Z * 2 + 1.4, 0x2b2140, -GZ_X1 - .9, 1, 0);
   // 테마 건물: 각 게임 입구 뒤에
   const B = {}, bx = (x, z, w, d) => GZ_BLOCK.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]);
-  B.island = (x, s) => { const z = s * 13; P_(10, 1.4, 6, 0x9b6b43, x, .7, z); P_(10.2, .5, 6.2, 0x7ed957, x, 1.6, z); P_(4, 3, 3.6, 0xf2e2c0, x + 2, 3.3, z); P_(4.6, .6, 4.2, 0xff6b5a, x + 2, 5.1, z);
-    P_(.5, 4.5, .5, 0x8a5a33, x - 3, 4, z); [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => P_(1.4, .3, .7, 0x3fa34d, x - 3 + a * .9, 6.3, z + b * .9)); bx(x, z, 10, 6); };
-  B.stairs = (x, s) => { const z = s * 13; for (let k = 0; k < 9; k++) P_(2.2, .5, 2.2, k % 2 ? 0xffffff : 0x7cc8f2, x + Math.sin(k * .8) * 2.6, .9 + k * 1.1, z + Math.cos(k * .8) * 1.6); P_(1.2, 10, 1.2, 0x5a6b8a, x, 5, z); P_(3, .4, 3, 0xffd45a, x, 10.3, z);
-    const st = glow(0xffd45a, 2.4, glowTex, true, .6); st.position.set(X + x, 11, Z + z); G.add(st); bx(x, z, 7, 5); };
-  B.fish = (x, s) => { const z = s * 13; const pond = new T.Mesh(new T.CylinderGeometry(3.6, 3.6, .2, 28), L(0x339af0)); pond.position.set(X + x + 2, .1, Z + z); G.add(pond);
-    P_(4.6, 3, 3.6, 0xc98b5a, x - 2.5, 1.5, z); P_(5.2, .4, 4.2, 0x2f6fb0, x - 2.5, 3.2, z); P_(4.4, .4, 3.8, 0x4dabf7, x - 2.5, 3.6, z); P_(5, .2, 1.2, 0x9a6a44, x + 1, .3, z - s * 1.4);
-    [0xff922b, 0xfab005].forEach((c, i) => P_(.4, .25, .8, c, x + 2 + i * 1.2, .3, z + .6 - i)); bx(x - 2.5, z, 4.8, 3.8); };
-  B.rlgl = (x, s) => { const z = s * 13; P_(9, 4.2, 5, 0xffd1e1, x, 2.1, z); P_(9.4, .5, 5.4, 0xf783ac, x, 4.45, z);
-    const fl_ = new T.Group(); fl_.position.set(X + x, 6.4, Z + z); G.add(fl_); for (let k = 0; k < 5; k++) { const p = new T.Mesh(new T.SphereGeometry(.8, 10, 8), L(0xff6fa0)); p.scale.set(1, .5, 1); const a = k / 5 * Math.PI * 2; p.position.set(Math.cos(a) * .9, 0, Math.sin(a) * .9); fl_.add(p); }
-    const cc = new T.Mesh(new T.SphereGeometry(.5, 10, 8), L(0xffd45a)); cc.position.y = .2; fl_.add(cc); bx(x, z, 9, 5); };
-  B.kart = (x, s) => { const z = s * 13; P_(9, 4, 5, 0x55556a, x, 2, z); P_(9.4, .4, 5.4, 0xff922b, x, 4.2, z); P_(6, 3, .1, 0x2b2140, x, 1.6, z - s * 2.52);
-    for (let k = 0; k < 8; k++) P_(.6, .6, .1, k % 2 ? 0xffffff : 0x2b2140, x - 2.1 + k * .6, 5, z - s * 2.6, true);
-    [[-3.6, 0], [3.6, 0], [-3.6, .7], [3.6, .7]].forEach(([dx, dy]) => { const t = new T.Mesh(new T.TorusGeometry(.42, .2, 8, 16), L(0x22202c)); t.rotation.x = Math.PI / 2; t.position.set(X + x + dx, .2 + dy * .55, Z + z - s * 3); G.add(t); }); bx(x, z, 9, 5); };
-  B.pachi = (x, s) => { const z = s * 13; P_(9, 5, 5, 0x2b2140, x, 2.5, z); P_(9.2, .6, 5.2, 0xffd43b, x, 5.2, z);
-    for (let k = 0; k < 10; k++) P_(.35, .35, .1, [0xff6fa0, 0xffd43b, 0x7cc8f2][k % 3], x - 4 + k * .9, 4.4, z - s * 2.56, true);
-    [-2.5, 0, 2.5].forEach(dx => P_(1.6, 2.4, .1, 0xbfe6ff, x + dx, 2, z - s * 2.53, true)); bx(x, z, 9, 5); };
-  B.slot = (x, s, dz = 0) => { P_(6, 7, 10, 0x7a1a24, x - 3.2, 3.5, dz); P_(6.4, .8, 10.4, 0xffd43b, x - 3.2, 7.4, dz);
-    for (let k = 0; k < 3; k++) P_(.1, 2.2, 1.8, 0xfff8e6, x - .17, 4.3, dz - 2.4 + k * 2.4, true);
-    const ch = glow(0xff3b3b, 4, glowTex, true, .5); ch.position.set(X + x - .3, 6.4, Z + dz); G.add(ch); GZ_BLOCK.push([x - 6.2, x - .2, dz - 5, dz + 5]); };
-  B.roul = (x, s, dz = 0) => { P_(6, 7, 10, 0x0b2a38, x - 3.2, 3.5, dz); P_(6.4, .8, 10.4, 0x2ee6ff, x - 3.2, 7.4, dz, true);
-    [-3, 0, 3].forEach(k => P_(.1, 4.6, .12, 0x2ee6ff, x - .17, 3.3, dz + k, true)); P_(.1, .12, 8, 0x2ee6ff, x - .17, 5.6, dz, true);
-    const ch = glow(0x2ee6ff, 4.4, glowTex, true, .5); ch.position.set(X + x - .3, 6.4, Z + dz); G.add(ch); GZ_BLOCK.push([x - 6.2, x - .2, dz - 5, dz + 5]); };
+  /* 지붕 없는 디오라마(C안): 게임마다 다른 미니어처 무대. 움직이는 소품은 ANI에서 매 프레임 갱신 */
+  const ANI = [], M_ = (geo, c, x, y, z, basic) => { const m = new T.Mesh(geo, basic ? new T.MeshBasicMaterial({ color: c }) : L(c)); m.position.set(X + x, y, Z + z); m.castShadow = true; G.add(m); return m; };
+  const plat = (x, z, r, top, side, rim) => { M_(new T.CylinderGeometry(r, r + .15, .5, 40), side, x, .25, z); M_(new T.CylinderGeometry(r - .05, r - .05, .06, 40), top, x, .53, z);
+    const t = new T.Mesh(new T.TorusGeometry(r - .02, .07, 8, 64), new T.MeshBasicMaterial({ color: rim })); t.rotation.x = Math.PI / 2; t.position.set(X + x, .56, Z + z); G.add(t); bx(x, z, r * 1.5, r * 1.5); };
+  const tree = (x, z, h, leaf) => { P_(.35, h, .35, 0x8a5a33, x, .55 + h / 2, z); [[0, 0, 0], [.55, -.2, 0], [-.55, -.2, 0], [0, -.2, .55], [0, -.2, -.55], [0, .45, 0]].forEach(([a, b, c]) => P_(.7, .6, .7, leaf, x + a, .55 + h + b, z + c)); };
+  B.island = (x, s) => { const z = s * 13; plat(x, z, 3.6, 0x7ed957, 0x9b6b43, 0x9be15d); tree(x - 1.6, z + s * .6, 1.6, 0x3fa34d); tree(x + 1.8, z - s * .2, 1.2, 0x51cf66);
+    P_(1.4, 1, 1.2, 0xf2e2c0, x + .2, 1.05, z + s * 1.4); P_(1.6, .3, 1.4, 0xff6b5a, x + .2, 1.7, z + s * 1.4);
+    [[.2, -.9, 0xff6fa0], [-.4, .6, 0x7cc8f2], [1.4, 1.2, 0xffd45a]].forEach(([dx, dz, c], i) => { const j = M_(new T.SphereGeometry(.32, 14, 10), c, x + dx, .9, z + s * dz); ANI.push(t => { const h = Math.abs(Math.sin(t * 3 + i * 1.7)); j.position.y = .88 + h * .9; j.scale.set(1 + (1 - h) * .25, 1 - (1 - h) * .2, 1 + (1 - h) * .25); }); }); };
+  B.stairs = (x, s) => { const z = s * 13; plat(x, z, 3.2, 0xbfe6ff, 0x5a6b8a, 0x7cc8f2); P_(.8, 6.4, .8, 0x5a6b8a, x, 3.7, z);
+    for (let k = 0; k < 10; k++) { const a = k * .75; P_(1.3, .3, 1.3, [0xff6fa0, 0xffd45a, 0x7cc8f2, 0x7ed957, 0xb18cff][k % 5], x + Math.sin(a) * 1.7, .9 + k * .6, z + Math.cos(a) * 1.7); }
+    const st = glow(0xffd45a, 2.6, glowTex, true, .7); st.position.set(X + x, 7.6, Z + z); G.add(st); const star = M_(new T.OctahedronGeometry(.45), 0xffd45a, x, 7.5, z, true); ANI.push(t => { star.rotation.y = t * 1.5; star.position.y = 7.5 + Math.sin(t * 2) * .15; }); };
+  B.fish = (x, s) => { const z = s * 13; plat(x, z, 3.6, 0xc8b089, 0x8a6a44, 0x4dabf7); M_(new T.CylinderGeometry(2.5, 2.5, .08, 36), 0x339af0, x + .3, .58, z, true);
+    const wave = new T.Mesh(new T.TorusGeometry(1.2, .04, 6, 40), new T.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: .7 })); wave.rotation.x = Math.PI / 2; wave.position.set(X + x + .3, .64, Z + z); G.add(wave);
+    P_(3, .15, .7, 0x9a6a44, x - 1.6, .7, z + s * 2.2); const rod = M_(new T.CylinderGeometry(.04, .05, 2.6, 6), 0x3a2a1a, x - 2.2, 1.7, z + s * 2); rod.rotation.z = -.7;
+    const fish = M_(new T.BoxGeometry(.5, .25, .18), 0xff922b, x + .6, .7, z); P_(.4, .2, .3, 0xfab005, x - .4, .66, z - .8);
+    ANI.push(t => { const c = (t * .45) % 1, up = c < .35 ? Math.sin(c / .35 * Math.PI) : 0; fish.position.set(X + x + .6 + (c < .35 ? (c / .35 - .5) * 1.4 : 0), .62 + up * 1.4, Z + z); fish.rotation.z = c < .35 ? (.5 - c / .35) * 2 : 0; fish.visible = c < .35;
+      const k = (t * .5) % 1; wave.scale.setScalar(.4 + k * 1.6); wave.material.opacity = .8 * (1 - k); }); };
+  B.rlgl = (x, s) => { const z = s * 13; plat(x, z, 3.6, 0xffe3ee, 0xf783ac, 0xff6fa0); P_(.4, 2.2, .4, 0x8a5a33, x + 1.6, 1.65, z - s * .6);
+    [[0, 0, 0, .9], [.6, -.2, .3, .7], [-.6, -.1, -.2, .7], [.1, .4, -.5, .6]].forEach(([a, b, c, r]) => { const m = M_(new T.SphereGeometry(r, 12, 10), 0xff9cc0, x + 1.6 + a, 3 + b, z - s * .6 + c); m.scale.y = .8; });
+    for (let k = 0; k < 8; k++) P_(.6, .05, .5, k % 2 ? 0xffffff : 0x2b2140, x - 2.1 + k * .6, .6, z + s * 2.3);
+    const doll = new T.Group(); doll.position.set(X + x - 1.4, .55, Z + z - s * .8); G.add(doll); { const b = new T.Mesh(new T.ConeGeometry(.5, 1.3, 12), L(0xff6b5a)); b.position.y = .65; doll.add(b); }
+    const hd = new T.Group(); hd.position.y = 1.5; doll.add(hd); { const h = new T.Mesh(new T.SphereGeometry(.38, 14, 10), L(0xffe0c4)); hd.add(h); const hr = new T.Mesh(new T.SphereGeometry(.4, 14, 10, 0, Math.PI * 2, 0, 1.4), L(0x2b2140)); hr.position.set(0, .05, -.04); hd.add(hr); }
+    ANI.push(t => { const c = (t * .25) % 1; hd.rotation.y = c < .5 ? 0 : Math.PI; doll.rotation.y = s > 0 ? Math.PI : 0; }); };
+  B.kart = (x, s) => { const z = s * 13; plat(x, z, 3.6, 0x55556a, 0x3a3a4a, 0xff922b); const tr = new T.Mesh(new T.TorusGeometry(2.2, .32, 6, 48), L(0x2b2b38)); tr.rotation.x = Math.PI / 2; tr.scale.set(1, .7, 1); tr.position.set(X + x, .58, Z + z); G.add(tr);
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; P_(.25, .03, .08, 0xffffff, x + Math.cos(a) * 2.2, .64, z + Math.sin(a) * 1.54, true); }
+    P_(.08, 1.6, .08, 0xd9dde6, x + 2.6, 1.35, z + s * 1.6); for (let k = 0; k < 4; k++) P_(.25, .25, .04, k % 2 ? 0xffffff : 0x2b2140, x + 2.78 + (k % 2) * .25, 2 - Math.floor(k / 2) * .25, z + s * 1.6, true);
+    [0xff6b35, 0x4fb8ee].forEach((c, i) => { const k_ = new T.Group(); G.add(k_); { const b = new T.Mesh(new T.BoxGeometry(.45, .22, .7), L(c)); b.position.y = .2; k_.add(b); const d = new T.Mesh(new T.BoxGeometry(.22, .22, .22), L(0xffffff)); d.position.set(0, .4, -.05); k_.add(d); }
+      ANI.push(t => { const a = t * (1.1 + i * .25) + i * 2.4, nx = Math.cos(a) * 2.2, nz = Math.sin(a) * 1.54; k_.position.set(X + x + nx, .62, Z + z + nz); k_.rotation.y = Math.atan2(-Math.sin(a) * 2.2, Math.cos(a) * 1.54); }); }); };
+  B.pachi = (x, s) => { const z = s * 13; plat(x, z, 3.6, 0x3a2b5a, 0x2b2140, 0xffd43b); const bulbs = [];
+    [-1.2, 1.2].forEach(dx => { P_(1.6, 2.6, 1, 0x2b2140, x + dx, 1.85, z); P_(1.7, .3, 1.1, 0xffd43b, x + dx, 3.3, z); P_(1.2, 1.6, .05, 0xbfe6ff, x + dx, 2.1, z - s * .53, true);
+      for (let k = 0; k < 6; k++) bulbs.push(M_(new T.SphereGeometry(.08, 8, 6), 0xffffff, x + dx - .6 + k * .24, 3.05, z - s * .56, true)); });
+    ANI.push(t => bulbs.forEach((b, i) => b.material.color.setHSL(((t * .8) + i * .09) % 1, .9, Math.floor(t * 6 + i) % 2 ? .55 : .8))); };
+  /* 슬롯 · 룰렛은 입구 기계 자체가 소품이라, 기계 둘레에 낮은 무대 바닥과 빛 테두리만 깔아요 */
+  const ring0 = (x, z, r, top, rim) => { M_(new T.CylinderGeometry(r, r, .06, 40), top, x, .03, z); const t = new T.Mesh(new T.TorusGeometry(r, .07, 8, 64), new T.MeshBasicMaterial({ color: rim })); t.rotation.x = Math.PI / 2; t.position.set(X + x, .07, Z + z); G.add(t); return t; };
+  B.slot = (x, s, dz = 0) => { const t = ring0(x + .9, dz, 2.6, 0x5a1a24, 0xffd43b); ANI.push(tt => { t.material.color.setHSL(.13, 1, .5 + Math.sin(tt * 4) * .12); }); };
+  B.roul = (x, s, dz = 0) => { const t = ring0(x + .9, dz, 2.6, 0x0b2a38, 0x2ee6ff); ANI.push(tt => { t.scale.setScalar(1 + Math.sin(tt * 2) * .02); }); };
   // 배치: 북쪽(z-) 3 · 남쪽(z+) 3 · 끝 1
   const LAY = [['island', -50, -1], ['stairs', -66, -1], ['fish', -82, -1], ['rlgl', -50, 1], ['kart', -66, 1], ['pachi', -82, 1], ['slot', -92, 0, -6.5], ['roul', -92, 0, 6.5]];
   const doorOf = id => DOORS.find(d => d.id === id), BLD_ = [];
@@ -7226,10 +7240,10 @@ const GAMEZONE = (() => {
     d.front = new T.Vector3(fx, 0, fz); d.padPos = new T.Vector3(X + px + fx * off, 0, Z + pz + fz * off); d.gz = true;
     if (d.beam) d.beam.visible = true;
     const n0 = G.children.length, b0 = GZ_BLOCK.length; (B[id] || (() => {}))(x, s, dz); if (GZ_BLOCK.length > b0) BLD_.push({ ms: G.children.slice(n0), r: GZ_BLOCK[GZ_BLOCK.length - 1] });
-    sign(`${d.icon || '🎮'} ${d.name.replace('냥냥 ', '')}`, d.col || '#ffd45a', 3.6, id === 'stairs' ? 12.4 : id === 'slot' || id === 'roul' ? 8.6 : 7.4, s ? x : x - 3.2, s ? s * 13 : dz);
+    sign(`${d.icon || '🎮'} ${d.name.replace('냥냥 ', '')}`, d.col || '#ffd45a', 3.6, id === 'stairs' ? 9 : 5.6, s ? x : x - 3.2, s ? s * 13 : dz);
   });
   // 카메라가 건물 안으로 들어가면 그 건물을 잠깐 숨겨 시야 확보
-  (function hideLoop() { requestAnimationFrame(hideLoop); if (!lobbyGroup.visible) return; const cx = camera.position.x - X, cz = camera.position.z - Z;
+  (function hideLoop(now) { requestAnimationFrame(hideLoop); if (!lobbyGroup.visible) return; { const t = (now || 0) / 1000, near = Math.abs(P.x - X + 66) < 50; if (near) ANI.forEach(f => f(t)); } const cx = camera.position.x - X, cz = camera.position.z - Z;
     BLD_.forEach(b => { const [x0, x1, z0, z1] = b.r, inn = cx > x0 - 1.2 && cx < x1 + 1.2 && cz > z0 - 1.2 && cz < z1 + 1.2; if (b.hid !== inn) { b.hid = inn; b.ms.forEach(m => m.visible = !inn); } }); })();
   return { G };
 })();
@@ -7809,7 +7823,11 @@ body.mob #wpCap{top:110px;font-size:20px;padding:6px 16px}body.mob #wpPrompt{bot
     cat.scale.copy(w.so); cat.rotation.order = 'XYZ'; cat.rotation.set(0, P.face, 0); cat.visible = true;
     pIn.p.visible = pOut.p.visible = false; fp.forEach(s => s.visible = false); dust.forEach(s => { s.visible = false; s.userData.life = 0; }); clearGhosts(); lines(0); fl.style.opacity = 0;
     document.body.classList.remove('warping'); window.__warping = false; armed = false; moveTarget = null; marker.visible = false;
-    if (!quiet) { P.vx = P.vz = 0; yaw = Math.atan2(-w.o.x, -w.o.z); pitch = .3; first = true; toast(`${w.n}에 도착했어요`); canvas.focus(); } }
+    if (!quiet) { P.vx = P.vz = 0; yaw = Math.atan2(-w.o.x, -w.o.z); pitch = .3; first = true; canvas.focus();
+      /* 꾸미기 · 내 방 존으로 워프하면 그 방으로 바로 들어감 */
+      if (!w.p.ret && w.p.k === 'closet') { toast('👕 내 캐릭터 꾸미기로 들어왔어요'); setTimeout(() => { if (mode === 'crew' && crScene === 'lobby' && !CUSTOM.isOpen()) CUSTOM.open(); }, 250); }
+      else if (!w.p.ret && w.p.k === 'home') { setTimeout(() => { if (mode !== 'crew' || crScene !== 'lobby') return; if (ROOM.has()) { toast('🏡 내 방으로 들어가요'); ROOM.goRoom(false); } else ROOM.wizard(); }, 250); }
+      else toast(`${w.n}에 도착했어요`); } }
   addEventListener('keydown', e => { if (mode !== 'crew' || crScene !== 'lobby') return; const tg = e.target; if (tg && /INPUT|TEXTAREA/.test(tg.tagName)) return;
     if (W) { if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') { if (W.ph === 2 || W.ph === 3) arrive(performance.now()); } e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.code === 'KeyE' && onPad && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); start(onPad); } }, true);
