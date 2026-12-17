@@ -5066,7 +5066,7 @@ const ROOM = (() => {
     }
     let assetSel = null;
     /* 3D 모델 (GLB/glTF) */
-    const MAXM = 20, GLB_MB = 5, TRI_MAX = 20000, TRI_WARN = 10000, TEX_MAX = 2048;
+    const MAXM = 20, GLB_MB = 10, TRI_MAX = 20000, TRI_WARN = 10000, TEX_MAX = 2048;
     const libs = {};
     function lib(name, path) { return libs[name] || (libs[name] = new Promise((res, rej) => { if (T[name]) return res(T[name]); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + path; sc.onload = () => T[name] ? res(T[name]) : rej(new Error('load')); sc.onerror = () => { delete libs[name]; rej(new Error('net')); }; document.head.appendChild(sc); })); }
     const parseGLB = buf => lib('GLTFLoader', 'loaders/GLTFLoader.js').then(L_ => new Promise((res, rej) => new L_().parse(buf, '', res, rej)));
