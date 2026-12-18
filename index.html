@@ -3769,16 +3769,20 @@ crowd.forEach(c => { c.hx = c.x; c.hz = c.z; });
 /* 팬 등급: 내 누적 후원액(모든 크리에이터 합 · 이 기기에 저장, 서버가 붙으면 NYANG.setFanTotal로 덮어씀) */
 const FANT = (() => {
   const TIERS = [[0, '', '일반', null], [10000, '🥉', '브론즈', '#d08a4e'], [50000, '🥈', '실버', '#c3cde0'], [200000, '🥇', '골드', '#ffc93a'], [1000000, '💎', '다이아', '#5fe0ff']];
-  const req = { 'title:fan1': 1, 'title:fan2': 2, 'title:fan3': 3, 'title:fan4': 4 }, free = { 'aura:hearts': 2, 'ride:hover': 3, 'suit:astro': 3, 'back:wings': 4, 'aura:galaxy': 4 };
+  const min = {}; /* 이 등급부터 살 수 있음 (콜라보 굿즈) */
+  const req = {}, free = { 'title:fan1': 1, 'title:fan2': 2, 'title:fan3': 3, 'title:fan4': 4, 'aura:hearts': 2, 'ride:hover': 3, 'suit:astro': 3, 'back:wings': 4, 'aura:galaxy': 4 };
   const RW = ['', '브론즈 팬 칭호 · 이름표 테두리', '실버 팬 칭호 · 하트 오라 무료', '골드 팬 칭호 · 호버보드 · 우주복 무료', '다이아 팬 칭호 · 천사 날개 · 은하 오라 무료'];
   const st = document.createElement('style'); st.textContent = `#clBody .clfan{margin:2px 0 10px;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,#2b2140,#45306e);color:#fff}#clBody .clfan b{display:block;font:800 15px var(--df)}#clBody .clfan small{display:block;font-size:12px;color:#d9d0f5;margin-top:2px}#clBody .clfan small.rw{color:#ffd45a}
-#clBody .clfan i{display:block;height:8px;margin-top:6px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}#clBody .clfan s{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff6fa0,#ffd45a)}#clBody .clg button.fan{box-shadow:inset 0 0 0 2px #ffd45a}`; document.head.appendChild(st);
+#clBody .clfan i{display:block;height:8px;margin-top:6px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}#clBody .clfan s{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff6fa0,#ffd45a)}#clBody .clg button.fan{box-shadow:inset 0 0 0 2px #ffd45a}
+#clBody .clcr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}#clBody .clcr button{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;padding:4px 2px;border:2px solid transparent;border-radius:12px;background:#fff;cursor:pointer;font-family:var(--df)}#clBody .clcr button span{width:40px;height:40px;border-radius:50%;border:3px solid #ddd}#clBody .clcr button small{font-size:10px;font-weight:800;color:#2b2140;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#clBody .clcr button.on{border-color:#58cc02;background:#effbe4}#clBody .clcr button.wear small{color:#d0306a}#clBody .clhint{margin:2px 0 6px;font-size:11px;color:#8a80a0}
+#clBody .clface{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#clBody .clface button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;padding:6px 6px 5px;border:2px solid #ece6f5;border-radius:12px;background:#fff;cursor:pointer;font:800 12px var(--df);color:#2b2140}#clBody .clface button span{font-size:22px;line-height:1.1}#clBody .clface button.on{border-color:#58cc02;background:#effbe4}
+#clBody .clsets{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}#clBody .clsets button{text-align:left;padding:8px 10px;border:2px solid #ece6f5;border-radius:12px;background:#fff;cursor:pointer;color:#2b2140;font-family:var(--df)}#clBody .clsets button.on{border-color:#ffd45a;background:#fff8dc}#clBody .clsets b{display:block;font-size:14px}#clBody .clsets span{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}#clBody .clsets i{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;background:#f3eff8;color:#7a7090}#clBody .clsets i.ok{background:#e3f7d4;color:#2f7a12}#clBody .clsets small{font-size:11px;color:#8a80a0}`; document.head.appendChild(st);
   let tot = 0; try { tot = +localStorage.getItem('nyang-fan-total') || 0; } catch (e) {}
   const lvOf = v => TIERS.reduce((a, t, i) => v >= t[0] ? i : a, 0);
   function set(v) { const l0 = lvOf(tot); tot = Math.max(0, Math.round(+v || 0)); try { localStorage.setItem('nyang-fan-total', String(tot)); } catch (e) {} const l1 = lvOf(tot);
     if (l1 > l0) { const t = TIERS[l1]; setTimeout(() => { toast(`🎉 팬 등급 업! ${t[1]} ${t[2]} 팬 · ${RW[l1]}`); [784, 988, 1318].forEach((f, i) => setTimeout(() => blip(f, f, .18, 'triangle', .06), i * 110)); }, 900); }
     try { CUSTOM.refreshLook(); } catch (e) {} }
-  return { TIERS, req, free, RW, total: () => tot, lv: () => lvOf(tot), add: a => set(tot + a), set,
+  return { TIERS, req, free, min, RW, total: () => tot, lv: () => lvOf(tot), add: a => set(tot + a), set,
     tag: () => { const l = lvOf(tot); return l ? TIERS[l] : null; }, next: () => { const l = lvOf(tot); return l < TIERS.length - 1 ? TIERS[l + 1] : null; } };
 })();
 const CUSTOM = (() => {
@@ -3813,11 +3817,32 @@ const CUSTOM = (() => {
   C.trail.items.push(['paw', '발바닥', 30, '🐾'], ['leaf', '나뭇잎', 40, '🍃'], ['coin', '코인', 50, '🪙'], ['pixel', '픽셀', 60, '🟦'], ['thunder', '번개', 80, '⚡']);
   C.jump.items.push(['cloud', '구름 펑', 40, '☁️'], ['shock', '충격파', 60, '💥'], ['confetti', '꽃가루', 70, '🎊'], ['thunder', '번개 낙뢰', 120, '🌩️']);
   C.ride.items.push(['duck', '오리 튜브 ×1.4', 60, '🦆'], ['carpet', '마법 양탄자 ×1.7', 200, '🧞'], ['ufo', 'UFO ×1.9', 300, '🛸'], ['rocket', '로켓 ×2.0', 350, '🚀']);
-  C.title.items.push(['fan1', '브론즈 팬', 0, '🥉'], ['fan2', '실버 팬', 0, '🥈'], ['fan3', '골드 팬', 0, '🥇'], ['fan4', '다이아 팬', 0, '💎']); /* 팬 등급 전용 칭호 */
-  const NEWITEM = new Set(['fur:lavender', 'fur:galaxy', 'trail:bubble', 'trail:note', 'trail:snow', 'trail:flower', 'trail:sparkle', 'trail:fire', 'aura:bubble', 'aura:notes', 'aura:snow', 'aura:halo', 'aura:flame', 'aura:butterfly', 'aura:galaxy', ...C.jump.items.slice(1).map(x => 'jump:' + x[0]), ...C.pet.items.slice(1).map(x => 'pet:' + x[0]), ...C.suit.items.slice(1).map(x => 'suit:' + x[0]), 'neck:bell', 'neck:lei', 'neck:headph', 'neck:medal', 'back:shell', 'back:batwing', 'back:sword', 'back:jetpack', 'aura:kern', 'aura:sakura', 'aura:pixel', 'aura:thunder', 'trail:paw', 'trail:leaf', 'trail:coin', 'trail:pixel', 'trail:thunder', 'jump:cloud', 'jump:shock', 'jump:confetti', 'jump:thunder', 'ride:duck', 'ride:carpet', 'ride:ufo', 'ride:rocket']);
+  /* 크리에이터 콜라보 굿즈 티: 레이블하우스 크리에이터 프로필 + 하우스 색. 🥉브론즈 팬부터 구매, 🥇골드 팬 무료 */
+  C.collab = { name: '굿즈 티', items: [['none', '없음', 0, '—'], ...STAGE_CR.map((c, k) => ['c' + k, c[0], 120, 'img:cr/' + k + '.jpg'])] };
+  /* 콜라보 굿즈 6종 (크리에이터마다): 손 = 응원봉 · 팬 풍선, 머리 = 머리띠 · 볼캡, 목 = 슬로건 타올, 등 = 키링 가방 */
+  const CGT = { stick: ['응원봉', 150, 'chand'], balloon: ['팬 풍선', 100, 'chand'], band: ['머리띠', 90, 'chead'], cap: ['볼캡', 90, 'chead'], towel: ['슬로건 타올', 60, 'cneck'], key: ['키링 가방', 80, 'cback'] };
+  C.chand = { name: '손 (응원봉 · 팬 풍선)', items: [['none', '없음', 0, '—']] }; C.chead = { name: '머리 (머리띠 · 볼캡 · 쓰면 모자는 잠시 숨겨요)', items: [['none', '없음', 0, '—']] };
+  C.cneck = { name: '목 (슬로건 타올)', items: [['none', '없음', 0, '—']] }; C.cback = { name: '등 (키링 가방)', items: [['none', '없음', 0, '—']] };
+  STAGE_CR.forEach((c, k) => Object.entries(CGT).forEach(([t, [nm, pr, sl]]) => C[sl].items.push([t + k, `${c[0]} ${nm}`, pr, 'img:cr/' + k + '.jpg'])));
+  ['collab', 'chand', 'chead', 'cneck', 'cback'].forEach(sl => C[sl].items.slice(1).forEach(it => { FANT.free[sl + ':' + it[0]] = 3; }));
+  const crIdx = id => { const m = /\d+$/.exec(id || ''); return m ? +m[0] : -1; }; let selCr = 0;
+  const SETS = [
+    { id: 'dino', n: '🦖 공룡 세트', need: { suit: 'dino', trail: 'leaf', jump: 'shock' }, say: '크앙!', col: '#6fcf6a', fx: [0x6fcf6a, 0xffffff, 0x3f9b45] },
+    { id: 'space', n: '🚀 우주 세트', need: { suit: 'astro', aura: 'galaxy', ride: 'rocket' }, say: '슝!', col: '#7c8cf8', fx: [0xb18cff, 0x7cc8f2, 0xffffff] },
+    { id: 'santa', n: '🎅 산타 세트', need: { suit: 'santa', trail: 'snow', aura: 'snow' }, say: '메리 냥스마스!', col: '#e8423c', fx: [0xe8423c, 0xffffff, 0x7ed957] },
+    { id: 'bee', n: '🐝 꿀벌 세트', need: { suit: 'bee', trail: 'flower', aura: 'sakura' }, say: '붕붕!', col: '#ffcf2e', fx: [0xffcf2e, 0x2b2140, 0xffc4dc] },
+    { id: 'peng', n: '🐧 펭귄 세트', need: { suit: 'peng', trail: 'snow', jump: 'cloud' }, say: '뒤뚱!', col: '#2b2f45', fx: [0xffffff, 0x9fdcf7, 0xff9a2e] },
+    { id: 'shark', n: '🦈 상어 세트', need: { suit: 'shark', trail: 'bubble', aura: 'bubble' }, say: '샤크!', col: '#5b8fd6', fx: [0x5b8fd6, 0x9fdcf7, 0xffffff] }];
+  const fanSet = {}; const crCol = k => { const c = STAGE_CR[k], lb = c && LABELS.find(l => l.crName === c[0]); return lb ? lb.col : ['#ff6fa0', '#9b7bff', '#4fb8ee', '#ffb02e', '#2ec4a6'][k % 5]; };
+  const setOf = e => { const k = crIdx(e.collab); if (k >= 0 && e.chead === 'band' + k && e.chand === 'stick' + k) { const c = STAGE_CR[k]; return fanSet[k] || (fanSet[k] = { id: 'fan' + k, n: `💖 ${c[0]} 덕후 세트`, need: { collab: 'c' + k, chead: 'band' + k, chand: 'stick' + k }, say: `${c[0]} 최고!`, col: crCol(k), fx: [new T.Color(crCol(k)).getHex(), 0xffffff, 0xffd45a] }); }
+    return SETS.find(st => Object.entries(st.need).every(([sl, id]) => e[sl] === id)) || null; };
+  const FACES = [['기본', '🙂', { eyes: 'dot', mouth: 'w', blush: 'on' }], ['시크', '😐', { eyes: 'dot', mouth: 'o', blush: 'off' }], ['졸림', '😪', { eyes: 'sleepy', mouth: 'o', blush: 'on' }],
+    ['신남', '😆', { eyes: 'smile', mouth: 'grin', blush: 'big' }], ['사랑', '😍', { eyes: 'heart', mouth: 'w', blush: 'big' }], ['반짝', '🤩', { eyes: 'star', mouth: 'grin', blush: 'on' }], ['장난', '😜', { eyes: 'shine', mouth: 'tongue', blush: 'on' }]];
+  C.title.items.push(['fan1', '브론즈 팬', 50, '🥉'], ['fan2', '실버 팬', 100, '🥈'], ['fan3', '골드 팬', 200, '🥇'], ['fan4', '다이아 팬', 400, '💎']); /* 팬 등급 전용 칭호 */
+  const NEWITEM = new Set(['fur:lavender', 'fur:galaxy', 'trail:bubble', 'trail:note', 'trail:snow', 'trail:flower', 'trail:sparkle', 'trail:fire', 'aura:bubble', 'aura:notes', 'aura:snow', 'aura:halo', 'aura:flame', 'aura:butterfly', 'aura:galaxy', ...C.jump.items.slice(1).map(x => 'jump:' + x[0]), ...C.pet.items.slice(1).map(x => 'pet:' + x[0]), ...C.suit.items.slice(1).map(x => 'suit:' + x[0]), 'neck:bell', 'neck:lei', 'neck:headph', 'neck:medal', 'back:shell', 'back:batwing', 'back:sword', 'back:jetpack', 'aura:kern', 'aura:sakura', 'aura:pixel', 'aura:thunder', 'trail:paw', 'trail:leaf', 'trail:coin', 'trail:pixel', 'trail:thunder', 'jump:cloud', 'jump:shock', 'jump:confetti', 'jump:thunder', 'ride:duck', 'ride:carpet', 'ride:ufo', 'ride:rocket', ...['collab', 'chand', 'chead', 'cneck', 'cback'].flatMap(sl => C[sl].items.slice(1).map(x => sl + ':' + x[0]))]);
   const RARE = pr => pr === 0 ? ['base', '기본'] : pr < 30 ? ['common', '일반'] : pr < 60 ? ['rare', '희귀'] : pr < 150 ? ['epic', '영웅'] : ['legend', '전설'];
-  const TABS = [['🎨 털색', ['fur', 'accent']], ['😺 얼굴', ['eyes', 'mouth', 'blush']], ['👕 옷', ['shirt', 'pattern']], ['🦖 코스튬', ['suit']], ['🎩 모자', ['hat', 'faceacc']], ['🎒 소품', ['neck', 'back']], ['✨ 효과', ['aura', 'trail', 'jump']], ['🐾 펫·탈것', ['pet', 'ride']], ['🏷️ 이름표', ['title']]];
-  const DEF = { fur: 'white', accent: 'pink', eyes: 'dot', mouth: 'w', blush: 'on', shirt: 'sky', pattern: 'none', hat: 'none', faceacc: 'none', neck: 'none', back: 'none', trail: 'none', aura: 'none', jump: 'none', pet: 'none', ride: 'none', suit: 'none', title: 'none', nick: '냥치', tag: true };
+  const TABS = [['🎨 털색', ['fur', 'accent']], ['😺 얼굴', ['eyes', 'mouth', 'blush']], ['👕 옷', ['shirt', 'pattern']], ['🦖 코스튬', ['suit']], ['🤝 콜라보', ['collab', 'chand', 'chead', 'cneck', 'cback']], ['🎩 모자', ['hat', 'faceacc']], ['🎒 소품', ['neck', 'back']], ['✨ 효과', ['aura', 'trail', 'jump']], ['🐾 펫·탈것', ['pet', 'ride']], ['🏷️ 이름표', ['title']]];
+  const DEF = { fur: 'white', accent: 'pink', eyes: 'dot', mouth: 'w', blush: 'on', shirt: 'sky', pattern: 'none', hat: 'none', faceacc: 'none', neck: 'none', back: 'none', trail: 'none', aura: 'none', jump: 'none', pet: 'none', ride: 'none', suit: 'none', collab: 'none', chand: 'none', chead: 'none', cneck: 'none', cback: 'none', title: 'none', nick: '냥치', tag: true };
   const st = (() => { try { return JSON.parse(localStorage.getItem('nyang-look')) || {}; } catch (e) { return {}; } })();
   const owned = new Set(st.owned || []); let eq = Object.assign({}, DEF, st.eq || {}), trial = null, open = false, tab = 0, showA = 0, drag = null;
   const persist = () => { try { localStorage.setItem('nyang-look', JSON.stringify({ owned: [...owned], eq })); } catch (e) {} };
@@ -4018,11 +4043,57 @@ const CUSTOM = (() => {
       cone(head, .22, .55, 3, S_, 0, .7, -.12, -.35, 0, 0, .35); bx(body, .44, .42, .05, Lt, 0, .53, .25);
       const t = tailG(); bx(t, .24, .26, .36, S_, 0, 0, -.18); bx(t, .12, .16, .2, S_, 0, 0, -.44); cone(t, .2, .5, 3, S_, 0, .14, -.6, -1.1, 0, 0, .3); cone(t, .2, .5, 3, S_, 0, -.14, -.6, -2, 0, 0, .3); }
   }
+  /* 콜라보 굿즈 티 텍스처: 하우스 색 바탕 + 크리에이터 원형 프로필 + 이름 */
+  const collabCache = {};
+  function collabTex(k) { if (collabCache[k]) return collabCache[k]; const c = STAGE_CR[k] || STAGE_CR[0], lb = LABELS.find(l => l.crName === c[0]), col = lb ? lb.col : '#ff6fa0';
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'), tx = new T.CanvasTexture(cv); collabCache[k] = tx;
+    const draw = im => { g.fillStyle = col; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(255,255,255,.22)'; for (let i = -256; i < 256; i += 32) { g.beginPath(); g.moveTo(i, 256); g.lineTo(i + 256, 0); g.lineTo(i + 272, 0); g.lineTo(i + 16, 256); g.fill(); }
+      g.beginPath(); g.arc(128, 104, 76, 0, 7); g.fillStyle = '#fff'; g.fill(); if (im) { g.save(); g.beginPath(); g.arc(128, 104, 70, 0, 7); g.clip(); const sw = im.width; g.drawImage(im, sw * .03, sw * .03, sw * .94, sw * .94, 58, 34, 140, 140); g.restore(); }
+      g.fillStyle = '#1a1030'; g.fillRect(0, 196, 256, 60); let f = 40; do { g.font = `900 ${f}px sans-serif`; f -= 2; } while (g.measureText(c[0]).width > 236 && f > 14);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c[0], 128, 226); tx.needsUpdate = true; };
+    draw(null); const im = new Image(); im.onload = () => draw(im); im.src = 'cr/' + k + '.jpg'; return tx; }
+  /* 세트 효과: 머리 위 말풍선 + 세트 색 폭죽 */
+  const sayCache = {};
+  function setFx(st, at) { if (!sayCache[st.id]) { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'); let f = 64; do { g.font = `400 ${f}px Jua, sans-serif`; f -= 4; } while (g.measureText(st.say).width > 220 && f > 24);
+      const w = g.measureText(st.say).width + 36; g.fillStyle = '#fff'; rr(g, 128 - w / 2, 92, w, 72, 30); g.fill(); g.strokeStyle = st.col; g.lineWidth = 7; rr(g, 128 - w / 2, 92, w, 72, 30); g.stroke();
+      g.fillStyle = st.col === '#ffcf2e' ? '#7a5a00' : st.col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(st.say, 128, 130); sayCache[st.id] = new T.CanvasTexture(cv); }
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: sayCache[st.id], transparent: true, depthWrite: false })); sp.scale.setScalar(1.1); sp.renderOrder = 8;
+    const p = at.clone(); p.y += 2.9; addFx(sp, { pos: p, v: new T.Vector3(0, .9, 0), life: 1.1, s1: 2 });
+    const c0 = at.clone(); c0.y += 1.2; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; addFx(glow(st.fx[i % 3], .34, i % 2 ? starTex : glowTex, true, 1), { pos: c0, v: new T.Vector3(Math.cos(a) * 3, 1.5 + rnd() * 1.5, Math.sin(a) * 3), life: .8, g: -2, s1: .05 }); }
+    [523, 784, 1046].forEach((fq, i) => setTimeout(() => blip(fq, fq * 1.2, .1, 'square', .035), i * 70)); }
   /* 장착 */
   const worn = {};
+  /* 콜라보 굿즈 3D: 프로필 배지 + 하우스 색 */
+  const badgeCache = {};
+  function badgeTex(k) { if (badgeCache[k]) return badgeCache[k]; const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), tx = new T.CanvasTexture(cv); badgeCache[k] = tx; const col = crCol(k);
+    const draw = im => { g.clearRect(0, 0, 128, 128); g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 64, 63, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(64, 64, 57, 0, 7); g.fill();
+      if (im) { g.save(); g.beginPath(); g.arc(64, 64, 52, 0, 7); g.clip(); const sw = im.width; g.drawImage(im, sw * .03, sw * .03, sw * .94, sw * .94, 12, 12, 104, 104); g.restore(); } else { g.fillStyle = '#fff'; g.font = 'bold 56px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((STAGE_CR[k] || ['?'])[0][0], 64, 68); } tx.needsUpdate = true; };
+    draw(null); const im = new Image(); im.onload = () => draw(im); im.src = 'cr/' + k + '.jpg'; return tx; }
+  function collabMesh(id) {
+    const g = new T.Group(), k = crIdx(id), t = id.replace(/\d+$/, ''), col = crCol(k), cc = new T.Color(col), cm = L(cc.getHex()), u = g.userData; u.item = id; u.ck = k;
+    const bx = (p, w, h, d, m, x, y, z, rz = 0) => { const o = part(w, h, d, m, x, y, z, p); o.rotation.z = rz; return o; };
+    const disc = (p, r, x, y, z, ry = 0) => { const o = new T.Mesh(new T.CircleGeometry(r, 28), new T.MeshBasicMaterial({ map: badgeTex(k), transparent: true })); o.position.set(x, y, z); o.rotation.y = ry; p.add(o); return o; };
+    if (t === 'stick') { const st = new T.Group(); st.position.set(0, -.34, .1); st.rotation.x = -2.2; g.add(st); bx(st, .07, .36, .07, L(0x2b2140), 0, -.12, 0);
+      const bl = new T.Mesh(new T.SphereGeometry(.2, 20, 14), new T.MeshBasicMaterial({ color: cc })); bl.position.y = -.42; st.add(bl); const bs = new T.Sprite(new T.SpriteMaterial({ map: badgeTex(k), transparent: true, depthTest: false })); bs.scale.setScalar(.3); bs.position.y = -.42; bs.renderOrder = 6; st.add(bs);
+      const gw = glow(cc.getHex(), 1.1, glowTex, true, .8); gw.position.y = -.42; st.add(gw); u.stick = gw; }
+    if (t === 'balloon') { const sr = new T.Mesh(new T.CylinderGeometry(.008, .008, 1.3, 4), L(0xffffff)); sr.position.set(.58, 1.35, .05); g.add(sr);
+      const bg = new T.Group(); bg.position.set(.58, 2.25, .05); g.add(bg); const bl = new T.Mesh(new T.SphereGeometry(.34, 22, 16), new T.MeshPhongMaterial({ color: cc, shininess: 80 })); bl.scale.y = 1.12; bg.add(bl); disc(bg, .2, 0, 0, .35); disc(bg, .2, 0, 0, -.35, Math.PI); u.bob = bg; }
+    if (t === 'band') { bx(g, .92, .07, .1, cm, 0, .36, .04); [-1, 1].forEach(s_ => { bx(g, .05, .3, .1, cm, s_ * .46, .2, .04); const e = new T.Group(); e.position.set(s_ * .27, .48, .04); e.rotation.z = -s_ * .2; g.add(e); bx(e, .22, .22, .08, cm, 0, 0, 0); bx(e, .12, .12, .02, L(0xffffff), 0, -.01, .045); });
+      disc(g, .13, 0, .42, .11); const sr = new T.Mesh(new T.OctahedronGeometry(.07), new T.MeshBasicMaterial({ color: 0xffd45a })); sr.position.set(.22, .36, .12); g.add(sr); u.ears = true; }
+    if (t === 'cap') { bx(g, .9, .3, .82, cm, 0, .44, 0); bx(g, .8, .05, .32, cm, 0, .31, .55); bx(g, .12, .06, .12, L(0xffffff), 0, .62, 0); disc(g, .13, 0, .44, .415);
+      [-1, 1].forEach(s_ => { const e = new T.Group(); e.position.set(s_ * .3, .62, -.1); e.rotation.z = -s_ * .25; g.add(e); bx(e, .2, .18, .1, CATM.fur, 0, 0, 0); bx(e, .1, .1, .02, CATM.accent, 0, -.01, .055); }); u.ears = true; }
+    if (t === 'towel') { bx(g, .68, .12, .52, cm, 0, .83, 0); const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 256, 64); x.fillStyle = '#fff'; let f = 34; do { x.font = `bold ${f}px sans-serif`; f -= 2; } while (x.measureText(STAGE_CR[k][0]).width > 240 && f > 12); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(STAGE_CR[k][0], 128, 34);
+      const fr = new T.Mesh(new T.PlaneGeometry(.5, .17), new T.MeshLambertMaterial({ map: new T.CanvasTexture(cv), side: T.DoubleSide })); fr.position.set(-.18, .6, .262); fr.rotation.z = -Math.PI / 2; g.add(fr); bx(g, .17, .5, .02, cm, -.18, .6, .25);
+      bx(g, .17, .48, .03, cm, .18, .58, .26); bx(g, .17, .05, .035, L(0xffffff), .18, .36, .26); bx(g, .17, .05, .035, L(0xffffff), -.18, .34, .26); }
+    if (t === 'key') { bx(g, .42, .42, .18, L(0xfff1dc), 0, .56, -.33); bx(g, .3, .14, .05, cm, 0, .48, -.44); [-.13, .13].forEach(x => bx(g, .06, .5, .04, cm, x, .6, .26));
+      const kr = new T.Group(); kr.position.set(.22, .4, -.43); g.add(kr); kr.add(new T.Mesh(new T.TorusGeometry(.04, .012, 6, 14), L(0xc9c9d4)));
+      const ac = new T.Mesh(new T.CylinderGeometry(.13, .13, .025, 24), new T.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: .6, shininess: 100 })); ac.rotation.x = Math.PI / 2; ac.position.y = -.17; kr.add(ac); disc(kr, .11, 0, -.17, -.016, Math.PI); disc(kr, .11, 0, -.17, .016); u.swing = kr; }
+    return g;
+  }
+  const CSLOT = new Set(['chand', 'chead', 'cneck', 'cback']);
   function wear(slot, id, parent, sc) {
     if (worn[slot]) worn[slot].parent && worn[slot].parent.remove(worn[slot]); worn[slot] = null;
-    if (id === 'none') return; const m = slot === 'aura' && NEWAURA.includes(id) ? auraMesh(id) : accMesh(id); m.scale.setScalar(sc); parent.add(m); worn[slot] = m;
+    if (id === 'none') return; const m = CSLOT.has(slot) ? collabMesh(id) : slot === 'aura' && NEWAURA.includes(id) ? auraMesh(id) : accMesh(id); m.scale.setScalar(sc); parent.add(m); worn[slot] = m;
   }
   let furRainbow = false;
   function apply(e) {
@@ -4031,14 +4102,16 @@ const CUSTOM = (() => {
     CATM.accent.color.set(item('accent', e.accent)[3]); drawFace(e, fh);
     const sc = item('shirt', e.shirt)[3];
     if (e.pattern === 'none') { CATM.shirt.map = null; CATM.shirt.color.set(sc); } else { CATM.shirt.map = patTex(sc, e.pattern); CATM.shirt.color.set('#ffffff'); }
-    const su = e.suit && e.suit !== 'none' && SUITC[e.suit]; if (su) { CATM.shirt.map = null; CATM.shirt.color.setHex(su); }
+    const su = e.suit && e.suit !== 'none' && SUITC[e.suit]; if (su) { CATM.shirt.map = null; CATM.shirt.color.setHex(su); } else if (e.collab && e.collab !== 'none') { CATM.shirt.map = collabTex(+e.collab.slice(1)); CATM.shirt.color.set('#ffffff'); }
     CATM.shirt.needsUpdate = true; suitWear(e.suit);
-    wear('hat', su ? 'none' : e.hat, head, 1.1); wear('faceacc', su ? 'none' : e.faceacc, head, 1.1); wear('neck', su ? 'none' : e.neck, body, 1.05); wear('back', su ? 'none' : e.back, body, 1.05); wear('aura', e.aura, cat, 1); setPet(e.pet); if (window.__RIDE) window.__RIDE.setVeh(e.ride);
-    drawTag(e); tagS.visible = !!e.tag; tagS.position.y = su ? ({ santa: 3.2, bee: 2.95, astro: 2.65, dino: 2.6, shark: 2.75, peng: 2.55 })[e.suit] || 2.6 : e.hat === 'wizard' ? 3.15 : e.hat !== 'none' ? 2.75 : 2.45;
+    const chd = su ? 'none' : e.chead || 'none', cnk = su ? 'none' : e.cneck || 'none', cbk = su ? 'none' : e.cback || 'none', chn = e.chand || 'none';
+    wear('chead', chd, head, 1); wear('cneck', cnk, body, 1); wear('cback', cbk, body, 1); wear('chand', chn, chn.startsWith('balloon') ? body : armR, 1); if (chd !== 'none') EARS.forEach(x => x.visible = false);
+    wear('hat', su || chd !== 'none' ? 'none' : e.hat, head, 1.1); wear('faceacc', su ? 'none' : e.faceacc, head, 1.1); wear('neck', su || cnk !== 'none' ? 'none' : e.neck, body, 1.05); wear('back', su || cbk !== 'none' ? 'none' : e.back, body, 1.05); wear('aura', e.aura, cat, 1); setPet(e.pet); if (window.__RIDE) window.__RIDE.setVeh(e.ride);
+    drawTag(e); tagS.visible = !!e.tag; tagS.position.y = su ? ({ santa: 3.2, bee: 2.95, astro: 2.65, dino: 2.6, shark: 2.75, peng: 2.55 })[e.suit] || 2.6 : chd !== 'none' ? 2.75 : e.hat === 'wizard' ? 3.15 : e.hat !== 'none' ? 2.75 : 2.45;
   }
   /* 화면 */
   const panel = $('closet');
-  function cost(e) { let n = 0; const need = [], lock = []; Object.keys(C).forEach(sl => { const it = item(sl, e[sl]), k = sl + ':' + it[0]; if (has(sl, it[0])) return; if (FANT.req[k] != null) { const t = FANT.TIERS[FANT.req[k]]; lock.push(`🔒 ${t[1]} ${t[2]} 팬 등급이 필요해요`); } else if (offSeason(k)) lock.push(`${SEASON[k][1]} 아이템이에요`); else { n += it[2]; need.push([sl, it[0]]); } }); return { n, need, lock }; }
+  function cost(e) { let n = 0; const need = [], lock = []; Object.keys(C).forEach(sl => { const it = item(sl, e[sl]), k = sl + ':' + it[0]; if (has(sl, it[0])) return; if (FANT.min[k] != null && FANT.lv() < FANT.min[k]) { const t = FANT.TIERS[FANT.min[k]]; lock.push(`🔒 ${t[1]} ${t[2]} 팬부터 살 수 있어요`); } else if (FANT.req[k] != null) { const t = FANT.TIERS[FANT.req[k]]; lock.push(`🔒 ${t[1]} ${t[2]} 팬 등급이 필요해요`); } else if (offSeason(k)) lock.push(`${SEASON[k][1]} 아이템이에요`); else { n += it[2]; need.push([sl, it[0]]); } }); return { n, need, lock }; }
   function render() {
     const e = trial; setTxt('clKern', FUN.getKern());
     const tabs = $('clTabs'); if (!tabs.children.length) TABS.forEach(([nm], i) => { const b = document.createElement('button'); b.textContent = nm; b.addEventListener('click', () => { tab = i; render(); }); tabs.appendChild(b); });
@@ -4046,23 +4119,40 @@ const CUSTOM = (() => {
     const body_ = $('clBody'); body_.textContent = '';
     if (TABS[tab][0].endsWith('이름표')) { const F = FANT, l = F.lv(), cu = F.TIERS[l], nx = F.next(), fb = document.createElement('div'), pct = nx ? Math.min(100, (F.total() - cu[0]) / (nx[0] - cu[0]) * 100) : 100; fb.className = 'clfan';
       fb.innerHTML = `<b>${l ? cu[1] + ' ' + cu[2] + ' 팬' : '🐾 아직 팬 등급이 없어요'}</b><small>누적 후원 ${fmt(F.total())}캐시${nx ? ` · ${nx[1]} ${nx[2]}까지 ${fmt(nx[0] - F.total())}캐시` : ' · 최고 등급'}</small><i><s style="width:${pct.toFixed(1)}%"></s></i>${nx ? `<small class="rw">다음 보상: ${F.RW[l + 1]}</small>` : ''}`; body_.appendChild(fb); }
+    if (TABS[tab][1].includes('eyes')) { const h = document.createElement('h4'); h.textContent = '표정 세트 (눌러서 한 번에 바꾸기)'; body_.appendChild(h); const row = document.createElement('div'); row.className = 'clface';
+      FACES.forEach(([nm, ic, f]) => { const b = document.createElement('button'); b.type = 'button'; const on = Object.entries(f).every(([k, v]) => trial[k] === v); if (on) b.classList.add('on'); b.innerHTML = `<span></span><small></small>`; b.firstChild.textContent = ic; b.lastChild.textContent = nm;
+        b.addEventListener('click', () => { Object.assign(trial, f); apply(trial); render(); blip(700, 1000, .06, 'triangle', .03); }); row.appendChild(b); }); body_.appendChild(row); }
+    const isCol = TABS[tab][1].includes('collab');
+    if (isCol) { const h = document.createElement('h4'); h.textContent = '크리에이터 고르기 (누구나 구매 · 🥇 골드 팬 무료)'; body_.appendChild(h); const row = document.createElement('div'); row.className = 'clcr';
+      STAGE_CR.forEach((c, k) => { const b = document.createElement('button'); b.type = 'button'; if (k === selCr) b.classList.add('on'); const im = document.createElement('span'); im.style.background = `center/cover url(cr/${k}.jpg)`; im.style.borderColor = crCol(k); const nm = document.createElement('small'); nm.textContent = c[0]; b.append(im, nm);
+        if (['collab', 'chand', 'chead', 'cneck', 'cback'].some(sl => crIdx(trial[sl]) === k)) b.classList.add('wear');
+        b.addEventListener('click', () => { selCr = k; render(); }); row.appendChild(b); }); body_.appendChild(row);
+      const sh = document.createElement('p'); sh.className = 'clhint'; sh.textContent = '같은 크리에이터의 굿즈 티 + 머리띠 + 응원봉을 모두 착용하면 덕후 세트 완성 · 응원봉은 그 크리에이터 하우스에서 더 밝게 빛나요'; body_.appendChild(sh); }
     TABS[tab][1].forEach(sl => {
       const h = document.createElement('h4'); h.textContent = C[sl].name; const hc = document.createElement('small'); hc.textContent = `${C[sl].items.filter(x => has(sl, x[0])).length}/${C[sl].items.length} 보유`; h.appendChild(hc); body_.appendChild(h);
       const gr = document.createElement('div'); gr.className = 'clg';
       C[sl].items.forEach(([id, nm, pr, ic]) => {
+        if (isCol && id !== 'none' && crIdx(id) !== selCr) return;
         const b = document.createElement('button'), on = e[sl] === id, own = has(sl, id), worn_ = eq[sl] === id, [rk, rkN] = RARE(pr);
         b.className = `r-${rk}` + (on ? ' on' : '') + (own ? ' own' : '') + (worn_ ? ' worn' : ''); b.title = `${nm} · ${rkN}` + (own ? ' · 보유' : ` · 강냉이 ${pr}`);
         if (pr) { const r_ = document.createElement('i'); r_.className = 'rk'; r_.textContent = rkN; b.appendChild(r_); }
         if (NEWITEM.has(sl + ':' + id) && !own) { const n_ = document.createElement('b'); n_.className = 'nw'; n_.textContent = 'NEW'; b.appendChild(n_); }
         const sw = document.createElement('span'); sw.className = 'sw';
-        if (ic === 'rainbow') sw.style.background = 'linear-gradient(135deg,#ff6b5a,#ffd45a,#7ed957,#4fb8ee,#b18cff)';
+        if (ic.startsWith('img:')) { sw.style.background = `center/cover url(${ic.slice(4)})`; sw.style.borderRadius = '50%'; }
+        else if (ic === 'rainbow') sw.style.background = 'linear-gradient(135deg,#ff6b5a,#ffd45a,#7ed957,#4fb8ee,#b18cff)';
         else if (ic === 'galaxy') sw.style.background = 'radial-gradient(circle at 35% 30%,#fff 0 7%,#c9b0ff 20%,#5a46c8 62%,#1b1640)';
         else if (ic[0] === '#') { sw.style.background = ic; } else { sw.textContent = ic; sw.classList.add('ic'); }
-        const t = document.createElement('small'); t.textContent = nm; const p_ = document.createElement('em'); const fk = sl + ':' + id, fq = FANT.req[fk], ff = FANT.free[fk]; p_.textContent = own ? (worn_ ? '✓ 착용 중' : ff != null && !owned.has(fk) ? `${FANT.TIERS[ff][1]} 팬 무료` : '보유') : fq != null ? `🔒 ${FANT.TIERS[fq][2]} 팬` : ff != null ? `🍿${pr} · ${FANT.TIERS[ff][1]}무료` : SEASON[fk] ? (offSeason(fk) ? `🔒 ${SEASON[fk][1]}` : `🍿${pr} · 🎄한정`) : `🍿${pr}`; if (fq != null || ff != null) { b.classList.add('fan'); b.title = `${nm} · ${FANT.TIERS[fq != null ? fq : ff][2]} 팬 ${fq != null ? '전용' : '무료'}`; }
+        const t = document.createElement('small'); t.textContent = nm; const p_ = document.createElement('em'); const fk = sl + ':' + id, fq = FANT.req[fk], ff = FANT.free[fk]; const fm = FANT.min[fk]; p_.textContent = own ? (worn_ ? '✓ 착용 중' : ff != null && !owned.has(fk) ? `${FANT.TIERS[ff][1]} 팬 무료` : '보유') : fm != null && FANT.lv() < fm ? `🔒 ${FANT.TIERS[fm][2]} 팬` : fq != null ? `🔒 ${FANT.TIERS[fq][2]} 팬` : ff != null ? `🍿${pr} · ${FANT.TIERS[ff][1]}무료` : SEASON[fk] ? (offSeason(fk) ? `🔒 ${SEASON[fk][1]}` : `🍿${pr} · 🎄한정`) : `🍿${pr}`; if (fq != null || ff != null) { b.classList.add('fan'); b.title = `${nm} · ${FANT.TIERS[fq != null ? fq : ff][2]} 팬 ${fq != null ? '전용' : '무료'}`; }
         b.append(sw, t, p_); b.addEventListener('click', () => { trial[sl] = id; apply(trial); render(); preview(sl, id); blip(600, 900, .05, 'triangle', .03); }); gr.appendChild(b);
       });
       body_.appendChild(gr);
     });
+    if (TABS[tab][1].includes('suit')) { const h = document.createElement('h4'); h.textContent = '🎁 세트 효과 (모두 착용하면 점프할 때 특별 효과)'; body_.appendChild(h); const box = document.createElement('div'); box.className = 'clsets'; const cur = setOf(trial);
+      const NM = { suit: '코스튬', trail: '발자국', jump: '점프', aura: '오라', ride: '탈것' };
+      SETS.forEach(st => { const b = document.createElement('button'); b.type = 'button'; if (cur === st) b.classList.add('on'); const nb = document.createElement('b'); nb.textContent = st.n + (cur === st ? ' · 완성!' : ''); b.appendChild(nb);
+        const ch = document.createElement('span'); Object.entries(st.need).forEach(([sl, id]) => { const i_ = document.createElement('i'); const it = item(sl, id); i_.textContent = `${trial[sl] === id ? '✓' : '·'} ${it[3]} ${it[1]}`; if (trial[sl] === id) i_.className = 'ok'; i_.title = NM[sl]; ch.appendChild(i_); }); b.appendChild(ch);
+        const sy = document.createElement('small'); sy.textContent = `점프하면 “${st.say}” · 눌러서 한 번에 입어 보기`; b.appendChild(sy);
+        b.addEventListener('click', () => { Object.assign(trial, st.need); apply(trial); render(); setFx(st, cat.position); }); box.appendChild(b); }); body_.appendChild(box); }
     if (TABS[tab][0].endsWith('이름표')) {
       const h = document.createElement('h4'); h.textContent = '닉네임 (무료 · 8자까지)'; body_.appendChild(h);
       const row = document.createElement('div'); row.className = 'clnick';
@@ -4082,7 +4172,7 @@ const CUSTOM = (() => {
   function buy() {
     const { n, need, lock } = cost(trial); if (lock.length || (n && !FUN.spend(n))) return;
     need.forEach(([sl, id]) => owned.add(sl + ':' + id));
-    const oldNick = eq.nick; eq = Object.assign({}, trial); persist(); apply(eq);
+    const oldNick = eq.nick, oldSet = setOf(eq); eq = Object.assign({}, trial); persist(); apply(eq); { const ns = setOf(eq); if (ns && ns !== oldSet) setTimeout(() => toast(`🎁 ${ns.n} 완성! 점프하면 “${ns.say}”`), 900); }
     if (eq.nick !== oldNick) renameMe(eq.nick);
     if (n) { burst(cat.position.clone().setY(cat.position.y + 1.6), [pinkM, kMat2, skyM, white], 20, 5, .12); popFx(cat.position.clone().setY(cat.position.y + 1.6)); blip(660, 1320, .2, 'triangle', .06); }
     toast(n ? `꾸미기 완료! 강냉이 🍿${n} 사용` : '꾸미기를 적용했어요'); render();
@@ -4158,7 +4248,9 @@ const CUSTOM = (() => {
   let trailT = 0, lastX = P.x, lastZ = P.z, lastNow = performance.now(), lastY = P.y, jumpCd = 0, wasUp = false;
   function tick(now) {
     if (furRainbow) { const h = furRainbow === 2 ? .7 + Math.sin(now / 900) * .08 : (now / 2500) % 1, c = new T.Color().setHSL(h, .8, furRainbow === 2 ? .74 + Math.sin(now / 400) * .05 : .78); CATM.fur.color.copy(c); }
-    Object.values(worn).forEach(m => { if (!m) return; const u = m.userData; if (u.spin) m.rotation.y += .016 * u.spin; if (u.flap) { const f = Math.sin(now / 160) * .35; u.flap[0].rotation.y = .5 + f; u.flap[1].rotation.y = -.5 - f; } if (u.jet) u.jet.forEach(j => { j.scale.setScalar(.42 + rnd() * .2); j.material.opacity = .6 + rnd() * .3; }); });
+    Object.values(worn).forEach(m => { if (!m) return; const u = m.userData; if (u.spin) m.rotation.y += .016 * u.spin; if (u.flap) { const f = Math.sin(now / 160) * .35; u.flap[0].rotation.y = .5 + f; u.flap[1].rotation.y = -.5 - f; } if (u.bob) u.bob.position.y = 2.25 + Math.sin(now / 500) * .06; if (u.swing) u.swing.rotation.z = Math.sin(now / 300) * .3;
+      if (u.stick) { const home = typeof crScene !== 'undefined' && crScene === 'house' && curLabel && curLabel.crName === (STAGE_CR[u.ck] || [])[0]; const b_ = home ? 1.9 + Math.sin(now / 120) * .35 : 1.05 + Math.sin(now / 400) * .08; u.stick.scale.setScalar(b_); u.stick.material.opacity = home ? 1 : .75; }
+      if (u.jet) u.jet.forEach(j => { j.scale.setScalar(.42 + rnd() * .2); j.material.opacity = .6 + rnd() * .3; }); });
     const e = open ? trial : eq, mv = Math.hypot(cat.position.x - lastX, cat.position.z - lastZ); lastX = cat.position.x; lastZ = cat.position.z;
     if (e.trail !== 'none' && (open || mv > .02 && mv < 1) && (trailT -= .016) <= 0) {
       trailT = .1; const tr = e.trail, p = cat.position.clone(); p.y += .15;
@@ -4172,7 +4264,7 @@ const CUSTOM = (() => {
     const dtc = Math.min(.05, Math.max(.001, (now - lastNow) / 1000)); lastNow = now;
     Object.values(worn).forEach(m => { if (m && m.userData.parts) auraTick(m, now); });
     const vyE = (cat.position.y - lastY) / dtc; lastY = cat.position.y; jumpCd -= dtc;
-    if (!open && e.jump !== 'none' && mode !== 'stairs' && vyE > 3 && !wasUp && jumpCd <= 0) { jumpFx(e.jump, cat.position); jumpCd = .5; } wasUp = vyE > 1;
+    const stE = setOf(e); if (!open && (e.jump !== 'none' || stE) && mode !== 'stairs' && vyE > 3 && !wasUp && jumpCd <= 0) { if (e.jump !== 'none') jumpFx(e.jump, cat.position); if (stE) setFx(stE, cat.position); jumpCd = .5; } wasUp = vyE > 1;
     if (open && e.jump !== 'none' && TABS[tab][1].includes('jump') && (previewT -= dtc) <= 0) { previewT = 2.4; jumpFx(e.jump, cat.position); }
     petTick(dtc, now);
     if (open) { const dg = ((showA * 180 / Math.PI) % 360 + 360) % 360; setTxt('rotDeg', `${Math.round(dg)}°`); $('rotNeedle').setAttribute('transform', `rotate(${dg} 20 20)`); }
