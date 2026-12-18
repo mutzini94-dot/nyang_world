@@ -2286,6 +2286,16 @@ function accMesh(id) {
   if (id === 'wings') { const lw = new T.Group(), rw = new T.Group(); lw.position.set(-.1, .72, -.25); rw.position.set(.1, .72, -.25); g.add(lw, rw);
     [lw, rw].forEach((w, s) => { const sg = s ? 1 : -1; [[.55, .18, .05], [.46, .16, -.1], [.34, .14, -.24]].forEach(([len, h, y]) => part(len, h, .04, L(0xffffff), sg * len / 2, y, 0, w)); });
     g.userData.flap = [lw, rw]; GL(0xfff6d6, 1.4, 0, .7, -.35); }
+  if (id === 'bell') { A(.66, .08, .5, 0xe0453a, 0, .82, 0); AM(new T.SphereGeometry(.09, 12, 10), 0xffcf3a, 0, .71, .27); AB(.08, .02, .02, 0x2b2140, 0, .68, .355); }
+  if (id === 'lei') { for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; AM(new T.SphereGeometry(.075, 8, 6), [0xff6fa0, 0xffd45a, 0xffffff, 0xff9f43][i % 4], Math.sin(a) * .35, .8 - Math.max(0, Math.cos(a)) * .08, Math.cos(a) * .27); } }
+  if (id === 'medal') { A(.66, .05, .5, 0x4fb8ee, 0, .84, 0); A(.1, .2, .03, 0x4fb8ee, 0, .72, .26); const md = AM(new T.CylinderGeometry(.12, .12, .03, 20), 0xffcf3a, 0, .58, .27); md.rotation.x = Math.PI / 2; GL(0xffe08a, .45, 0, .58, .31, starTex); }
+  if (id === 'headph') { A(.74, .05, .06, 0x2b2140, 0, .87, -.2); [-1, 1].forEach(s => { A(.1, .18, .2, 0x2b2140, s * .36, .84, .04); AB(.02, .12, .14, 0x4ee8a8, s * .415, .84, .04); }); }
+  if (id === 'jetpack') { const jt = []; [-1, 1].forEach(s => { AM(new T.CylinderGeometry(.11, .11, .44, 12), 0xd9dde6, s * .13, .6, -.36); const nz = AM(new T.ConeGeometry(.1, .14, 10), 0x3a3f55, s * .13, .32, -.36); nz.rotation.x = Math.PI; AM(new T.ConeGeometry(.11, .14, 12), 0xff6fa0, s * .13, .89, -.36); jt.push(GL(0xff8a3d, .5, s * .13, .2, -.36)); }); A(.2, .3, .06, 0x3a3f55, 0, .6, -.28); g.userData.jet = jt; }
+  if (id === 'batwing') { const lw = new T.Group(), rw = new T.Group(); lw.position.set(-.1, .72, -.25); rw.position.set(.1, .72, -.25); g.add(lw, rw);
+    [lw, rw].forEach((w, s) => { const sg = s ? 1 : -1; [[.6, .1, .08], [.5, .2, -.08], [.36, .16, -.24]].forEach(([len, h, y]) => part(len, h, .04, L(0x3a2350), sg * len / 2, y, 0, w)); [.2, .38, .54].forEach(x => { const t = part(.08, .08, .04, L(0x3a2350), sg * x, -.34 + x * .2, 0, w); t.rotation.z = Math.PI / 4; }); part(.06, .06, .05, L(0xff4f6b), sg * .58, .16, 0, w); });
+    g.userData.flap = [lw, rw]; }
+  if (id === 'shell') { const sh = AM(new T.SphereGeometry(.38, 14, 10), 0x5aa34a, 0, .58, -.27); sh.scale.set(1, 1.05, .5); [[0, .66], [-.17, .52], [.17, .52], [-.15, .78], [.15, .78], [0, .44]].forEach(([x, y]) => { const h = A(.13, .13, .04, 0x3f7f34, x, y, -.45); h.rotation.z = Math.PI / 4; }); A(.7, .05, .14, 0xe6d58a, 0, .36, -.26); }
+  if (id === 'sword') { const sw = new T.Group(); sw.position.set(0, .6, -.32); sw.rotation.z = .7; g.add(sw); part(.09, .78, .03, L(0xdfe9f7), 0, .42, 0, sw); part(.28, .05, .07, L(0xffcf3a), 0, .01, 0, sw); part(.06, .22, .06, L(0x8a5a35), 0, -.12, 0, sw); part(.06, .06, .07, new T.MeshBasicMaterial({ color: 0xff6fa0 }), 0, .01, .02, sw); const gl = glow(0x9fe8ff, .9, glowTex, true, .45); gl.position.set(0, .45, 0); sw.add(gl); }
   if (id === 'balloon') { A(.015, 1.25, .015, 0xffffff, .48, 1.05, .05); const b = AM(new T.SphereGeometry(.24, 12, 10), 0xff3d7f, .48, 1.86, .05); b.scale.y = 1.15; A(.06, .06, .06, 0xff3d7f, .48, 1.6, .05); }
   if (id === 'lightstick') { A(.05, .18, .05, 0xffffff, 0, -.38, .1); AB(.11, .26, .11, 0xff9cc0, 0, -.58, .1); GL(0xff6fa0, .9, 0, -.6, .1); }
   if (id === 'bouquet') { const cn = AM(new T.ConeGeometry(.13, .28, 8), 0xffd1e1, 0, -.44, .12); cn.rotation.x = Math.PI; [[0, 0], [.07, .03], [-.07, .03], [0, .07], [.05, -.05], [-.05, -.05]].forEach(([x, z], i) => AM(sphS, [0xff6fa0, 0xffd45a, 0xffffff, 0xb18cff][i % 4], x, -.27, .12 + z)); }
@@ -2349,7 +2359,7 @@ function showAlert(a) {
 function donate(cr, donor, amt, msg, item, force) {
   const isMe = donor === ME, lv0 = fanLv(cr.mine); if (window.__LHC) window.__LHC.don(donor, amt, cr, msg);
   cr.total += amt; cr.donors[donor] = (cr.donors[donor] || 0) + amt;
-  if (isMe) { cr.mine += amt; wallet -= amt; if (cr.lb === todayLb && !todayUsed()) { setTodayUsed(); const bn = Math.round(amt * .1); wallet += bn; setTimeout(() => toast(`오늘의 레이블 첫 후원 보너스 +${fmt(bn)}캐시!`), 1300); } }
+  if (isMe) { cr.mine += amt; wallet -= amt; FANT.add(amt); if (cr.lb === todayLb && !todayUsed()) { setTodayUsed(); const bn = Math.round(amt * .1); wallet += bn; setTimeout(() => toast(`오늘의 레이블 첫 후원 보너스 +${fmt(bn)}캐시!`), 1300); } }
   const lvUp = isMe && fanLv(cr.mine) > lv0;
   if (item) equip(cr, item);
   let type = item ? 'gift' : amt >= 50000 ? 'big' : amt >= 20000 ? 'dance' : amt >= 5000 ? 'wave' : 'thanks';
@@ -2469,8 +2479,8 @@ const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const cho = s_ => [...s_].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('');
 const norm = s_ => s_.replace(/\s+/g, '').toLowerCase();
 const qHit = (q, s_) => { const n = norm(s_); return n.includes(q) || cho(n).includes(q); };
-function badgesOf(lb) { const b = [], mk = (t, bg, fg = '#fff') => b.push({ t, bg, fg }); if (lb.mine) mk('👑 내 방', '#ffd45a', '#2b2140');
-  if (lb === todayLb) mk('★ 오늘', '#ffd45a', '#2b2140'); if (lb.hot) mk('🔥 지금 뜨는', '#ff6b5a'); if (lb.isNew) mk('NEW', '#7ed957', '#123018'); if (lb.live) mk('● LIVE', '#e0453a'); if (lb.event) mk('이벤트', '#9b7bff'); return b; }
+function badgesOf(lb) { const b = [], mk = (t, bg, fg = '#fff') => b.push({ t, bg, fg }); if (lb.mine) mk('👑 내 방', '#ffd45a', '#2b2140'); if (lb.live) mk('● LIVE', '#e0453a');
+  if (lb === todayLb) mk('★ 오늘', '#ffd45a', '#2b2140'); if (lb.hot) mk('🔥 지금 뜨는', '#ff6b5a'); if (lb.isNew) mk('NEW', '#7ed957', '#123018'); if (lb.event) mk('이벤트', '#9b7bff'); return b; }
 const LOOK = { rings: [], bulbs: [], glows: [], floors: [] };
 {
   const ft = tex('#141a33', .06, g => px(g, '#222b52', [[0, 0, 16, 1], [0, 0, 1, 16]]));
@@ -3756,6 +3766,21 @@ const FUN = (() => {
 crowd.forEach(c => { c.hx = c.x; c.hz = c.z; });
 
 /* ---------- 내 캐릭터 꾸미기 (강냉이) ---------- */
+/* 팬 등급: 내 누적 후원액(모든 크리에이터 합 · 이 기기에 저장, 서버가 붙으면 NYANG.setFanTotal로 덮어씀) */
+const FANT = (() => {
+  const TIERS = [[0, '', '일반', null], [10000, '🥉', '브론즈', '#d08a4e'], [50000, '🥈', '실버', '#c3cde0'], [200000, '🥇', '골드', '#ffc93a'], [1000000, '💎', '다이아', '#5fe0ff']];
+  const req = { 'title:fan1': 1, 'title:fan2': 2, 'title:fan3': 3, 'title:fan4': 4 }, free = { 'aura:hearts': 2, 'ride:hover': 3, 'suit:astro': 3, 'back:wings': 4, 'aura:galaxy': 4 };
+  const RW = ['', '브론즈 팬 칭호 · 이름표 테두리', '실버 팬 칭호 · 하트 오라 무료', '골드 팬 칭호 · 호버보드 · 우주복 무료', '다이아 팬 칭호 · 천사 날개 · 은하 오라 무료'];
+  const st = document.createElement('style'); st.textContent = `#clBody .clfan{margin:2px 0 10px;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,#2b2140,#45306e);color:#fff}#clBody .clfan b{display:block;font:800 15px var(--df)}#clBody .clfan small{display:block;font-size:12px;color:#d9d0f5;margin-top:2px}#clBody .clfan small.rw{color:#ffd45a}
+#clBody .clfan i{display:block;height:8px;margin-top:6px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}#clBody .clfan s{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff6fa0,#ffd45a)}#clBody .clg button.fan{box-shadow:inset 0 0 0 2px #ffd45a}`; document.head.appendChild(st);
+  let tot = 0; try { tot = +localStorage.getItem('nyang-fan-total') || 0; } catch (e) {}
+  const lvOf = v => TIERS.reduce((a, t, i) => v >= t[0] ? i : a, 0);
+  function set(v) { const l0 = lvOf(tot); tot = Math.max(0, Math.round(+v || 0)); try { localStorage.setItem('nyang-fan-total', String(tot)); } catch (e) {} const l1 = lvOf(tot);
+    if (l1 > l0) { const t = TIERS[l1]; setTimeout(() => { toast(`🎉 팬 등급 업! ${t[1]} ${t[2]} 팬 · ${RW[l1]}`); [784, 988, 1318].forEach((f, i) => setTimeout(() => blip(f, f, .18, 'triangle', .06), i * 110)); }, 900); }
+    try { CUSTOM.refreshLook(); } catch (e) {} }
+  return { TIERS, req, free, RW, total: () => tot, lv: () => lvOf(tot), add: a => set(tot + a), set,
+    tag: () => { const l = lvOf(tot); return l ? TIERS[l] : null; }, next: () => { const l = lvOf(tot); return l < TIERS.length - 1 ? TIERS[l + 1] : null; } };
+})();
 const CUSTOM = (() => {
   const C = {
     fur: { name: '털 색', items: [['white', '하양', 0, '#ffffff'], ['cream', '크림', 10, '#fff1d6'], ['grey', '회색', 10, '#c9c9d4'], ['cheese', '치즈', 20, '#ffc27a'], ['choco', '초코', 25, '#8a5a44'],
@@ -3780,15 +3805,24 @@ const CUSTOM = (() => {
   C.jump = { name: '점프 효과', items: [['none', '없음', 0, '—'], ['popcorn', '팝콘 팡', 30, '🍿'], ['heart', '하트 팡', 40, '💖'], ['star', '별 폭죽', 40, '🌟'], ['ring', '무지개 링', 80, '🌈'], ['firework', '불꽃놀이', 150, '🎆']] };
   C.pet = { name: '함께 다니는 펫', items: [['none', '없음', 0, '—'], ['chick', '병아리', 40, '🐤'], ['kitten', '아기 냥이', 60, '🐱'], ['puppy', '강아지', 60, '🐶'], ['bunny', '토끼', 80, '🐰'], ['penguin', '펭귄', 100, '🐧'], ['ghost', '꼬마 유령', 120, '👻'], ['popfairy', '팝콘 요정', 180, '🧚'], ['dragon', '아기 드래곤', 250, '🐲']] };
   C.ride = { name: '탈것 (착용하면 광장에서 자동으로 타요 · PC는 R로 타고 내리기)', items: [['none', '없음 (걷기)', 0, '—'], ['scooter', '킥보드 ×1.6', 80, '🛴'], ['cloud', '구름 ×1.5', 150, '☁️'], ['hover', '호버보드 ×1.8', 220, '🛹']] };
-  const NEWITEM = new Set(['fur:lavender', 'fur:galaxy', 'trail:bubble', 'trail:note', 'trail:snow', 'trail:flower', 'trail:sparkle', 'trail:fire', 'aura:bubble', 'aura:notes', 'aura:snow', 'aura:halo', 'aura:flame', 'aura:butterfly', 'aura:galaxy', ...C.jump.items.slice(1).map(x => 'jump:' + x[0]), ...C.pet.items.slice(1).map(x => 'pet:' + x[0])]);
+  C.suit = { name: '전신 코스튬 (입으면 옷 · 모자 · 등 소품은 잠시 숨겨요)', items: [['none', '없음', 0, '—'], ['dino', '공룡 잠옷', 200, '🦖'], ['astro', '우주복', 250, '🚀'], ['santa', '산타 옷', 180, '🎅'], ['bee', '꿀벌 옷', 150, '🐝'], ['peng', '펭귄 탈', 180, '🐧'], ['shark', '상어 탈', 220, '🦈']] };
+  const SEASON = { 'suit:santa': [[11, 0], '🎄 12~1월 한정'] }, kstMon = () => new Date(Date.now() + 9 * 3600e3).getUTCMonth(), offSeason = k => SEASON[k] && !SEASON[k][0].includes(kstMon());
+  C.neck.items.push(['bell', '방울 목걸이', 25, '🔔'], ['lei', '꽃 목걸이', 35, '🌺'], ['headph', '목 헤드폰', 45, '🎧'], ['medal', '금메달', 60, '🥇']);
+  C.back.items.push(['shell', '거북 등껍질', 70, '🐢'], ['batwing', '박쥐 날개', 90, '🦇'], ['sword', '냥검', 100, '🗡️'], ['jetpack', '제트팩', 120, '🚀']);
+  C.aura.items.push(['kern', '강냉이 회오리', 60, '🍿'], ['sakura', '벚꽃 오라', 90, '🌸'], ['pixel', '픽셀 오라', 110, '🟪'], ['thunder', '번개 오라', 140, '⚡']);
+  C.trail.items.push(['paw', '발바닥', 30, '🐾'], ['leaf', '나뭇잎', 40, '🍃'], ['coin', '코인', 50, '🪙'], ['pixel', '픽셀', 60, '🟦'], ['thunder', '번개', 80, '⚡']);
+  C.jump.items.push(['cloud', '구름 펑', 40, '☁️'], ['shock', '충격파', 60, '💥'], ['confetti', '꽃가루', 70, '🎊'], ['thunder', '번개 낙뢰', 120, '🌩️']);
+  C.ride.items.push(['duck', '오리 튜브 ×1.4', 60, '🦆'], ['carpet', '마법 양탄자 ×1.7', 200, '🧞'], ['ufo', 'UFO ×1.9', 300, '🛸'], ['rocket', '로켓 ×2.0', 350, '🚀']);
+  C.title.items.push(['fan1', '브론즈 팬', 0, '🥉'], ['fan2', '실버 팬', 0, '🥈'], ['fan3', '골드 팬', 0, '🥇'], ['fan4', '다이아 팬', 0, '💎']); /* 팬 등급 전용 칭호 */
+  const NEWITEM = new Set(['fur:lavender', 'fur:galaxy', 'trail:bubble', 'trail:note', 'trail:snow', 'trail:flower', 'trail:sparkle', 'trail:fire', 'aura:bubble', 'aura:notes', 'aura:snow', 'aura:halo', 'aura:flame', 'aura:butterfly', 'aura:galaxy', ...C.jump.items.slice(1).map(x => 'jump:' + x[0]), ...C.pet.items.slice(1).map(x => 'pet:' + x[0]), ...C.suit.items.slice(1).map(x => 'suit:' + x[0]), 'neck:bell', 'neck:lei', 'neck:headph', 'neck:medal', 'back:shell', 'back:batwing', 'back:sword', 'back:jetpack', 'aura:kern', 'aura:sakura', 'aura:pixel', 'aura:thunder', 'trail:paw', 'trail:leaf', 'trail:coin', 'trail:pixel', 'trail:thunder', 'jump:cloud', 'jump:shock', 'jump:confetti', 'jump:thunder', 'ride:duck', 'ride:carpet', 'ride:ufo', 'ride:rocket']);
   const RARE = pr => pr === 0 ? ['base', '기본'] : pr < 30 ? ['common', '일반'] : pr < 60 ? ['rare', '희귀'] : pr < 150 ? ['epic', '영웅'] : ['legend', '전설'];
-  const TABS = [['🎨 털색', ['fur', 'accent']], ['😺 얼굴', ['eyes', 'mouth', 'blush']], ['👕 옷', ['shirt', 'pattern']], ['🎩 모자', ['hat', 'faceacc']], ['🎒 소품', ['neck', 'back']], ['✨ 효과', ['aura', 'trail', 'jump']], ['🐾 펫·탈것', ['pet', 'ride']], ['🏷️ 이름표', ['title']]];
-  const DEF = { fur: 'white', accent: 'pink', eyes: 'dot', mouth: 'w', blush: 'on', shirt: 'sky', pattern: 'none', hat: 'none', faceacc: 'none', neck: 'none', back: 'none', trail: 'none', aura: 'none', jump: 'none', pet: 'none', ride: 'none', title: 'none', nick: '냥치', tag: true };
+  const TABS = [['🎨 털색', ['fur', 'accent']], ['😺 얼굴', ['eyes', 'mouth', 'blush']], ['👕 옷', ['shirt', 'pattern']], ['🦖 코스튬', ['suit']], ['🎩 모자', ['hat', 'faceacc']], ['🎒 소품', ['neck', 'back']], ['✨ 효과', ['aura', 'trail', 'jump']], ['🐾 펫·탈것', ['pet', 'ride']], ['🏷️ 이름표', ['title']]];
+  const DEF = { fur: 'white', accent: 'pink', eyes: 'dot', mouth: 'w', blush: 'on', shirt: 'sky', pattern: 'none', hat: 'none', faceacc: 'none', neck: 'none', back: 'none', trail: 'none', aura: 'none', jump: 'none', pet: 'none', ride: 'none', suit: 'none', title: 'none', nick: '냥치', tag: true };
   const st = (() => { try { return JSON.parse(localStorage.getItem('nyang-look')) || {}; } catch (e) { return {}; } })();
   const owned = new Set(st.owned || []); let eq = Object.assign({}, DEF, st.eq || {}), trial = null, open = false, tab = 0, showA = 0, drag = null;
   const persist = () => { try { localStorage.setItem('nyang-look', JSON.stringify({ owned: [...owned], eq })); } catch (e) {} };
   const item = (slot, id) => C[slot].items.find(x => x[0] === id) || C[slot].items[0];
-  const has = (slot, id) => item(slot, id)[2] === 0 || owned.has(slot + ':' + id);
+  const has = (slot, id) => { const k = slot + ':' + id, fl = FANT.lv(); if (FANT.req[k] != null) return fl >= FANT.req[k]; if (FANT.free[k] != null && fl >= FANT.free[k]) return true; return item(slot, id)[2] === 0 || owned.has(k); };
 
   /* 얼굴 다시 그리기 */
   const lum = h => { const c = new T.Color(h); return c.r * .3 + c.g * .59 + c.b * .11; };
@@ -3831,14 +3865,15 @@ const CUSTOM = (() => {
     const g = nc.getContext('2d'); g.clearRect(0, 0, 512, 150); const ti = item('title', e.title);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (e.title !== 'none') { g.font = '34px Jua, sans-serif'; const tw = g.measureText(`${ti[3]} ${ti[1]}`).width + 36; g.fillStyle = '#ffd45a'; rr(g, 256 - tw / 2, 4, tw, 46, 18); g.fill(); g.fillStyle = '#2b2140'; g.fillText(`${ti[3]} ${ti[1]}`, 256, 28); }
-    g.font = '58px Jua, sans-serif'; const w = g.measureText(e.nick).width + 50; g.fillStyle = 'rgba(43,33,64,.82)'; rr(g, 256 - w / 2, 58, w, 84, 34); g.fill();
+    g.font = '58px Jua, sans-serif'; const w = g.measureText(e.nick).width + 50; g.fillStyle = 'rgba(43,33,64,.82)'; rr(g, 256 - w / 2, 58, w, 84, 34); g.fill(); { const ft = FANT.tag(); if (ft) { g.strokeStyle = ft[3]; g.lineWidth = 7; rr(g, 256 - w / 2 + 4, 62, w - 8, 76, 30); g.stroke(); } }
     g.fillStyle = '#fff'; g.fillText(e.nick, 256, 102); nt.needsUpdate = true;
   }
   if (document.fonts) document.fonts.load('58px Jua').then(() => drawTag(trial || eq)).catch(() => {});
   /* 새 오라 · 점프 효과 · 펫 */
   const snowTex = glyphTex('❄', '#dff4ff'), flowerTex = glyphTex('✿', '#ffb3d1'), note2Tex = glyphTex('♫', '#ffffff'), sparkTex = glyphTex('✦', '#fff6c2');
   const SP = (map, col, s, op = 1) => { const m = new T.Sprite(new T.SpriteMaterial({ map, color: col, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: op })); m.scale.setScalar(s); return m; };
-  const NEWAURA = ['bubble', 'notes', 'snow', 'halo', 'flame', 'butterfly', 'galaxy'];
+  const NEWAURA = ['bubble', 'notes', 'snow', 'halo', 'flame', 'butterfly', 'galaxy', 'kern', 'sakura', 'pixel', 'thunder'];
+  const pawTex = glyphTex('🐾', '#ffffff'), leafTex = glyphTex('❦', '#ffffff'), coinTex = glyphTex('●', '#ffffff'), boltTex = glyphTex('⚡', '#ffffff');
   function auraMesh(id) {
     const g = new T.Group(), u = g.userData; u.parts = [];
     const add = (o, d) => { g.add(o); u.parts.push(Object.assign({ o }, d)); return o; };
@@ -3852,6 +3887,10 @@ const CUSTOM = (() => {
       const w1 = new T.Mesh(new T.PlaneGeometry(.22, .18), wm), w2 = w1.clone(); w1.position.x = .11; w2.position.x = -.11; const p1 = new T.Group(), p2 = new T.Group(); p1.add(w1); p2.add(w2); b.add(p1, p2);
       part(.04, .04, .16, L(0x2b2140), 0, 0, 0, b); add(b, { a: i / 3 * 6.28, r: 1, y: 1.2, sp: 1.1, wob: i, wings: [p1, p2] });
     }
+    if (id === 'kern') for (let i = 0; i < 12; i++) { const m = new T.Mesh(new T.BoxGeometry(.13, .13, .13), new T.MeshBasicMaterial({ color: i % 3 ? 0xfff6d6 : 0xffd45a, transparent: true })); m.rotation.set(i, i * 2, 0); add(m, { a: i / 12 * 6.28, r: .85, y: 0, sp: 2, rise: .5, ph: i * .6 }); }
+    if (id === 'sakura') for (let i = 0; i < 14; i++) add(SP(flowerTex, i % 2 ? 0xffc4dc : 0xffffff, .28 + (i % 3) * .06, .95), { a: i / 14 * 6.28, r: .6 + (i % 4) * .17, y: 0, sp: .4, fall: .28 + (i % 3) * .08, ph: i * .53 });
+    if (id === 'pixel') for (let i = 0; i < 14; i++) { const m = new T.Mesh(new T.BoxGeometry(.11, .11, .11), new T.MeshBasicMaterial({ color: [0xff6fa0, 0x4fb8ee, 0x7ed957, 0xffd45a, 0xb18cff][i % 5], transparent: true })); add(m, { a: i / 14 * 6.28, r: .75 + (i % 3) * .12, y: 0, sp: .9, rise: .4, ph: i * .41 }); }
+    if (id === 'thunder') { add(SP(glowTex, 0x4fb8ff, 2.3, .32), { flick: .1, y: .9 }); for (let i = 0; i < 9; i++) add(SP(i % 3 ? sparkTex : boltTex, i % 3 ? 0x9fe8ff : 0xffffff, i % 3 ? .3 : .42), { a: i / 9 * 6.28, r: .9, y: (i % 3) * .5, sp: 3, tw: i }); }
     if (id === 'galaxy') { const rg = new T.Group(); rg.rotation.x = .5; add(rg, { spinOnly: .9 }); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28, s = SP(i % 3 ? glowTex : starTex, [0xb18cff, 0x7cc8f2, 0xffffff, 0xff9cc0][i % 4], i % 3 ? .3 : .4); s.position.set(Math.cos(a) * 1.05, 0, Math.sin(a) * 1.05); rg.add(s); }
       rg.position.y = 1.1; add(SP(glowTex, 0x7a5cff, 3, .35), { flick: .05, y: 1.1 }); }
     return g;
@@ -3876,6 +3915,11 @@ const CUSTOM = (() => {
     if (kind === 'popcorn') { burst(p, [kMat, kMat2], 16, 4, .11); return; }
     if (kind === 'heart') { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; addFx(glow(0xff6fa0, .5, heartTex, true, 1), { pos: p, v: new T.Vector3(Math.cos(a) * 2, 2.5 + rnd(), Math.sin(a) * 2), life: .9, g: -3, s1: .1 }); } return; }
     if (kind === 'star') { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; addFx(glow(RAINBOW[i % 4], .5, starTex, true, 1), { pos: p, v: new T.Vector3(Math.cos(a) * 3.2, 1 + rnd() * 2, Math.sin(a) * 3.2), life: .8, g: -2, s1: .05, spin: 6 }); } return; }
+    if (kind === 'cloud') { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; addFx(glow(0xffffff, .55, glowTex, false, .85), { pos: at.clone().setY(at.y + .15), v: new T.Vector3(Math.cos(a) * 1.6, .3, Math.sin(a) * 1.6), life: .7, s1: 1.1 }); } blip(300, 200, .1, 'triangle', .03); return; }
+    if (kind === 'shock') { [0, 1].forEach(i => { const r = new T.Mesh(new T.RingGeometry(.4, .5, 40), new T.MeshBasicMaterial({ color: i ? 0xffffff : 0x9fe8ff, transparent: true, opacity: .9, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false })); r.rotation.x = -Math.PI / 2; addFx(r, { pos: at.clone().setY(at.y + .05), life: .45 + i * .15, s1: 6 + i * 2 }); }); burst(at.clone().setY(at.y + .1), [skyM, white], 10, 4, .08); blip(160, 60, .18, 'sawtooth', .04); return; }
+    if (kind === 'confetti') { burst(p.clone().setY(p.y + .6), [pinkM, kMat2, skyM, white, L(0x7ed957), L(0xb18cff)], 36, 5, .08); blip(1200, 1800, .08, 'square', .025); return; }
+    if (kind === 'thunder') { for (let i = 0; i < 7; i++) addFx(glow(i % 2 ? 0xffffff : 0x9fe8ff, .9 - i * .06, glowTex, true, 1), { pos: at.clone().add(new T.Vector3((rnd() - .5) * .3, 4.2 - i * .6, (rnd() - .5) * .3)), life: .28, s1: .2 });
+      addFx(glow(0xffffff, 2.4, glowTex, true, .9), { pos: at.clone().setY(at.y + .3), life: .3, s1: .4 }); lightAt(at.clone().setY(at.y + 2), 6, 12); blip(90, 40, .3, 'sawtooth', .06); return; }
     if (kind === 'ring') {
       [0, 1, 2, 3].forEach(i => { const r = new T.Mesh(new T.RingGeometry(.4, .52, 40), new T.MeshBasicMaterial({ color: RAINBOW[i], transparent: true, opacity: .9, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.scale.setScalar(.6 + i * .25); addFx(r, { pos: at.clone().setY(at.y + .05 + i * .02), life: .7 + i * .08, s1: 4 + i }); });
       return;
@@ -3936,6 +3980,44 @@ const CUSTOM = (() => {
       else addFx(glow(0xff6fa0, .4, heartTex, true, 1), { pos: hp, v: new T.Vector3(0, .8, 0), life: 1, s1: .1 });
     }
   }
+  /* 전신 코스튬: 후드(얼굴은 열어 둠) · 팔다리 덧옷 · 등/꼬리 장식. 몸통은 옷 재질 색을 코스튬 색으로 바꿈 */
+  const EARS = head.children.filter(o => o.isGroup), SUITC = { dino: 0x6fcf6a, astro: 0xf2f4f8, santa: 0xe8423c, bee: 0xffcf2e, peng: 0x2b2f45, shark: 0x5b8fd6 };
+  let suitObjs = [];
+  function suitWear(id) {
+    suitObjs.forEach(o => o.parent && o.parent.remove(o)); suitObjs = []; EARS.forEach(e => e.visible = true); tail.children.forEach(c => c.visible = true);
+    if (!id || id === 'none' || !SUITC[id]) return;
+    const S_ = L(SUITC[id]), B_ = c => new T.MeshBasicMaterial({ color: c }), add = (o, p) => { p.add(o); suitObjs.push(o); return o; };
+    const bx = (p, w, h, d, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = part(w, h, d, m, x, y, z, p); p.remove(o); o.rotation.set(rx, ry, rz); return add(o, p); };
+    const hood = (m, front = true) => { bx(head, .98, .14, .9, m, 0, .44, -.02); bx(head, .07, .86, .9, m, -.49, .03, -.02); bx(head, .07, .86, .9, m, .49, .03, -.02); bx(head, .98, .86, .07, m, 0, .03, -.45);
+      if (front) { bx(head, .98, .13, .07, m, 0, .37, .43); bx(head, .98, .09, .07, m, 0, -.38, .43); bx(head, .09, .86, .07, m, -.45, 0, .43); bx(head, .09, .86, .07, m, .45, 0, .43); } EARS.forEach(e => e.visible = false); };
+    const limbs = m => { [armL, armR].forEach(a => bx(a, .2, .28, .23, m, 0, -.12, 0)); [hipL, hipR].forEach(h => bx(h, .25, .24, .27, m, 0, -.12, 0)); };
+    const tailG = () => { tail.children.forEach(c => c.visible = false); const g = new T.Group(); g.rotation.x = .45; return add(g, tail); };
+    const cone = (p, r, h, seg, m, x, y, z, rx, ry, rz, sz = 1) => { const o = new T.Mesh(new T.ConeGeometry(r, h, seg), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.z = sz; o.castShadow = true; return add(o, p); };
+    const sph = (p, r, m, x, y, z) => { const o = new T.Mesh(new T.SphereGeometry(r, 16, 12), m); o.position.set(x, y, z); return add(o, p); };
+    if (id === 'dino') { const D = L(0x3f9b45), Y = L(0xfff1b8), Wh = B_(0xffffff); hood(S_); limbs(S_); for (let i = 0; i < 5; i++) bx(head, .09, .1, .06, Wh, -.32 + i * .16, .3, .47, 0, 0, .78);
+      bx(body, .4, .36, .05, Y, 0, .55, .25); for (let i = 0; i < 4; i++) bx(body, .16, .16, .16, D, 0, 1.72 - i * .3, -.48 - (i > 1 ? (i - 1) * .06 : 0), 0, 0, .78);
+      const t = tailG(); bx(t, .32, .3, .4, S_, 0, 0, -.2); bx(t, .22, .2, .32, S_, 0, -.03, -.52); bx(t, .12, .12, .24, S_, 0, -.05, -.78); bx(t, .1, .1, .1, D, 0, .15, -.22, 0, 0, .78); bx(t, .08, .08, .08, D, 0, .1, -.52, 0, 0, .78); }
+    if (id === 'astro') { const Gy = L(0x9aa3b5), Or = L(0xff8a3d); limbs(S_);
+      const dm = add(new T.Mesh(new T.SphereGeometry(.72, 24, 18), new T.MeshPhongMaterial({ color: 0xbfe6ff, transparent: true, opacity: .3, shininess: 120, depthWrite: false })), head); dm.position.y = .04; dm.renderOrder = 3;
+      const rg = add(new T.Mesh(new T.TorusGeometry(.5, .07, 8, 24), Gy), body); rg.rotation.x = Math.PI / 2; rg.position.y = .86;
+      bx(body, .5, .6, .24, L(0xdfe3ec), 0, .62, -.36); [-.12, .12].forEach(x => bx(body, .12, .18, .12, Gy, x, .3, -.4)); bx(body, .3, .2, .04, Gy, 0, .6, .25);
+      [[-.07, 0xff4f6b], [0, 0x4ee8a8], [.07, 0xffd45a]].forEach(([x, c]) => bx(body, .05, .05, .03, B_(c), x, .62, .28)); bx(body, .66, .06, .5, Or, 0, .32, 0); }
+    if (id === 'santa') { const Wh = L(0xffffff), Bk = L(0x2b2140), Gd = L(0xffd45a); limbs(S_); EARS.forEach(e => e.visible = false);
+      cone(head, .42, .8, 4, S_, .08, .72, 0, 0, Math.PI / 4, -.35); bx(head, .94, .14, .86, Wh, 0, .4, 0); sph(head, .12, Wh, .34, 1.02, 0); bx(head, .5, .2, .06, Wh, 0, -.3, .42);
+      bx(body, .68, .1, .52, Bk, 0, .42, 0); bx(body, .14, .12, .04, Gd, 0, .42, .27); bx(body, .08, .4, .03, Wh, 0, .6, .25); [armL, armR].forEach(a => bx(a, .21, .07, .24, Wh, 0, -.25, 0));
+      const bg = sph(body, .34, L(0xa86b3c), 0, .85, -.48); bg.scale.set(1, 1.1, .8); }
+    if (id === 'bee') { const Bk = L(0x2b2140); limbs(Bk); [.42, .62].forEach(y => bx(body, .66, .08, .5, Bk, 0, y, 0)); bx(head, .94, .22, .86, S_, 0, .3, 0); bx(head, .96, .06, .88, Bk, 0, .3, 0); EARS.forEach(e => e.visible = false);
+      [-1, 1].forEach(s_ => { const a = add(new T.Group(), head); a.position.set(s_ * .18, .42, .1); a.rotation.z = -s_ * .3; bx(a, .04, .36, .04, Bk, 0, .18, 0); sph(a, .07, Bk, 0, .38, 0); });
+      const wm = new T.MeshPhongMaterial({ color: 0xdff4ff, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false });
+      [-1, 1].forEach(s_ => { const w = add(new T.Mesh(new T.CircleGeometry(.42, 20), wm), body); w.scale.set(.6, 1, 1); w.position.set(s_ * .32, .95, -.3); w.rotation.set(0, s_ * .9, s_ * .5); w.userData.wing = s_; });
+      cone(body, .12, .3, 8, Bk, 0, .3, -.34, -Math.PI / 2 - .5, 0, 0); tail.children.forEach(c => c.visible = false); }
+    if (id === 'peng') { const Wh = L(0xffffff), Or = L(0xff9a2e); hood(S_); limbs(S_); bx(head, .2, .1, .18, Or, 0, -.1, .5); bx(body, .44, .42, .05, Wh, 0, .53, .25);
+      [armL, armR].forEach((a, i) => bx(a, .1, .46, .26, S_, (i ? 1 : -1) * .05, -.16, 0, 0, 0, (i ? 1 : -1) * .3)); [hipL, hipR].forEach(h => bx(h, .26, .06, .34, Or, 0, -.29, .08)); const t = tailG(); bx(t, .2, .08, .18, S_, 0, 0, -.06); }
+    if (id === 'shark') { const Lt = L(0xdfe9f7), Wh = B_(0xffffff); hood(S_); limbs(S_);
+      for (let i = 0; i < 6; i++) { bx(head, .08, .09, .05, Wh, -.3 + i * .12, .29, .47, 0, 0, .78); bx(head, .08, .09, .05, Wh, -.3 + i * .12, -.32, .47, 0, 0, .78); }
+      cone(head, .22, .55, 3, S_, 0, .7, -.12, -.35, 0, 0, .35); bx(body, .44, .42, .05, Lt, 0, .53, .25);
+      const t = tailG(); bx(t, .24, .26, .36, S_, 0, 0, -.18); bx(t, .12, .16, .2, S_, 0, 0, -.44); cone(t, .2, .5, 3, S_, 0, .14, -.6, -1.1, 0, 0, .3); cone(t, .2, .5, 3, S_, 0, -.14, -.6, -2, 0, 0, .3); }
+  }
   /* 장착 */
   const worn = {};
   function wear(slot, id, parent, sc) {
@@ -3949,18 +4031,21 @@ const CUSTOM = (() => {
     CATM.accent.color.set(item('accent', e.accent)[3]); drawFace(e, fh);
     const sc = item('shirt', e.shirt)[3];
     if (e.pattern === 'none') { CATM.shirt.map = null; CATM.shirt.color.set(sc); } else { CATM.shirt.map = patTex(sc, e.pattern); CATM.shirt.color.set('#ffffff'); }
-    CATM.shirt.needsUpdate = true;
-    wear('hat', e.hat, head, 1.1); wear('faceacc', e.faceacc, head, 1.1); wear('neck', e.neck, body, 1.05); wear('back', e.back, body, 1.05); wear('aura', e.aura, cat, 1); setPet(e.pet); if (window.__RIDE) window.__RIDE.setVeh(e.ride);
-    drawTag(e); tagS.visible = !!e.tag; tagS.position.y = e.hat === 'wizard' ? 3.15 : e.hat !== 'none' ? 2.75 : 2.45;
+    const su = e.suit && e.suit !== 'none' && SUITC[e.suit]; if (su) { CATM.shirt.map = null; CATM.shirt.color.setHex(su); }
+    CATM.shirt.needsUpdate = true; suitWear(e.suit);
+    wear('hat', su ? 'none' : e.hat, head, 1.1); wear('faceacc', su ? 'none' : e.faceacc, head, 1.1); wear('neck', su ? 'none' : e.neck, body, 1.05); wear('back', su ? 'none' : e.back, body, 1.05); wear('aura', e.aura, cat, 1); setPet(e.pet); if (window.__RIDE) window.__RIDE.setVeh(e.ride);
+    drawTag(e); tagS.visible = !!e.tag; tagS.position.y = su ? ({ santa: 3.2, bee: 2.95, astro: 2.65, dino: 2.6, shark: 2.75, peng: 2.55 })[e.suit] || 2.6 : e.hat === 'wizard' ? 3.15 : e.hat !== 'none' ? 2.75 : 2.45;
   }
   /* 화면 */
   const panel = $('closet');
-  function cost(e) { let n = 0; const need = []; Object.keys(C).forEach(sl => { const it = item(sl, e[sl]); if (it[2] && !owned.has(sl + ':' + it[0])) { n += it[2]; need.push([sl, it[0]]); } }); return { n, need }; }
+  function cost(e) { let n = 0; const need = [], lock = []; Object.keys(C).forEach(sl => { const it = item(sl, e[sl]), k = sl + ':' + it[0]; if (has(sl, it[0])) return; if (FANT.req[k] != null) { const t = FANT.TIERS[FANT.req[k]]; lock.push(`🔒 ${t[1]} ${t[2]} 팬 등급이 필요해요`); } else if (offSeason(k)) lock.push(`${SEASON[k][1]} 아이템이에요`); else { n += it[2]; need.push([sl, it[0]]); } }); return { n, need, lock }; }
   function render() {
     const e = trial; setTxt('clKern', FUN.getKern());
     const tabs = $('clTabs'); if (!tabs.children.length) TABS.forEach(([nm], i) => { const b = document.createElement('button'); b.textContent = nm; b.addEventListener('click', () => { tab = i; render(); }); tabs.appendChild(b); });
     [...tabs.children].forEach((b, i) => { b.classList.toggle('on', i === tab); b.classList.toggle('chg', TABS[i][1].some(sl => trial[sl] !== eq[sl])); });
     const body_ = $('clBody'); body_.textContent = '';
+    if (TABS[tab][0].endsWith('이름표')) { const F = FANT, l = F.lv(), cu = F.TIERS[l], nx = F.next(), fb = document.createElement('div'), pct = nx ? Math.min(100, (F.total() - cu[0]) / (nx[0] - cu[0]) * 100) : 100; fb.className = 'clfan';
+      fb.innerHTML = `<b>${l ? cu[1] + ' ' + cu[2] + ' 팬' : '🐾 아직 팬 등급이 없어요'}</b><small>누적 후원 ${fmt(F.total())}캐시${nx ? ` · ${nx[1]} ${nx[2]}까지 ${fmt(nx[0] - F.total())}캐시` : ' · 최고 등급'}</small><i><s style="width:${pct.toFixed(1)}%"></s></i>${nx ? `<small class="rw">다음 보상: ${F.RW[l + 1]}</small>` : ''}`; body_.appendChild(fb); }
     TABS[tab][1].forEach(sl => {
       const h = document.createElement('h4'); h.textContent = C[sl].name; const hc = document.createElement('small'); hc.textContent = `${C[sl].items.filter(x => has(sl, x[0])).length}/${C[sl].items.length} 보유`; h.appendChild(hc); body_.appendChild(h);
       const gr = document.createElement('div'); gr.className = 'clg';
@@ -3973,7 +4058,7 @@ const CUSTOM = (() => {
         if (ic === 'rainbow') sw.style.background = 'linear-gradient(135deg,#ff6b5a,#ffd45a,#7ed957,#4fb8ee,#b18cff)';
         else if (ic === 'galaxy') sw.style.background = 'radial-gradient(circle at 35% 30%,#fff 0 7%,#c9b0ff 20%,#5a46c8 62%,#1b1640)';
         else if (ic[0] === '#') { sw.style.background = ic; } else { sw.textContent = ic; sw.classList.add('ic'); }
-        const t = document.createElement('small'); t.textContent = nm; const p_ = document.createElement('em'); p_.textContent = own ? (worn_ ? '✓ 착용 중' : '보유') : `🍿${pr}`;
+        const t = document.createElement('small'); t.textContent = nm; const p_ = document.createElement('em'); const fk = sl + ':' + id, fq = FANT.req[fk], ff = FANT.free[fk]; p_.textContent = own ? (worn_ ? '✓ 착용 중' : ff != null && !owned.has(fk) ? `${FANT.TIERS[ff][1]} 팬 무료` : '보유') : fq != null ? `🔒 ${FANT.TIERS[fq][2]} 팬` : ff != null ? `🍿${pr} · ${FANT.TIERS[ff][1]}무료` : SEASON[fk] ? (offSeason(fk) ? `🔒 ${SEASON[fk][1]}` : `🍿${pr} · 🎄한정`) : `🍿${pr}`; if (fq != null || ff != null) { b.classList.add('fan'); b.title = `${nm} · ${FANT.TIERS[fq != null ? fq : ff][2]} 팬 ${fq != null ? '전용' : '무료'}`; }
         b.append(sw, t, p_); b.addEventListener('click', () => { trial[sl] = id; apply(trial); render(); preview(sl, id); blip(600, 900, .05, 'triangle', .03); }); gr.appendChild(b);
       });
       body_.appendChild(gr);
@@ -3989,13 +4074,13 @@ const CUSTOM = (() => {
     updFoot();
   }
   function updFoot() {
-    const { n } = cost(trial), k = FUN.getKern(), b = $('clBuy'), changed = JSON.stringify(trial) !== JSON.stringify(eq), bad = NPC_NAMES.includes(trial.nick) && trial.nick !== eq.nick;
-    b.disabled = !changed || n > k || bad;
-    b.textContent = bad ? '다른 관객과 같은 이름이에요' : !changed ? '바꾼 게 없어요' : n > k ? `강냉이가 부족해요 (🍿${n})` : n ? `구매하고 적용 · 🍿${n}` : '적용하기';
+    const { n, lock } = cost(trial), k = FUN.getKern(), b = $('clBuy'), changed = JSON.stringify(trial) !== JSON.stringify(eq), bad = NPC_NAMES.includes(trial.nick) && trial.nick !== eq.nick;
+    b.disabled = !changed || n > k || bad || lock.length > 0;
+    b.textContent = lock.length ? lock[0] : bad ? '다른 관객과 같은 이름이에요' : !changed ? '바꾼 게 없어요' : n > k ? `강냉이가 부족해요 (🍿${n})` : n ? `구매하고 적용 · 🍿${n}` : '적용하기';
     setTxt('clInfo', n ? `입어 본 것 중 새로 살 것 🍿${n} · 내 강냉이 🍿${k}` : '입어 보고 마음에 들면 적용해요');
   }
   function buy() {
-    const { n, need } = cost(trial); if (n && !FUN.spend(n)) return;
+    const { n, need, lock } = cost(trial); if (lock.length || (n && !FUN.spend(n))) return;
     need.forEach(([sl, id]) => owned.add(sl + ':' + id));
     const oldNick = eq.nick; eq = Object.assign({}, trial); persist(); apply(eq);
     if (eq.nick !== oldNick) renameMe(eq.nick);
@@ -4073,14 +4158,15 @@ const CUSTOM = (() => {
   let trailT = 0, lastX = P.x, lastZ = P.z, lastNow = performance.now(), lastY = P.y, jumpCd = 0, wasUp = false;
   function tick(now) {
     if (furRainbow) { const h = furRainbow === 2 ? .7 + Math.sin(now / 900) * .08 : (now / 2500) % 1, c = new T.Color().setHSL(h, .8, furRainbow === 2 ? .74 + Math.sin(now / 400) * .05 : .78); CATM.fur.color.copy(c); }
-    Object.values(worn).forEach(m => { if (!m) return; const u = m.userData; if (u.spin) m.rotation.y += .016 * u.spin; if (u.flap) { const f = Math.sin(now / 160) * .35; u.flap[0].rotation.y = .5 + f; u.flap[1].rotation.y = -.5 - f; } });
+    Object.values(worn).forEach(m => { if (!m) return; const u = m.userData; if (u.spin) m.rotation.y += .016 * u.spin; if (u.flap) { const f = Math.sin(now / 160) * .35; u.flap[0].rotation.y = .5 + f; u.flap[1].rotation.y = -.5 - f; } if (u.jet) u.jet.forEach(j => { j.scale.setScalar(.42 + rnd() * .2); j.material.opacity = .6 + rnd() * .3; }); });
     const e = open ? trial : eq, mv = Math.hypot(cat.position.x - lastX, cat.position.z - lastZ); lastX = cat.position.x; lastZ = cat.position.z;
     if (e.trail !== 'none' && (open || mv > .02 && mv < 1) && (trailT -= .016) <= 0) {
       trailT = .1; const tr = e.trail, p = cat.position.clone(); p.y += .15;
       if (open) { const a = now / 330; p.x += Math.cos(a) * .9; p.z += Math.sin(a) * .9; }
       const TRC = { heart: [0xff6fa0, heartTex, .45], star: [0xffd45a, starTex, .35], popcorn: [0xfff2c0, glowTex, .35], rainbow: [RAINBOW[(now / 120 | 0) % 4], glowTex, .35], bubble: [[0x9fdcf7, 0xffc4dc, 0xd9c8ff][(now / 100 | 0) % 3], glowTex, .3],
-        note: [[0xff9cc0, 0xffd45a, 0x9fdcf7][(now / 100 | 0) % 3], noteTex, .42], snow: [0xffffff, snowTex, .38], flower: [0xffb3d1, flowerTex, .42], sparkle: [0xfff6c2, sparkTex, .38], fire: [rnd() < .5 ? 0xff5a3a : 0xffb02e, glowTex, .42] }[tr];
-      addFx(glow(TRC[0], TRC[2], TRC[1], true, .9), { pos: p, v: new T.Vector3((rnd() - .5) * .3, tr === 'fire' ? 1.5 : tr === 'bubble' ? .8 : tr === 'flower' || tr === 'snow' ? .15 : .5, (rnd() - .5) * .3), life: tr === 'bubble' ? 1.3 : .9, s1: tr === 'bubble' ? .6 : .05, spin: ['star', 'flower', 'snow', 'sparkle'].includes(tr) ? 3 : 0 });
+        note: [[0xff9cc0, 0xffd45a, 0x9fdcf7][(now / 100 | 0) % 3], noteTex, .42], snow: [0xffffff, snowTex, .38], flower: [0xffb3d1, flowerTex, .42], sparkle: [0xfff6c2, sparkTex, .38], fire: [rnd() < .5 ? 0xff5a3a : 0xffb02e, glowTex, .42], paw: [0xffffff, pawTex, .34], leaf: [rnd() < .5 ? 0x7ed957 : 0xc5e86c, leafTex, .36], coin: [0xffd45a, coinTex, .26], pixel: [[0xff6fa0, 0x4fb8ee, 0x7ed957, 0xffd45a][(now / 90 | 0) % 4], glowTex, .2], thunder: [0xffffff, boltTex, .42] }[tr];
+      addFx(glow(TRC[0], TRC[2], TRC[1], true, .9), { pos: p, v: new T.Vector3((rnd() - .5) * .3, tr === 'paw' ? .02 : tr === 'leaf' ? .12 : tr === 'coin' ? 1.2 : tr === 'fire' ? 1.5 : tr === 'bubble' ? .8 : tr === 'flower' || tr === 'snow' ? .15 : .5, (rnd() - .5) * .3), life: tr === 'bubble' ? 1.3 : .9, s1: tr === 'bubble' ? .6 : .05, spin: ['star', 'flower', 'snow', 'sparkle', 'leaf'].includes(tr) ? 3 : 0, g: tr === 'coin' ? -3 : 0 });
+      if (tr === 'pixel') burst(p, [pinkM, skyM, kMat2], 2, 1.2, .07);
       if (tr === 'popcorn' && rnd() < .5) burst(p, [kMat, kMat2], 2, 1.5, .07);
     }
     const dtc = Math.min(.05, Math.max(.001, (now - lastNow) / 1000)); lastNow = now;
@@ -4094,7 +4180,7 @@ const CUSTOM = (() => {
   (function loop(now) { tick(now); requestAnimationFrame(loop); })(performance.now());
   apply(eq); if (eq.nick !== '냥치') { ME = eq.nick; setTxt('crNick', eq.nick); }
   return {
-    isOpen: () => open, pet: () => PET.g, ride: () => eq.ride, open: openC, refresh: () => { if (open) render(); },
+    isOpen: () => open, pet: () => PET.g, ride: () => eq.ride, open: openC, refresh: () => { if (open) render(); }, refreshLook: () => { apply(open && trial ? trial : eq); if (open) render(); },
     key(e) {
       const tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA');
       if (open && !typing && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { rotBy(e.code === 'ArrowLeft' ? -.4 : .4); e.preventDefault(); return true; }
@@ -7580,6 +7666,66 @@ body.mob #miniMap{left:8px;bottom:58px;width:172px;padding:4px}.touch #miniMap{b
   })(0);
   return { go, where };
 })();
+/* 방송·후원 연동 (1순위): 방송 중 표시 + 후원 이벤트. 서버가 붙으면 NYANG.setLive / NYANG.donation 을 부르면 되고, 그 전에는 데모 생성기가 움직여요 */
+const NYANG = (() => {
+  const st = document.createElement('style'); st.textContent = `#dnTick{display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9;max-width:94vw}#dnTick.on{display:block}
+#dnTick button{display:block;max-width:100%;border:0;padding:8px 18px;border-radius:22px;background:linear-gradient(90deg,#ff4f8b,#ff9f43);color:#fff;font:800 15px var(--df);box-shadow:0 3px 0 rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;animation:dtIn .35s ease-out}
+#dnTick button small{font-size:12px;opacity:.85;margin-left:8px}#dnTick.big button{background:linear-gradient(90deg,#ffb800,#ff4f8b,#9b7bff);font-size:17px}@keyframes dtIn{from{transform:translateY(-14px);opacity:0}}
+body.closet #dnTick,body.warping #dnTick,body.rmedit #dnTick,body.rmbuild #dnTick,body.pzFocus #dnTick{display:none!important}body.mob #dnTick{top:112px}body.mob #dnTick button{font-size:13px;padding:6px 14px}`; document.head.appendChild(st);
+  const tk = document.createElement('div'); tk.id = 'dnTick'; tk.setAttribute('role', 'status'); tk.setAttribute('aria-live', 'polite'); tk.innerHTML = '<button type="button"></button>'; document.body.appendChild(tk);
+  const tkB = tk.firstChild; let tkLb = null;
+  tkB.addEventListener('click', e => { e.stopPropagation(); if (tkLb && mode === 'crew' && !fading && crScene === 'lobby') goScene('house', tkLb); });
+  tk.addEventListener('pointerdown', e => e.stopPropagation());
+  /* 무대 화면 왼쪽 위 LIVE 딱지 (시청자 수) */
+  function liveTag(lb) {
+    if (!lb.scr || !lb.portal) return; lb._lv = !!lb.live; lb._vw = lb.viewers;
+    if (!lb.liveTag) { if (!lb.live) return; const c = document.createElement('canvas'); c.width = 512; c.height = 112;
+      const m = new T.Mesh(new T.PlaneGeometry(1.5, .33), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); m.userData.keepCol = true;
+      const p = lb.scr.geometry.parameters; m.position.set(lb.scr.position.x - p.width / 2 + .85, lb.scr.position.y + p.height / 2 - .25, lb.scr.position.z + .02); lb.portal.add(m); lb.liveTag = m; lb.liveC = c; }
+    const g = lb.liveC.getContext('2d'); g.clearRect(0, 0, 512, 112); g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.fillStyle = '#ff2d4f'; rr(g, 4, 8, 176, 96, 30); g.fill(); g.fillStyle = '#fff'; g.font = '900 50px sans-serif'; g.fillText('● LIVE', 92, 58);
+    g.fillStyle = 'rgba(16,10,30,.85)'; rr(g, 188, 8, 320, 96, 30); g.fill(); g.fillStyle = '#fff'; g.font = '800 40px sans-serif'; g.fillText(`시청 ${fmt(lb.viewers || 0)}명`, 348, 58);
+    lb.liveTag.material.map.needsUpdate = true; lb.liveTag.visible = !!lb.live;
+  }
+  /* 미니맵: 크리에이터존 아래 방송 중 수 */
+  const NS = 'http://www.w3.org/2000/svg', mmT = document.createElementNS(NS, 'text'); mmT.setAttribute('x', '68.4'); mmT.setAttribute('y', '24'); mmT.setAttribute('text-anchor', 'middle'); mmT.setAttribute('class', 'ev'); mmT.setAttribute('style', 'font-size:8px;fill:#ff5a7a');
+  { const cz = document.querySelector('#miniMap .z[data-z="creator"]'); if (cz) cz.appendChild(mmT); }
+  const find = to => { if (to && typeof to === 'object') return to; const q = String(to || ''); return LABELS.find(l => l.id === q) || LABELS.find(l => l.name === q || l.crName === q) || LABELS.find(l => l.crews.some(c => c.name === q)); };
+  function refresh() { LABELS.forEach(liveTag); try { drawPortalPlates(); } catch (e) {} try { if (!$('lbSearch').value) drawLobbyUI(); } catch (e) {} }
+  /* 방송 켜기/끄기 — 서버: NYANG.setLive('toone', true, 1240) */
+  function setLive(to, on, viewers) { const lb = find(to); if (!lb) return false; const was = !!lb.live;
+    if (on && !was) { BOARD.start(lb); } lb.live = !!on; if (viewers != null) lb.viewers = Math.max(0, viewers | 0); refresh(); return true; }
+  /* 후원 이벤트 — 서버: NYANG.donation({ to: 'toone' | 크리에이터 이름, from: '닉네임', amount: 5000, msg: '응원해요' }) */
+  const Q = []; let tkT = 0;
+  function fireworks(lb, big) { if (!lb.portal || !lobbyGroup.visible) return; const base = new T.Vector3(); lb.portal.getWorldPosition(base); base.y = 6.2;
+    const near = Math.hypot(base.x - P.x, base.z - P.z) < 40;
+    for (let k = 0; k < (big ? 5 : 2); k++) setTimeout(() => { const c = base.clone().add(new T.Vector3((rnd() - .5) * 3, rnd() * 1.6, (rnd() - .5) * 2)), col = [0xff6fa0, 0xffd45a, 0x7cc8f2, 0xb18cff, 0x7ed957][(rnd() * 5) | 0];
+      addFx(glow(col, big ? 2 : 1.5, glowTex, true, .9), { pos: c, life: .4, s1: .2 });
+      for (let i = 0; i < (big ? 22 : 16); i++) { const v = new T.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(big ? 3.6 : 2.8); addFx(glow(col, .32, i % 2 ? starTex : glowTex, true, 1), { pos: c, v, life: 1, g: -1.5, s1: .03 }); }
+      if (near) { lightAt(c, 3, 10); blip(700 + rnd() * 500, 1400, .12, 'triangle', .035); } }, k * 260); }
+  function donation(d) { d = d || {}; const lb = find(d.to), amt = Math.max(0, Math.round(+d.amount || 0)); if (!lb || !amt) return false;
+    const from = String(d.from || '익명').slice(0, 12), msg = String(d.msg || '').slice(0, 40), cr = lb.crews.find(c => c.name === d.to || c.name === d.crew) || lb.crews[0];
+    if (mode === 'crew' && crScene === 'house' && curLabel === lb && cr) { donate(cr, from, amt, msg); return true; } /* 그 하우스 안이면 기존 후원 연출 그대로 */
+    if (cr) { cr.total += amt; cr.donors[from] = (cr.donors[from] || 0) + amt; }
+    Q.push({ lb, from, amt, msg }); if (Q.length > 6) Q.shift(); return true; }
+  function showNext() { const d = Q.shift(); if (!d) { tk.classList.remove('on'); tkLb = null; return; } tkLb = d.lb; const big = d.amt >= 50000;
+    tkB.textContent = `${big ? '🎆' : '💝'} ${d.from}님이 ${d.lb.crName || d.lb.name}에게 ${fmt(d.amt)}캐시 후원!`; const sm = document.createElement('small'); sm.textContent = d.msg ? `“${d.msg}”` : '눌러서 보러 가기'; tkB.appendChild(sm);
+    tkB.style.animation = 'none'; void tkB.offsetWidth; tkB.style.animation = ''; tk.classList.toggle('big', big); tk.classList.add('on'); tkT = big ? 5.5 : 4.2; fireworks(d.lb, big); }
+  /* 데모 생성기: 서버 이벤트가 오기 전까지 방송 중인 곳에 가끔 후원이 들어와요 (NYANG.demo(false)로 끔) */
+  let demo = true, nextD = 10, last = 0, syncT = 0;
+  const MSG = ['오늘 방송 최고!', '노래 한 곡 부탁해요', '응원해요!', '', '', '첫 후원이에요 ㅎㅎ', '힘내세요!'], AMT = [1000, 1000, 3000, 5000, 5000, 10000, 30000, 50000];
+  (function loop(now) { requestAnimationFrame(loop); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; if (mode !== 'crew') return;
+    if ((syncT -= dt) <= 0) { syncT = .5; LABELS.forEach(lb => { if (lb.scr && (!!lb.live !== lb._lv || (lb.live && lb.viewers !== lb._vw))) liveTag(lb); });
+      const n = LABELS.filter(l => l.live).length; mmT.textContent = n ? `● LIVE ${n}` : ''; }
+    const pul = .78 + .22 * Math.sin(now / 260); LABELS.forEach(lb => { if (lb.liveTag && lb.liveTag.visible) lb.liveTag.material.opacity = pul; });
+    if (tkT > 0 && (tkT -= dt) <= 0) showNext(); else if (tkT <= 0 && Q.length && !document.body.classList.contains('closet')) showNext();
+    if (demo && (nextD -= dt) <= 0) { nextD = 16 + Math.random() * 18; const on = LABELS.filter(l => l.live && !l.mine && !(crScene === 'house' && l === curLabel));
+      if (on.length) { const lb = on[(Math.random() * on.length) | 0]; donation({ to: lb.id, from: NPC_NAMES[(Math.random() * NPC_NAMES.length) | 0], amount: AMT[(Math.random() * AMT.length) | 0], msg: MSG[(Math.random() * MSG.length) | 0] }); } }
+  })(0);
+  setTimeout(refresh, 1200);
+  return { setLive, donation, demo: on => { demo = !!on; }, setFanTotal: v => FANT.set(v), fan: () => ({ total: FANT.total(), tier: FANT.TIERS[FANT.lv()][2] }) };
+})();
+window.NYANG = NYANG;
 /* 레이블하우스 채팅 (C안: 왼쪽 아래 반투명 로그 + 머리 위 말풍선 + 빠른 반응 칩 + 후원 강조) */
 const LHCHAT = (() => {
   const st = document.createElement('style'); st.textContent = `#lhChat{display:none;position:fixed;left:14px;bottom:208px;width:340px;z-index:6;pointer-events:none;font-family:var(--df)}
@@ -7650,8 +7796,8 @@ body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.warpin
 #rideBtns button small{position:absolute;right:3px;bottom:2px;font:800 10px var(--df);color:#cfc6ff}#rideBtns button.on{background:#58cc02;border-color:#8fe34a}#rideBtns button:active{transform:translateY(3px);box-shadow:none}
 body.mob #rideBtns{left:188px}body.mob #rideBtns button{width:44px;height:44px;font-size:21px;border-radius:14px}body.touch #rideBtns{bottom:166px}`;
   document.head.appendChild(st);
-  const VEH = { scooter: ['🛴', '킥보드', 1.6], cloud: ['☁️', '구름', 1.5], hover: ['🛹', '호버보드', 1.8] };
-  const S = { v: CUSTOM.ride ? CUSTOM.ride() || 'none' : 'none', on: false }; S.on = !!({ scooter: 1, cloud: 1, hover: 1 })[S.v];
+  const VEH = { scooter: ['🛴', '킥보드', 1.6], cloud: ['☁️', '구름', 1.5], hover: ['🛹', '호버보드', 1.8], duck: ['🦆', '오리 튜브', 1.4], carpet: ['🧞', '마법 양탄자', 1.7], ufo: ['🛸', 'UFO', 1.9], rocket: ['🚀', '로켓', 2.0] };
+  const S = { v: CUSTOM.ride ? CUSTOM.ride() || 'none' : 'none', on: false }; S.on = !!VEH[S.v];
   const B = (w, h, d, col, x, y, z, par, mat) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat || L(col)); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
   const vehG = new T.Group(); vehG.visible = false; scene.add(vehG); const vm = {};
   { const g = new T.Group(); vm.scooter = g; const gray = L(0x3a3f55), pk = L(0xff6fa0);
@@ -7661,8 +7807,20 @@ body.mob #rideBtns{left:188px}body.mob #rideBtns button{width:44px;height:44px;f
     [[0, 0, 0, .55], [.45, -.05, .1, .4], [-.45, -.05, -.05, .42], [.1, .08, .45, .38], [-.1, .05, -.45, .4], [0, .18, 0, .4]].forEach(([x, y, z, r]) => { const m = new T.Mesh(new T.SphereGeometry(r, 14, 10), wm); m.position.set(x, .38 + y, z); m.scale.y = .62; g.add(m); }); }
   { const g = new T.Group(); vm.hover = g; B(.62, .09, 1.3, 0, 0, .42, 0, g, new T.MeshLambertMaterial({ color: 0x4fb8ee, emissive: 0x1d6fa0, emissiveIntensity: .4 }));
     B(.5, .02, 1.1, 0, 0, .475, 0, g, L(0x1b1330)); const gl = glow(0x5cf0ff, 1.8, glowTex, true, .55); gl.position.set(0, .2, 0); gl.scale.set(1.4, 1.4, 1.4); g.add(gl); g.userData.gl = gl; }
+  { const g = new T.Group(); vm.duck = g; const yl = L(0xffd43b), or = L(0xff8a3d), dk = L(0x2b2140); const ring = new T.Mesh(new T.TorusGeometry(.5, .17, 10, 28), yl); ring.rotation.x = Math.PI / 2; ring.position.y = .55; g.add(ring);
+    const hd = new T.Mesh(new T.SphereGeometry(.22, 14, 10), yl); hd.position.set(0, .86, .55); g.add(hd); B(.16, .06, .14, 0, 0, .82, .76, g, or); [-.09, .09].forEach(x => B(.04, .05, .02, 0, x, .92, .74, g, dk)); }
+  { const g = new T.Group(); vm.carpet = g; B(1.05, .05, 1.5, 0, 0, .3, 0, g, L(0xb83a5a)); B(.85, .052, 1.3, 0, 0, .305, 0, g, L(0x7a2a8a)); [[0, .62], [0, -.62]].forEach(([x, z]) => B(1.05, .056, .08, 0, x, .31, z, g, L(0xffcf3a)));
+    [-.4, -.13, .13, .4].forEach(x => [-.8, .8].forEach(z => B(.05, .03, .14, 0, x, .29, z, g, L(0xffcf3a)))); B(.2, .056, .2, 0, 0, .31, 0, g, L(0xffcf3a)); }
+  { const g = new T.Group(); vm.ufo = g; const d = new T.Mesh(new T.CylinderGeometry(.95, .55, .22, 28), new T.MeshLambertMaterial({ color: 0xb7c0d6, emissive: 0x334466, emissiveIntensity: .3 })); d.position.y = .4; g.add(d);
+    const tp = new T.Mesh(new T.CylinderGeometry(.6, .95, .08, 28), L(0x8a93ad)); tp.position.y = .55; g.add(tp); const rg = new T.Group(); rg.position.y = .4; g.add(rg); g.userData.rg = rg;
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, lt = glow([0x4ee8a8, 0xff6fa0, 0xffd45a][i % 3], .35, glowTex, true, .95); lt.position.set(Math.cos(a) * .92, 0, Math.sin(a) * .92); rg.add(lt); }
+    const bm = new T.Mesh(new T.ConeGeometry(.7, 1.2, 24, 1, true), new T.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .18, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); bm.position.y = -.25; g.add(bm); g.userData.bm = bm; }
+  { const g = new T.Group(); vm.rocket = g; const bd = new T.Mesh(new T.CylinderGeometry(.24, .24, 1.3, 16), L(0xf2f4f8)); bd.rotation.x = Math.PI / 2; bd.position.y = .42; g.add(bd);
+    const nc = new T.Mesh(new T.ConeGeometry(.24, .45, 16), L(0xff4f6b)); nc.rotation.x = Math.PI / 2; nc.position.set(0, .42, .87); g.add(nc); const wd = new T.Mesh(new T.CircleGeometry(.1, 14), new T.MeshBasicMaterial({ color: 0x4fb8ee })); wd.position.set(.245, .48, .35); wd.rotation.y = Math.PI / 2; g.add(wd);
+    [[.3, 0, 0], [-.3, 0, 0], [0, .3, 0]].forEach(([x, y]) => B(x ? .3 : .04, y ? .3 : .04, .3, 0, x * .8, .42 + y * .8, -.5, g, L(0xff4f6b)));
+    const fl = glow(0xff8a3d, .9, glowTex, true, .9); fl.position.set(0, .42, -.85); g.add(fl); g.userData.fl = fl; }
   Object.values(vm).forEach(g => { g.visible = false; vehG.add(g); });
-  const LIFT = { scooter: .22, cloud: .62, hover: .5 };
+  const LIFT = { scooter: .22, cloud: .62, hover: .5, duck: .25, carpet: .58, ufo: .62, rocket: .5 };
   const bx = document.createElement('div'); bx.id = 'rideBtns';
   bx.innerHTML = '<button type="button" id="rideTg" aria-label="탈것 타기"><span></span><small>R</small></button>'; /* 버튼은 광장에 띄우지 않음: 착용하면 자동으로 타고, PC는 R로 타고 내림 */
   bx.addEventListener('pointerdown', ev => ev.stopPropagation());
@@ -7683,6 +7841,10 @@ body.mob #rideBtns{left:188px}body.mob #rideBtns button{width:44px;height:44px;f
     hipL.rotation.x = hipR.rotation.x = 0; body.position.y = 0; head.rotation.z = 0;
     if (v === 'scooter') { armL.rotation.set(-1.15, 0, .1); armR.rotation.set(-1.15, 0, -.1); hipL.rotation.x = -.15; }
     else if (v === 'cloud') { hipL.rotation.x = hipR.rotation.x = -1.4; armL.rotation.set(0, 0, -.5 - Math.sin(now / 300) * .1); armR.rotation.set(0, 0, .5 + Math.sin(now / 300) * .1); }
+    else if (v === 'carpet' || v === 'ufo') { hipL.rotation.x = hipR.rotation.x = -1.4; armL.rotation.set(0, 0, -.35); armR.rotation.set(0, 0, .35);
+      if (v === 'ufo') { vm.ufo.userData.rg.rotation.y = now / 500; vm.ufo.userData.bm.material.opacity = .14 + Math.sin(now / 200) * .05; } else vm.carpet.rotation.z = Math.sin(now / 300) * .04; }
+    else if (v === 'duck') { armL.rotation.set(0, 0, -1.25); armR.rotation.set(0, 0, 1.25); hipL.rotation.x = -.5 + Math.sin(now / 200) * .3; hipR.rotation.x = -.5 - Math.sin(now / 200) * .3; }
+    else if (v === 'rocket') { hipL.rotation.x = hipR.rotation.x = -1.25; armL.rotation.set(-1.2, 0, .15); armR.rotation.set(-1.2, 0, -.15); const f = vm.rocket.userData.fl; f.scale.setScalar(.8 + rnd() * .5 + hs * .04); }
     else { armL.rotation.set(0, 0, -1.1); armR.rotation.set(0, 0, 1.1); hipL.rotation.x = .25; hipR.rotation.x = -.25; vm.hover.userData.gl.material.opacity = .45 + Math.sin(now / 150) * .1; }
     shadowDisc.position.y = .02; }
   (function hideLoop(now) { requestAnimationFrame(hideLoop); if (now - lastCall > 300) vehG.visible = false; })(0);
