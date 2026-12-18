@@ -8566,10 +8566,10 @@ const MYTAG = (() => {
   (function loop(now) {
     requestAnimationFrame(loop);
     const v = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible && !document.body.classList.contains('closet');
-    g.visible = v; olM.visible = v; const ct = findTag(); if (ct) { if (v && ct.visible) { ct.visible = false; hidTag = true; } else if (!v && hidTag) { ct.visible = true; hidTag = false; } }
+    g.visible = v; olM.visible = false; const ct = findTag(); if (ct) { if (v && ct.visible) { ct.visible = false; hidTag = true; } else if (!v && hidTag) { ct.visible = true; hidTag = false; } }
     if (!v) return;
     const t = now / 1000, p = .5 + .5 * Math.sin(t * 4), mb = document.body.classList.contains('mob'), hidden = !cat.visible;
-    if ((chkT -= 1 / 60) <= 0) { chkT = .5; const ms = meshes(), s2 = ms.length + ':' + ms.map(m => m.id).join(','); if (s2 !== sig) { sig = s2; rebuild(); } drawNick(); }
+    if ((chkT -= 1 / 60) <= 0) { chkT = .5; const ms = meshes(), s2 = ms.length + ':' + ms.map(m => m.id).join(','); if (s2 !== sig) { sig = s2; /* 외곽선(네온 테두리)은 요청으로 끔 */ } drawNick(); }
     olM.color.setHSL(.42, 1, .5 + .14 * p); const k = 1.1 + .045 * p; for (const o of ols) o.scale.setScalar(k);
     const y = cat.position.y; myG.position.set(P.x, P.y, P.z); myG.visible = !hidden;
     arr.visible = tagSp.visible = !hidden; const by = Math.abs(Math.sin(t * 3)) * .35;
