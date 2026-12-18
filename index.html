@@ -7684,7 +7684,9 @@ const DN = (() => {
   function drawMenu() { menu.innerHTML = '<h5>시간 (미리보기)</h5><div class="r rt"></div><h5>날씨 (미리보기)</h5><div class="r rw"></div>';
     const mk = (par, id, lab, cur, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.className = cur === id ? 'on' : ''; b.addEventListener('click', e => { e.stopPropagation(); fn(id); drawMenu(); refresh(true); }); par.appendChild(b); };
     [['auto', '🕒 실제 시간'], ['day', '☀️ 낮'], ['sunset', '🌅 노을'], ['night', '🌙 밤']].forEach(([id, l]) => mk(menu.querySelector('.rt'), id, l, tOv, v => tOv = v));
-    [['auto', '🕒 자동'], ['clear', '☀️ 맑음'], ['rain', '🌧️ 비'], ['snow', '❄️ 눈']].forEach(([id, l]) => mk(menu.querySelector('.rw'), id, l, wOv, v => wOv = v)); }
+    [['auto', '🕒 자동'], ['clear', '☀️ 맑음'], ['rain', '🌧️ 비'], ['snow', '❄️ 눈']].forEach(([id, l]) => mk(menu.querySelector('.rw'), id, l, wOv, v => wOv = v));
+    const h = document.createElement('h5'); h.textContent = '광장 이벤트 미리보기 (강냉이 비 매시 정각 · OX 퀴즈 매시 30분)'; menu.appendChild(h); const r = document.createElement('div'); r.className = 'r'; menu.appendChild(r);
+    [['rain', '🍿 강냉이 비'], ['quiz', '❓ OX 퀴즈']].forEach(([k, l]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.addEventListener('click', e => { e.stopPropagation(); menu.classList.remove('on'); if (window.__PZEV && window.__PZEV.start) window.__PZEV.start(k, true); }); r.appendChild(b); }); }
   $('dnChip').addEventListener('click', e => { e.stopPropagation(); const o = !menu.classList.contains('on'); menu.classList.toggle('on', o); if (o) drawMenu(); });
   menu.addEventListener('click', e => e.stopPropagation());
   function refresh(force) { const k = kst(), ph = sky(), w = weather(), key = ph + w + (PLAZA.get().dn !== false);
@@ -7754,6 +7756,39 @@ const NEON = (() => {
   return { on: () => S.on, state: () => S, set, COLS, color: () => S.c, after: () => { if (S.on) refresh(); } };
 })();
 window.__NEON = NEON;
+
+/* ---------- 모바일: 화면을 덜 가리게 (미니맵 켜기/끄기 · 기본 끔, 채팅은 맨 아래 · 켜기/끄기 · 기본 켬) ---------- */
+const MOBUI = (() => {
+  let S = { mm: false, chat: true }; try { Object.assign(S, JSON.parse(localStorage.getItem('nyang-mobui') || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem('nyang-mobui', JSON.stringify(S)); } catch (e) {} };
+  const st = document.createElement('style'); st.textContent = `#mobTg{display:none;position:fixed;left:8px;bottom:6px;z-index:9;gap:6px}
+body.mob.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.warping):not(.lvTh):not(.trans) #mobTg,body.mob.crew.lhc:not(.lobby):not(.rmedit):not(.rmbuild):not(.closet) #mobTg{display:flex}
+#mobTg button{width:40px;height:40px;border:0;border-radius:14px;background:rgba(16,12,34,.82);border:2px solid rgba(255,255,255,.25);color:#fff;font-size:19px;line-height:1;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#mobTg button.on{background:#58cc02;border-color:#8fe34a}#mobTg button:active{transform:translateY(2px);box-shadow:none}
+body.mob:not(.lobby) #mobTg .mm{display:none}
+/* 미니맵: 모바일은 켰을 때만, 왼쪽 위(이벤트 알림 아래)에 */
+body.mob:not(.mmOn) #miniMap{display:none!important}body.mob #miniMap{top:152px!important;bottom:auto!important;left:8px!important}body.mob #dnMenu{bottom:auto;top:calc(100% + 6px)}
+/* 채팅: 모바일 광장은 맨 아래 한 줄 입력 + 최근 2줄 */
+body.mob:not(.chatOn) #lhChat{display:none!important}
+body.mob.lobby #lhChat{left:8px!important;right:8px!important;width:auto!important;bottom:6px!important}body.mob.lobby #lhQk{display:none}
+body.mob.lobby #lhLog{max-height:46px!important;margin-left:96px;margin-bottom:4px}body.mob.lobby #lhLog .l{font-size:11.5px;padding:2px 8px}
+body.mob #lhForm{margin-left:96px}body.mob:not(.lobby) #lhForm{margin-left:48px}body.mob #lhIn{height:40px}body.mob #lhSend{height:40px}
+body.mob:not(.lobby) #mobTg{bottom:264px}body.mob:not(.lobby) #lhQk{margin-left:48px}body.mob:not(.lobby) #lhLog{margin-left:48px}
+body.mob.lobby:not(.chatOn) #mobTg{bottom:10px}
+/* 조이스틱 · 점프는 맨 아래 줄 위로 */
+body.mob.touch.lobby #joy{bottom:104px!important}body.mob.touch.lobby #jump{bottom:112px!important}`;
+  document.head.appendChild(st);
+  const box = document.createElement('div'); box.id = 'mobTg';
+  box.innerHTML = '<button type="button" class="mm" aria-label="미니맵 켜기">🧭</button><button type="button" class="ch" aria-label="채팅 끄기">💬</button>'; document.body.appendChild(box);
+  box.addEventListener('pointerdown', e => e.stopPropagation());
+  function sync() { document.body.classList.toggle('mmOn', S.mm); document.body.classList.toggle('chatOn', S.chat);
+    const m = box.querySelector('.mm'), c = box.querySelector('.ch'); m.classList.toggle('on', S.mm); c.classList.toggle('on', S.chat);
+    m.setAttribute('aria-label', S.mm ? '미니맵 끄기' : '미니맵 켜기'); c.setAttribute('aria-label', S.chat ? '채팅 끄기' : '채팅 켜기'); m.title = m.getAttribute('aria-label'); c.title = c.getAttribute('aria-label'); }
+  box.querySelector('.mm').addEventListener('click', () => { S.mm = !S.mm; save(); sync(); toast(S.mm ? '🧭 미니맵을 켰어요' : '미니맵을 껐어요'); });
+  box.querySelector('.ch').addEventListener('click', () => { S.chat = !S.chat; save(); sync(); if (!S.chat) { const i = $('lhIn'); if (i) i.blur(); } toast(S.chat ? '💬 채팅을 켰어요' : '채팅을 껐어요'); });
+  sync();
+  return { state: () => S };
+})();
 /* 워프 허브 (B안): 광장 가운데 원형 허브의 네 발판에서 각 존으로 질주 워프. 전광판은 허브 위 공중에 떠 있음
    발판에 서서 잠깐 기다리거나 E(모바일은 버튼)를 누르면: 준비 → 질주(잔상·집중선) → 소용돌이로 빨려듦 → 존 입구에서 튀어나와 멈춤
    각 존 입구에는 광장으로 돌아오는 귀환 발판이 있어요. 워프 중 화면을 누르면 바로 도착해요. */
@@ -7912,14 +7947,14 @@ body.mob #wpCap{top:110px;font-size:20px;padding:6px 16px}body.mob #wpPrompt{bot
 })();
 /* 광장 정각 이벤트: 매시 정각 '강냉이 비'(60초), 매시 30분 '광장 OX 퀴즈'(생존형). 시작 1분 전 알림, 남은 시간 칩
    일정은 PZ_SCHED만 바꾸면 돼요. 프로토타입에서는 칩을 눌러 바로 시작해 볼 수 있어요. */
-const PZ_SCHED = [{ mins: [0], k: 'rain', name: '강냉이 비', ic: '🍿', when: '매시 정각' }, { mins: [5, 15, 25, 35, 45, 55], k: 'quiz', name: '광장 OX 퀴즈', ic: '❓', when: '10분마다 (매시 5분 · 15분 …)' }];
+const PZ_SCHED = [{ mins: [0], k: 'rain', name: '강냉이 비', ic: '🍿', when: '매시 정각' }, { mins: [30], k: 'quiz', name: '광장 OX 퀴즈', ic: '❓', when: '매시 30분 (1시간에 1번)' }];
 const PZEV = (() => {
   const X = LBY.x, Z = LBY.z, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const inLobby = () => mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible;
   const BOTS = () => (window.__BOTS ? window.__BOTS.CR : []);
   const css = document.createElement('style'); css.textContent = `
 #evChip{display:none;position:fixed;top:74px;left:128px;z-index:8;align-items:center;gap:6px;font:800 13px var(--df);border:0;border-radius:12px;background:rgba(16,20,44,.9);color:#fff;padding:0 12px;min-height:38px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);white-space:nowrap}
-#evChip b{color:#ffd43b;font-weight:800}#evChip.soon{animation:evP 1s ease-in-out infinite}#evChip.live{background:#00b086}#evChip.live b{color:#fff}
+#evChip.off{display:none!important}#evChip b{color:#ffd43b;font-weight:800}#evChip.soon{animation:evP 1s ease-in-out infinite}#evChip.live{background:#00b086}#evChip.live b{color:#fff}
 @keyframes evP{50%{box-shadow:0 0 0 4px rgba(255,212,59,.55),0 4px 0 rgba(0,0,0,.25)}}
 body.crew.lobby:not(.pzOpen):not(.closet):not(.rmedit):not(.rmbuild):not(.warping):not(.lvTh) #evChip{display:flex}
 #evMenu{display:none;position:fixed;top:118px;left:128px;z-index:9;flex-direction:column;gap:6px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 6px 0 #e5e5e5,0 8px 24px rgba(0,0,0,.25);font-family:var(--df);min-width:220px}
@@ -8075,7 +8110,7 @@ body.mob #evChip.live{display:none!important}body.mob #evBan{top:150px;font-size
     const nx = nextEv(wall), left = (nx.t - wall) / 1000;
     if (left <= 60 && warned !== nx.t.getTime() && mode === 'crew') { warned = nx.t.getTime(); toast(`⏰ 1분 뒤 광장에서 ${nx.s.ic} ${nx.s.name}이(가) 시작돼요!`); }
     if (cur && (cur.k === 'rain' || cur.k === 'quiz')) { chip.className = 'live'; chip.innerHTML = `${cur.k === 'rain' ? '🍿 강냉이 비' : '❓ 광장 OX 퀴즈'} <b>진행 중</b>`; }
-    else { chip.className = left <= 60 ? 'soon' : ''; chip.innerHTML = `⏰ ${nx.s.ic} ${nx.s.name} <b>${fmtT(left)}</b>`; }
+    else { chip.className = left <= 60 ? 'soon' : left > 300 ? 'off' : ''; chip.innerHTML = `⏰ ${nx.s.ic} ${nx.s.name} <b>${fmtT(left)}</b>`; if (left > 300) menu.classList.remove('on'); }
     if (document.body.classList.contains('mob')) { const pb = $('pathBan'); chip.style.visibility = pb && pb.classList.contains('on') ? 'hidden' : ''; }
     if (!cur) return;
     if (!lob) { if (cur.k === 'quiz') { quizAbort(); } else if (cur.k === 'rain') { ban.classList.remove('on'); rainEnd(); } if (cur && cur.k === 'rainOut') { drops.splice(0).forEach(o => rainG.remove(o.g)); cur = null; } return; }
