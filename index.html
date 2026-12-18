@@ -3040,6 +3040,12 @@ function hideCrewFx() {
   crews.forEach(c => { c.bubT = 0; c.bub.style.display = 'none'; });
 }
 let LSPOT = null; const saveSpot = () => { if (mode === 'crew' && crScene === 'lobby') LSPOT = { x: P.x, z: P.z, face: P.face }; };
+/* 레이블하우스에 들어오고 3초 뒤 내 캐릭터 쪽으로 부드럽게 줌인 (중간에 직접 확대·축소하면 멈춤) */
+let HZ = { n: 0 };
+function houseZoom() { const tok = ++HZ.n; setTimeout(() => { if (HZ.n !== tok || mode !== 'crew' || crScene !== 'house') return;
+    const d0 = dist, p0 = pitch, d1 = Math.min(d0, 6), p1 = .24, t0 = performance.now(); if (d0 - d1 < .3) return; let last = d0;
+    (function step(now) { if (HZ.n !== tok || crScene !== 'house') return; if (Math.abs(dist - last) > .01) return; /* 사용자가 직접 조작 */
+      const u = Math.min(1, (now - t0) / 1400), e = u * u * (3 - 2 * u); dist = d0 + (d1 - d0) * e; pitch = p0 + (p1 - p0) * e; last = dist; if (u < 1) requestAnimationFrame(step); })(t0); }, 3000); }
 function showScene(sc, lb) {
   if (sc === 'house') saveSpot();
   hideCrewFx(); crScene = sc; document.body.classList.toggle('lobby', sc === 'lobby');
@@ -3048,6 +3054,7 @@ function showScene(sc, lb) {
     crews.forEach(c => crewGroup.remove(c.root)); curLabel = lastLb = lb; crews = lb.crews; crews.forEach(c => crewGroup.add(c.root));
     reRank(true); crews.forEach(c => c.root.position.set(c.x, crewY(), c.z)); themeHouse(lb);
     Object.assign(P, { x: CB.x, y: 0, z: CB.z + 12.5, face: Math.PI }); yaw = 0; pitch = .3; FUN.onEnter(lb);
+    houseZoom();
     const sky = STAGESET[skin(lb)].sky; setSky(sky[0], sky[1]); ROOM.afterSky(lb); clouds.forEach(c => c.position.set(CB.x - 50 + rnd() * 100, sky[1] > .5 ? -300 : 22 + rnd() * 8, CB.z - 45 + rnd() * 70)); npcT = 4;
     setTxt('crHome', '광장으로 B'); LIVE.enter(lb);
     toast(lb === todayLb ? `오늘의 레이블 ${lb.name} 입장! · 첫 후원은 10% 캐시 보너스` : `${lb.name} 입장! · ${isTouch ? '크루를 탭해서' : '크루에게 다가가 E로'} 후원해요`);
@@ -3570,6 +3577,7 @@ const FUN = (() => {
 
   /* 퀴즈 · 투표 */
   function startQuiz() {
+    return; /* 무대 투표 기능 제거 (요청) */
     if (quiz || rh || photo || crScene !== 'house') return;
     const vote = true, host = crews.slice().sort((a, b) => a.rank - b.rank)[0];
     const q = vote ? null : QUIZ[(rnd() * QUIZ.length) | 0];
@@ -7800,7 +7808,20 @@ body.mob #lhForm{margin-left:96px}body.mob:not(.lobby) #lhForm{margin-left:48px}
 body.mob:not(.lobby) #mobTg{bottom:264px}body.mob:not(.lobby) #lhQk{margin-left:48px}body.mob:not(.lobby) #lhLog{margin-left:48px}
 body.mob.lobby:not(.chatOn) #mobTg{bottom:10px}
 /* 조이스틱 · 점프는 맨 아래 줄 위로 */
-body.mob.touch.lobby #joy{bottom:104px!important}body.mob.touch.lobby #jump{bottom:112px!important}`;
+body.mob.touch.lobby #joy{bottom:104px!important}body.mob.touch.lobby #jump{bottom:112px!important}
+/* 레이블하우스: 박수·하트 등 이모트 바 · 무대 투표 버튼 제거, 채팅은 광장처럼 맨 아래 */
+#emoteBar,#emoTog,#bQuiz{display:none!important}
+body.mob.crew:not(.lobby) #lhChat{left:8px!important;right:8px!important;width:auto!important;bottom:6px!important}body.mob.crew:not(.lobby) #lhQk{display:none}
+body.mob.crew:not(.lobby) #lhLog{max-height:46px!important;margin-left:48px!important;margin-bottom:4px}body.mob.crew:not(.lobby) #lhLog .l{font-size:11.5px;padding:2px 8px}
+body.mob.crew:not(.lobby) #mobTg{bottom:6px!important}body.mob.crew:not(.lobby):not(.chatOn) #mobTg{bottom:10px!important}
+body.mob.touch.crew:not(.lobby) #joy{bottom:104px!important}body.mob.touch.crew:not(.lobby) #jump{bottom:112px!important}
+/* 모바일 하우스 오른쪽 위: 후원 순위 · 극장모드 · 소리를 아이콘 한 줄로 */
+body.mob.crew:not(.lobby) #lvSnd{top:8px!important;right:8px!important;width:42px!important;height:42px!important;min-height:42px!important}
+body.mob.crew:not(.lobby) #lvTv{top:8px!important;right:56px!important;width:42px!important;height:42px!important;min-height:42px!important}
+body.mob.crew:not(.lobby) #crRank.folded{top:8px!important;right:104px!important;width:42px!important;height:42px!important;max-width:none!important;padding:0!important;overflow:hidden;border-radius:12px!important;display:grid!important;place-items:center}
+body.mob.crew:not(.lobby):not(.lvOn) #crRank.folded{right:8px!important}
+body.mob.crew:not(.lobby) #crRank.folded>*{visibility:hidden}body.mob.crew:not(.lobby) #crRank.folded::before{content:'🏆';font-size:20px;position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+body.mob.crew:not(.lobby) #crRank.folded .fold{visibility:visible;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;opacity:0;margin:0!important}`;
   document.head.appendChild(st);
   const box = document.createElement('div'); box.id = 'mobTg';
   box.innerHTML = '<button type="button" class="mm" aria-label="미니맵 켜기">🧭</button><button type="button" class="ch" aria-label="채팅 끄기">💬</button>'; document.body.appendChild(box);
