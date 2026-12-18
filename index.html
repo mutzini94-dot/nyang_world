@@ -2666,7 +2666,8 @@ function buildLabelPortal(lb, i) {
     todayStar = glow(0xffd45a, 2.2, starTex, true, .9); todayStar.position.set(0, y0 + 3.1, -D / 2 + .1); g.add(todayStar); }
   Object.assign(lb, { scr, portal: g, pl, pm, pad, beam, beamOp: .12, todayStar, pc, plate, rep: minis[0], minis, hit: glass, gal: true, front: new T.Vector3(0, 0, face),
     padPos: new T.Vector3(LBY.x + sx, 0, LBY.z + sz + face * PADZ), ang: 0 });
-  if (!lb.mine && i >= 0) stageScreen(lb, i);
+  /* 빈 곳 없이: 앞 10곳은 순서대로, 나머지(내 방 포함)는 레이블 id로 고정된 무작위 크리에이터 포스터 */
+  { const k = i >= 0 && i < STAGE_CR.length ? i : [...String(lb.id || lb.name)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % STAGE_CR.length; stageScreen(lb, k); }
 }
 LABELS.forEach(buildLabelPortal);
 /* 게임 모드 문 (투네 광장 허브) */
