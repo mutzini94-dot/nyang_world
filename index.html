@@ -897,6 +897,7 @@ kbd{font-weight:800}
 </style>
 </head>
 <body>
+<div id="bootL" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#8fd3ff,#ffe3f0);font:800 18px 'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#2b2140"><div style="font-size:46px;animation:bootB 1s ease-in-out infinite">🐱</div><div>냥치 월드 불러오는 중…</div><div style="width:160px;height:8px;border-radius:5px;background:rgba(43,33,64,.12);overflow:hidden"><i style="display:block;height:100%;width:40%;border-radius:5px;background:#ff8fb1;animation:bootS 1.2s ease-in-out infinite"></i></div><script>addEventListener('error', () => { const bl = document.getElementById('bootL'); if (bl) bl.children[1].textContent = '불러오는 중 문제가 생겼어요 · 새로고침해 주세요'; });</script><style>@keyframes bootB{50%{transform:translateY(-10px)}}@keyframes bootS{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}</style></div>
 <div id="sky"></div><div id="sky2"></div><div id="sky3"></div><div id="skyP"></div>
 <div id="load">냥치가 섬을 쌓는 중…</div>
 <div id="lvLayer"></div><button id="zoneMap" type="button" aria-label="구역 이동" aria-expanded="false">🗺️</button><nav id="zoneNav" aria-label="구역 바로 가기"><button type="button" data-z="plaza">🏠 광장</button><button type="button" data-z="game">🎮 게임존</button><button type="button" data-z="creator">🎤 크리에이터존</button><button type="button" data-z="closet">👕 꾸미기</button><button type="button" data-z="home">🏡 내 방</button></nav><button id="pzChip" type="button" aria-label="광장 변경"><span id="pzChipN">📡 광장</span><em id="pzChipC"></em><u>변경</u></button>
@@ -928,7 +929,7 @@ kbd{font-weight:800}
 <button id="emoTog" aria-label="응원 이모트 열기" aria-expanded="false">😊</button>
 <div id="hud" class="card">
   <div class="face"><svg width="34" height="30" viewBox="0 0 34 30"><path d="M4 12 6 2l7 6h8l7-6 2 10v8c0 5-5 8-13 8S4 25 4 20z" fill="#fff" stroke="#2b2140" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 5l1 5 3-2zM27 5l-1 5-3-2z" fill="#ffa3bd"/><circle cx="12" cy="17" r="1.6" fill="#2b2140"/><circle cx="22" cy="17" r="1.6" fill="#2b2140"/><path d="M14 20q1.5 2 3 0 1.5 2 3 0" fill="none" stroke="#2b2140" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-  <div><h1>냥치 3D 월드</h1><p>블록섬 · 하늘 계단 · 후원 광장 프로토타입</p></div>
+  <div><h1>냥치 3D 월드</h1><p>투네 광장 · 미니게임 · 레이블 하우스</p></div>
 </div>
 <div id="pop" class="card"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="9" cy="11" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="17" cy="10" r="6" fill="#fff6d6" stroke="#e9b949" stroke-width="2"/><circle cx="13" cy="17" r="6" fill="#ffe08a" stroke="#e9b949" stroke-width="2"/></svg>강냉이 <b id="cnt">0 / 0</b></div>
 <button id="modeBtn">하늘 계단 M</button>
@@ -1107,7 +1108,7 @@ kbd{font-weight:800}
 <script>
 {
 const $ = id => document.getElementById(id);
-if (!window.THREE) { $('load').textContent = '3D 엔진을 불러오지 못했어요. 새로고침해 주세요.'; throw new Error('three missing'); }
+if (!window.THREE) { $('load').textContent = '3D 엔진을 불러오지 못했어요. 새로고침해 주세요.'; { const bl = document.getElementById('bootL'); if (bl) bl.children[1].textContent = '3D 엔진을 불러오지 못했어요 · 새로고침해 주세요'; } throw new Error('three missing'); }
 const T = THREE;
 const N = 72, WATER = 4, SEED = 20261207, C = N / 2;
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -1200,14 +1201,14 @@ const top = (x, z) => { for (let y = 24; y >= 0; y--) if (get(x, y, z)) return y
 /* ---------- 렌더러·씬 ---------- */
 const canvas = $('gl');
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+const LOWGPU = matchMedia('(pointer: coarse)').matches || innerWidth <= 820; renderer.setPixelRatio(Math.min(devicePixelRatio, LOWGPU ? 1.5 : 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = LOWGPU ? T.PCFShadowMap : T.PCFSoftShadowMap;
 const scene = new T.Scene();
 scene.fog = new T.Fog(0xcfeaff, 34, 78);
 const camera = new T.PerspectiveCamera(62, 1, .1, 200);
 scene.add(new T.HemisphereLight(0xdff2ff, 0x8a7a5a, .75));
 const sun = new T.DirectionalLight(0xfff4e0, .85); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 90 }); sun.shadow.bias = -.0006;
+sun.shadow.mapSize.set(LOWGPU ? 1024 : 2048, LOWGPU ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 90 }); sun.shadow.bias = -.0006;
 scene.add(sun, sun.target);
 
 const box = new T.BoxGeometry(1, 1, 1), mtx = new T.Matrix4();
@@ -10463,9 +10464,11 @@ const SERVER = (() => {
   const SAY = ['안녕하세요!', 'ㅋㅋㅋㅋ', '카트 할 사람~', '오늘 방송 봤어요?', '무궁화 같이 해요', '여기 처음 왔어요', '하트 뿅', '냥냥!', '레이블 하우스 가요', '낚시 대박 났다', '🍿 팝콘 먹을 사람', '반가워요~'];
   const BPAL = ['#f08a4b', '#ffffff', '#8fd16a', '#9fdcf7', '#ffb3d1', '#c9b0ff', '#ffd45a', '#c98b5a'];
   const crowdG = new T.Group(); lobbyGroup.add(crowdG);
-  function tagTex(txt, bg, fg, w = 256) { const c = document.createElement('canvas'); c.width = w; c.height = 64; const x = c.getContext('2d'); x.font = '800 30px Nunito, "Noto Sans KR", sans-serif'; const tw = Math.min(w - 8, x.measureText(txt).width + 32); x.fillStyle = bg; rr(x, (w - tw) / 2, 6, tw, 52, 22); x.fill(); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, 34); const t = new T.CanvasTexture(c); return t; }
+  function tagTex(txt, bg, fg, w = 256, reuse) { const c = reuse ? reuse.image : document.createElement('canvas'); c.width = w; c.height = 64; const x = c.getContext('2d'); x.clearRect(0, 0, w, 64); x.font = '800 30px Nunito, "Noto Sans KR", sans-serif'; const tw = Math.min(w - 8, x.measureText(txt).width + 32); x.fillStyle = bg; rr(x, (w - tw) / 2, 6, tw, 52, 22); x.fill(); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, 34); if (reuse) { reuse.needsUpdate = true; return reuse; } const t = new T.CanvasTexture(c); return t; }
   function wpt(b) { const ov = window.__PZEV && window.__PZEV.target(b); if (ov) { b.tx = ov[0]; b.tz = ov[1]; return; } const a = rnd() * Math.PI * 2, r = 4.6 + Math.sqrt(rnd()) * 28; b.tx = LBY.x + Math.cos(a) * r; b.tz = LBY.z + Math.sin(a) * r; }
+  const BOTPOOL = [];
   function addBot(i, name) {
+    const pb = BOTPOOL.pop(); if (pb) { pb.name = name; tagTex(name, 'rgba(16,20,44,.72)', '#fff', 256, pb.nm.material.map); Object.assign(pb, { st: 'idle', t: rnd() * 3, ph: rnd() * 6, vy: 0, y: 0, act: null, actT: 0 }); const a = rnd() * Math.PI * 2, r = 4.6 + Math.sqrt(rnd()) * 28; pb.x = LBY.x + Math.cos(a) * r; pb.z = LBY.z + Math.sin(a) * r; pb.face = rnd() * 6; wpt(pb); pb.c.root.position.set(pb.x, 0, pb.z); pb.c.root.visible = true; crowdG.add(pb.c.root); CR.push(pb); return pb; }
     const id = CH_ORDER[(i + ((rnd() * 5) | 0)) % 5], tint = rnd() < .55 ? BPAL[(rnd() * BPAL.length) | 0] : null, pal = tint ? Object.assign({}, CH[id].pal, { body: tint, arm: tint }) : null, c = buildChar(id, pal);
     c.root.traverse(o => { if (o.isMesh) { o.castShadow = false; if (o.material && o.material.color) { o.material = o.material.clone(); o.material.color.multiplyScalar(.74); } } }); c.root.scale.setScalar(.9); crowdG.add(c.root);
     const nm = new T.Sprite(new T.SpriteMaterial({ map: tagTex(name, 'rgba(16,20,44,.72)', '#fff'), depthWrite: false, transparent: true })); nm.scale.set(1.3, .33, 1); nm.material.opacity = .62; nm.position.y = 2.05; nm.renderOrder = 9; c.root.add(nm); const grade = DONOR.randGrade(), don = DONOR.attach(c.root, grade, 2.7 / .9, 1 / .9);
@@ -10473,7 +10476,7 @@ const SERVER = (() => {
     const a = rnd() * Math.PI * 2, r = 4.6 + Math.sqrt(rnd()) * 28; b.x = LBY.x + Math.cos(a) * r; b.z = LBY.z + Math.sin(a) * r; b.face = rnd() * 6; wpt(b);
     c.root.position.set(b.x, 0, b.z); CR.push(b); return b;
   }
-  function dropBot(b) { if (b.don) DONOR.detach(b.don); crowdG.remove(b.c.root); b.c.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose && o.material.dispose(); } }); }
+  function dropBot(b) { crowdG.remove(b.c.root); if (b.bub) b.bub.visible = false; b.bubT = 0; BOTPOOL.push(b); } /* 지우지 않고 풀에 보관해 다시 씀(매번 새로 만들면 화면이 멈칫함) */
   function sync(n, fresh) {
     const want = Math.max(0, Math.min(MAX - 1, n - 1));
     if (fresh) { CR.splice(0).forEach(dropBot); }
@@ -10481,7 +10484,7 @@ const SERVER = (() => {
     while (CR.length < want) { const k = (rnd() * pool.length) | 0, nm = pool.length ? pool.splice(k, 1)[0] : '냥냥' + CR.length; addBot(CR.length, nm); }
     while (CR.length > want) dropBot(CR.splice((rnd() * CR.length) | 0, 1)[0]);
   }
-  function say(b, txt) { if (b.bub) { b.c.root.remove(b.bub); b.bub.material.map.dispose(); b.bub.material.dispose(); } const sp = new T.Sprite(new T.SpriteMaterial({ map: tagTex(txt, '#ffffff', '#3c3c3c', 320), depthWrite: false, transparent: true })); sp.scale.set(2.5, .5, 1); sp.position.y = 2.6; sp.renderOrder = 10; b.c.root.add(sp); b.bub = sp; b.bubT = 3; }
+  function say(b, txt) { if (b.bub) { tagTex(txt, '#ffffff', '#3c3c3c', 320, b.bub.material.map); b.bub.visible = true; b.bubT = 3; return; } const sp = new T.Sprite(new T.SpriteMaterial({ map: tagTex(txt, '#ffffff', '#3c3c3c', 320), depthWrite: false, transparent: true })); sp.scale.set(2.5, .5, 1); sp.position.y = 2.6; sp.renderOrder = 10; b.c.root.add(sp); b.bub = sp; b.bubT = 3; }
   window.__BOTS = { CR, wpt, say: (b, t) => say(b, t), G: crowdG };
   let lastT = 0, sayT = 2;
   (function crowdLoop(now) {
@@ -10502,7 +10505,7 @@ const SERVER = (() => {
       if (L) L.forEach((l, i) => l.rotation.x = i % 2 ? -sw : sw);
       if (A) { const wv = b.act === 'wave' && b.actT > 0; A.forEach((a, i) => a.rotation.x = wv && i === 0 ? -2.6 + Math.sin(t * 14) * .3 : (i % 2 ? sw : -sw) * .8); }
       if (b.actT > 0 && (b.actT -= dt) <= 0) b.act = null;
-      if (b.bub && (b.bubT -= dt) <= 0) { b.c.root.remove(b.bub); b.bub.material.map.dispose(); b.bub.material.dispose(); b.bub = null; }
+      if (b.bub && b.bub.visible && (b.bubT -= dt) <= 0) b.bub.visible = false;
       { const cx = b.x - LBY.x, cz = b.z - LBY.z, cd = Math.hypot(cx, cz); if (cd < 4.3 && cd > .001) { b.x = LBY.x + cx / cd * 4.3; b.z = LBY.z + cz / cd * 4.3; } } // 가운데 받침대 피하기
       b.c.root.position.set(b.x, b.y, b.z); b.c.root.rotation.y = b.face;
       b.c.root.visible = Math.hypot(b.x - camera.position.x, b.z - camera.position.z) > 2.6; // 카메라 앞을 가리지 않게
@@ -10542,7 +10545,7 @@ const SERVER = (() => {
   setInterval(() => { if (!cur) return; pop[cur] = Math.max(2, Math.min(MAX, pop[cur] + ((rnd() * 3) | 0) - 1)); sync(pop[cur]); chip(); }, 9000);
   return { boot() { if (booted) return; booted = true; if (!chosen) open(); }, open, cur: () => cur, MAX };
 })();
-setMode('crew'); window.__hubBoot = true; SERVER.boot();
+setMode('crew'); window.__hubBoot = true; SERVER.boot(); requestAnimationFrame(() => requestAnimationFrame(() => { const bl = document.getElementById('bootL'); if (bl) { bl.style.transition = 'opacity .35s'; bl.style.opacity = '0'; setTimeout(() => bl.remove(), 400); } }));
 requestAnimationFrame(frame);
 }
 </script>
