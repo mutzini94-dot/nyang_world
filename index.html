@@ -9190,7 +9190,7 @@ const LASER = (() => {
     /* 카메라: 위 표시와 아래 조작부 사이에 무대가 꽉 차게 */
     const Wv = innerWidth, Hv = innerHeight, port = Wv / Hv < .9, mob = Wv <= 700, fov = port ? 42 : 40; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } S.shake = Math.max(0, S.shake - dt);
     if ((S.layT = (S.layT || 0) - dt) <= 0) { S.layT = .3; const hb = u.querySelector('.g3Hud').getBoundingClientRect(); S.fTop = hb.bottom + 6; const bb = run ? (isTouch ? Math.min($('lfJoy').getBoundingClientRect().top, $('lfJump').getBoundingClientRect().top) + (port ? 40 : 0) : Hv - 14) : (() => { const br = $('lfBar').getBoundingClientRect(); return br.height ? br.top : Hv - 96; })(); S.fBot = Math.max(S.fTop + 200, bb - 6); }
-    const fh = S.fBot - S.fTop, vf = fov * Math.PI / 180, tv = Math.tan(vf / 2), th = tv * Wv / Hv, pitch = port ? 1.16 : .98, ext = HALF + .8;
+    const fh = S.fBot - S.fTop, vf = fov * Math.PI / 180, tv = Math.tan(vf / 2), th = tv * Wv / Hv, pitch = port ? .8 : .68, ext = HALF + .8;
     const dW = ext / th * 1.07, dH = (ext * Math.sin(pitch) + 1.8) / (tv * fh / Hv), d = Math.max(dW, dH);
     camera.setViewOffset(Wv, Hv, 0, Hv / 2 - (S.fTop + S.fBot) / 2, Wv, Hv);
     camL.set(LP.x * .06, 0, LP.z * .06 + .3).add(M.position); camP.set(camL.x + (Math.random() - .5) * S.shake, Math.sin(pitch) * d + (Math.random() - .5) * S.shake, camL.z + Math.cos(pitch) * d);
