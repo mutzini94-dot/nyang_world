@@ -8437,6 +8437,12 @@ body.gacha #modeBtn,body.gacha #pop,body.gacha #hpc,body.gacha #wpn,body.gacha #
   const camP = new T.Vector3(), camL = new T.Vector3(), tmp = new T.Vector3();
   function update(dt0, now) { const dt = S.lastNow ? Math.min(.05, (now - S.lastNow) / 1000) : dt0; S.lastNow = now; const t = now / 1000; S.t += dt; const o = mc();
     MACH.forEach((q, i) => { q.gl.material.opacity = i === S.sel ? .5 + Math.sin(t * 3) * .1 : .18; });
+    /* 고른 머신만 컬러, 나머지는 회색톤 (머신마다 재질을 복제해 채도 uniform을 달아요) */
+    if (!S.grayInit) { S.grayInit = true; MACH.forEach(q => { q.sat = { value: 1 }; const done = new Map();
+      q.g.traverse(ob => { if (!ob.material || Array.isArray(ob.material)) return; let m = done.get(ob.material); if (!m) { m = ob.material.clone(); const prev = ob.material.onBeforeCompile, u = q.sat;
+          m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); sh.uniforms.uSat = u; sh.fragmentShader = 'uniform float uSat;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.299, .587, .114))) * .9, gl_FragColor.rgb, uSat);'); };
+          m.customProgramCacheKey = () => 'gaGray'; m.needsUpdate = true; done.set(ob.material, m); } ob.material = m; }); }); }
+    MACH.forEach((q, i) => { const k = i === S.sel ? 1 : 0; q.sat.value = S.camFirst ? k : q.sat.value + (k - q.sat.value) * (1 - Math.exp(-dt * 6)); });
     /* 고른 머신만 크게, 나머지는 작게 */
     MACH.forEach((q, i) => { const k = i === S.sel ? 1 : .66, c = q.g.scale.x || 1, n = S.camFirst ? k : c + (k - c) * (1 - Math.exp(-dt * 8)); q.g.scale.setScalar(n); });
     if (S.ph === 'crank') { o.knob.rotation.z = -Math.min(1, S.t / 1.1) * Math.PI * 2; o.pile.forEach((q, k) => { const j = Math.sin(t * 30 + k) * .04 * Math.sin(Math.min(1, S.t / 1.1) * Math.PI); q.c.position.set(q.p.x + j, q.p.y + Math.abs(j), q.p.z - j); q.c.rotation.x = q.r.x + S.t * 3; });
