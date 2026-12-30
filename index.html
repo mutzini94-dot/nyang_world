@@ -2896,6 +2896,141 @@ function lbRow(lb) {
   const n = document.createElement('b'); n.textContent = lb.crews.length + '명'; b.appendChild(n);
   b.title = `${lb.name} 입장`; b.addEventListener('click', () => goScene('house', lb)); return b;
 }
+/* ---------- 오로라 밤 HDRI: 코드로 그린 360° HDR 하늘 → 배경 + 환경광 ---------- */
+const AUR = (() => {
+  const W = 2048, H = 1024; let sky = null, flow = null, env = null, info = null, on = false, tried = false, saved = null;
+  const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+  const toHalf = v => { f32[0] = v; const x = u32[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 0xff) - 112, m = x & 0x7fffff;
+    if (e <= 0) return s; if (e >= 31) return s | 0x7bff; return s | (e << 10) | (m >>> 13); };
+  const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const vn = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
+  function bake() {
+    const D = new Float32Array(W * H * 3), TAU = Math.PI * 2;
+    /* 오로라 커튼: 세로줄(경도)마다 밑단 높이 · 세기 · 주름을 미리 계산 */
+    const BANDS = [{ c: .6, w: 1.3, b: .13, k: 1, s: 3 }, { c: 2.5, w: 1.1, b: .2, k: .8, s: 7 }, { c: 4.4, w: 1.0, b: .11, k: .7, s: 11 }, { c: 1.6, w: 1.2, b: .33, k: .42, s: 17 }, { c: 3.7, w: 1.1, b: .4, k: .32, s: 23 }]; /* 은은하게: 커튼 폭·세기를 줄였어요 */
+    const col = BANDS.map(() => ({ base: new Float32Array(W), amp: new Float32Array(W), ray: new Float32Array(W) }));
+    for (let x = 0; x < W; x++) { const lon = x / W * TAU;
+      BANDS.forEach((B, i) => { const d = Math.atan2(Math.sin(lon - B.c), Math.cos(lon - B.c)), env_ = Math.exp(-(d * d) / (2 * B.w * B.w * .35));
+        col[i].base[x] = B.b + .07 * Math.sin(lon * 2.2 + B.s) + .045 * Math.sin(lon * 5.3 + B.s * 2) + .022 * Math.sin(lon * 11.7 + B.s) + .01 * Math.sin(lon * 29 + B.s * 3); /* 커튼이 크게 휘감기도록 */
+        const r = vn(lon * 46 + B.s * 10) * .5 + vn(lon * 140 + B.s * 3) * .3 + vn(lon * 420 + B.s) * .2; /* 고운 결의 세로줄 */
+        col[i].amp[x] = env_ * B.k; col[i].ray[x] = .55 + .45 * Math.pow(r, 1.5); }); }
+    const G = [.14, .9, .64], P = [.52, .36, .95], PK = [.7, 1, .8]; /* 민트 → 라벤더로 차분하게 */ /* 밑단은 밝은 연두빛 테두리 */
+    for (let y = 0; y < H; y++) { const lat = ((y + .5) / H - .5) * Math.PI /* DataTexture 첫 줄 = 아래쪽 */, sl = Math.sin(lat);
+      for (let x = 0; x < W; x++) { const o = (y * W + x) * 3; let r, g, b;
+        if (lat >= 0) { const t = Math.pow(sl, .55), hz = Math.exp(-lat * 9);
+          r = .1 * (1 - t) + .018 * t + .1 * hz; g = .12 * (1 - t) + .03 * t + .1 * hz; b = .26 * (1 - t) + .1 * t + .12 * hz;
+          for (let i = 0; i < BANDS.length; i++) { const C = col[i], a = C.amp[x]; if (a < .01) continue; const h = lat - C.base[x]; if (h < -.04) continue;
+            const edge = h < 0 ? Math.exp(-(h * h) / .0003) : 1, fall = Math.exp(-Math.max(0, h) / (.17 + .13 * C.ray[x])) * (1 - Math.exp(-Math.max(0, h + .04) * 30) * .35), I = a * C.ray[x] * edge * fall * 1.05;
+            const m = Math.min(1, Math.max(0, h / .38)), mm = m * m * (3 - 2 * m), bot = Math.exp(-Math.max(0, h) * 40) * .45;
+            r += I * (G[0] + (P[0] - G[0]) * mm + PK[0] * bot * .25); g += I * (G[1] + (P[1] - G[1]) * mm) * (1 - bot * .3); b += I * (G[2] + (P[2] - G[2]) * mm + PK[2] * bot * .25); }
+          /* 아래쪽 하늘에 번지는 은은한 오로라 빛 */
+          g += .03 * Math.exp(-lat * 5); b += .02 * Math.exp(-lat * 5);
+        } else { const t = Math.min(1, -lat * 3); r = .08 * (1 - t) + .02 * t; g = .11 * (1 - t) + .028 * t; b = .17 * (1 - t) + .05 * t; }
+        D[o] = r; D[o + 1] = g; D[o + 2] = b; } }
+    /* 별: 위쪽 하늘에 작게 찍어요 (밝은 별은 HDR 값 2~6) */
+    for (let i = 0; i < 4200; i++) { const u = hash(i * 1.37 + .1), v = hash(i * 2.91 + .7), lat = Math.asin(.04 + .96 * v), x0 = u * W, y0 = (.5 + lat / Math.PI) * H;
+      const br = Math.pow(hash(i * 5.3 + 2.2), 6) * 5 + .25, tint = hash(i * 9.1), cr = tint < .2 ? [1, .85, .7] : tint > .85 ? [.75, .85, 1] : [1, 1, 1], sw = 1 / Math.max(.25, Math.cos(lat));
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) { const px = ((Math.floor(x0) + dx) % W + W) % W, py = Math.floor(y0) + dy; if (py < 0 || py >= H) continue;
+        const ddx = (px + .5 - x0) / sw, ddy = py + .5 - y0, k = Math.exp(-(ddx * ddx + ddy * ddy) / .55) * br, o = (py * W + px) * 3; D[o] += k * cr[0]; D[o + 1] += k * cr[1]; D[o + 2] += k * cr[2]; } }
+    /* 환경광 요약: 위·아래 반구 평균, 지평선 색 */
+    const up = [0, 0, 0], dn = [0, 0, 0], hz = [0, 0, 0]; let wu = 0, wd = 0, wh = 0;
+    for (let y = 0; y < H; y += 4) { const lat = ((y + .5) / H - .5) * Math.PI /* DataTexture 첫 줄 = 아래쪽 */, c = Math.cos(lat), s = Math.sin(lat);
+      for (let x = 0; x < W; x += 4) { const o = (y * W + x) * 3; if (s >= 0) { const w = c * s; up[0] += D[o] * w; up[1] += D[o + 1] * w; up[2] += D[o + 2] * w; wu += w; } else { const w = c * -s; dn[0] += D[o] * w; dn[1] += D[o + 1] * w; dn[2] += D[o + 2] * w; wd += w; }
+        if (Math.abs(lat) < .12) { hz[0] += D[o] * c; hz[1] += D[o + 1] * c; hz[2] += D[o + 2] * c; wh += c; } } }
+    info = { up: up.map(v => v / wu), dn: dn.map(v => v / wd), hz: hz.map(v => v / wh) };
+    const half = new Uint16Array(W * H * 4); for (let i = 0, j = 0; i < W * H; i++, j += 4) { const o = i * 3; half[j] = toHalf(D[o]); half[j + 1] = toHalf(D[o + 1]); half[j + 2] = toHalf(D[o + 2]); half[j + 3] = 0x3c00; }
+    const tx = new T.DataTexture(half, W, H, T.RGBAFormat, T.HalfFloatType); tx.mapping = T.EquirectangularReflectionMapping; tx.magFilter = tx.minFilter = T.LinearFilter; tx.generateMipmaps = false; tx.flipY = false; tx.needsUpdate = true;
+    return tx;
+  }
+  function ensure() {
+    if (tried) return !!sky; tried = true;
+    try { const tx = bake();
+      const m = new T.MeshBasicMaterial({ map: tx, side: T.BackSide, fog: false, depthWrite: false, toneMapped: false });
+      sky = new T.Mesh(new T.SphereGeometry(150, 64, 32), m); sky.name = 'auroraSky'; sky.userData.keepCol = true; sky.frustumCulled = false; sky.renderOrder = -10; sky.matrixAutoUpdate = false; sky.visible = false;
+      sky.onBeforeRender = (r, s, cam) => { sky.matrixWorld.makeTranslation(cam.position.x, cam.position.y, cam.position.z); };
+      scene.add(sky);
+      /* 움직이는 오로라 한 겹: 커튼 주름이 천천히 흐르고 일렁여요 */
+      flow = new T.Mesh(new T.SphereGeometry(140, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2), new T.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: .2 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.BackSide, fog: false,
+        vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: `uniform float uT, uK; varying vec3 vD;
+          float h1(float n){ return fract(sin(n) * 43758.5453); }
+          float vn(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }
+          void main(){ vec3 d = normalize(vD); float lat = asin(clamp(d.y, 0.0, 1.0)), lon = atan(d.x, -d.z); vec3 col = vec3(0.0);
+            for (int i = 0; i < 3; i++) { float fi = float(i);
+              float base = .14 + fi * .1 + .07 * sin(lon * 2.0 + fi * 1.7 + uT * .06) + .04 * sin(lon * 5.0 + fi * 3.1 - uT * .1) + .018 * sin(lon * 13.0 + uT * .25);
+              float amp = pow(.5 + .5 * sin(lon + fi * 2.1 + uT * .025), 2.0);
+              float h = lat - base, edge = h < 0.0 ? exp(-h * h / .0004) : 1.0;
+              float r = vn(lon * 60.0 + fi * 20.0 + uT * .18) * .55 + vn(lon * 180.0 - uT * .4 + fi * 7.0) * .3 + vn(lon * 420.0 + uT * .7) * .15; r = pow(r, 1.6);
+              float I = amp * edge * exp(-max(h, 0.0) / (.16 + .12 * r)) * (.25 + .75 * r) * (.8 + .2 * sin(uT * .5 + lon * 2.0 + fi * 1.3));
+              vec3 c = mix(vec3(.16, .92, .66), vec3(.52, .38, .95), smoothstep(0.0, .34, h)) + vec3(.45, .55, .45) * exp(-max(h, 0.0) * 60.0) * .4;
+              col += c * I; }
+            gl_FragColor = vec4(col * uK * smoothstep(0.0, .05, lat), 1.0); }` }));
+      flow.name = 'auroraFlow'; flow.userData.keepCol = true; flow.frustumCulled = false; flow.renderOrder = -9; flow.matrixAutoUpdate = false; flow.visible = false;
+      flow.onBeforeRender = (r, s, cam) => { flow.matrixWorld.makeTranslation(cam.position.x, cam.position.y, cam.position.z); flow.material.uniforms.uT.value = performance.now() / 1000; };
+      scene.add(flow);
+      const pg = new T.PMREMGenerator(renderer); env = pg.fromEquirectangular(tx).texture; pg.dispose();
+    } catch (e) { console.warn('aurora hdri', e); sky = null; }
+    return !!sky;
+  }
+  /* 바닥은 하늘이 비치도록 반사 재질로 바꿔 끼워요 (끄면 원래 재질로) */
+  function floorSwap(onF) { LOOK.floors.forEach(([m]) => { const ud = m.userData;
+    if (onF) { if (!ud.lam) ud.lam = m.material; if (!ud.std) ud.std = new T.MeshStandardMaterial({ roughness: .3, metalness: .25, envMapIntensity: .8 }); ud.std.map = ud.lam.map; ud.std.color.copy(ud.lam.color); ud.std.needsUpdate = true; m.material = ud.std; }
+    else if (ud.lam) m.material = ud.lam; }); }
+  let full = false;
+  function set(want, bgOnly) { /* bgOnly: 네온 모드처럼 하늘만 오로라로 (조명·바닥은 그대로) */
+    if (want && !ensure()) want = false;
+    const f = want && !bgOnly;
+    if (sky) sky.visible = want; if (flow) flow.visible = want;
+    if (f) { if (!saved) saved = { hc: hemi.color.clone(), hg: hemi.groundColor.clone(), sc: sun.color.clone(), env: scene.environment }; sun.color.set(0xcfe8ff);
+      scene.environment = env; floorSwap(true);
+      const u = info.up, d = info.dn, mx = Math.max(u[0], u[1], u[2]);
+      hemi.color.setRGB(u[0] / mx, u[1] / mx, u[2] / mx); hemi.groundColor.setRGB(d[0] / mx * 1.6, d[1] / mx * 1.6, d[2] / mx * 1.6);
+      scene.fog.color.setRGB(Math.min(1, info.hz[0] * 1.1), Math.min(1, info.hz[1] * 1.1), Math.min(1, info.hz[2] * 1.1));
+    } else if (full) { floorSwap(false); if (saved) { hemi.color.copy(saved.hc); hemi.groundColor.copy(saved.hg); sun.color.copy(saved.sc); scene.environment = saved.env; saved = null; } }
+    if (want) stars.material.opacity = 0;
+    full = f; on = want;
+  }
+  /* 눈 · 비에도 하늘빛(오로라 초록~보라)이 은은하게 비쳐요 */
+  const sc = new T.Color();
+  function snowCol(now) { if (!on || !info) return null; const k = .5 + .5 * Math.sin(now * .0007);
+    return sc.setRGB(.78 + .1 * k, .95, .86 + .14 * k); }
+  function rainCol() { return on ? 0x9fe8d0 : null; }
+  return { set, on: () => on, snowCol, rainCol, info: () => info };
+})();
+window.__AUR = AUR;
+/* ---------- 부드러운 그림자 + 캐릭터 서브서피스 스캐터링 느낌 ---------- */
+const SOFTLOOK = (() => {
+  /* 소프트 섀도: PCF + 넓은 필터 반경 (PCFSoft는 반경을 무시해서 PCF로 바꿔요) */
+  renderer.shadowMap.type = T.PCFShadowMap; const SR = LOWGPU ? 3 : 4.5;
+  const softAll = () => scene.traverse(o => { if (o.isLight && o.castShadow && o.shadow && o.shadow.radius < SR) { o.shadow.radius = SR; } });
+  sun.shadow.radius = SR;
+  /* SSS: 가장자리와 역광에서 따뜻한 빛이 털 속으로 번지는 느낌 */
+  const U = { uSssK: { value: .5 }, uSssCol: { value: new T.Color(1.0, .52, .42) }, uSunV: { value: new T.Vector3(0, 1, 0) } }, done = new WeakSet();
+  function patch(m) {
+    if (!m || done.has(m) || !(m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) || m.transparent || m.blending !== T.NormalBlending) return; done.add(m);
+    const prev = m.onBeforeCompile, pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
+    m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'varying vec3 vSssN; varying vec3 vSssV;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSssN = normalize( normalMatrix * objectNormal ); vSssV = -mvPosition.xyz;');
+      sh.fragmentShader = 'uniform float uSssK; uniform vec3 uSssCol; uniform vec3 uSunV; varying vec3 vSssN; varying vec3 vSssV;\n' + sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+        `{ vec3 sN = normalize( vSssN ) * ( gl_FrontFacing ? 1.0 : -1.0 ), sV = normalize( vSssV ), sL = normalize( uSunV );
+          float rim = pow( 1.0 - clamp( dot( sN, sV ), 0.0, 1.0 ), 2.2 );
+          float trans = pow( clamp( dot( sV, -normalize( sL + sN * .35 ) ), 0.0, 1.0 ), 3.0 );
+          float wrap = clamp( ( dot( sN, sL ) + .5 ) / 1.5, 0.0, 1.0 ) - clamp( dot( sN, sL ), 0.0, 1.0 );
+          outgoingLight += diffuseColor.rgb * uSssCol * ( rim * .32 + trans * .55 + wrap * .28 ) * uSssK; }
+        gl_FragColor = vec4( outgoingLight, diffuseColor.a );`); };
+    m.customProgramCacheKey = () => 'sss|' + (pk ? pk() : ''); m.needsUpdate = true;
+  }
+  let crowd = null, tk = 0; const roots = () => { if (!crowd) crowd = scene.getObjectByName('crowdG'); return [cat, crewGroup, crowd].filter(Boolean); };
+  const sweep = () => roots().forEach(r => r.traverse(o => { if (!o.isMesh || o.isSprite) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch); }));
+  const dir = new T.Vector3();
+  (function loop(now) { requestAnimationFrame(loop);
+    dir.copy(sun.position).sub(sun.target.position).normalize().transformDirection(camera.matrixWorldInverse); U.uSunV.value.copy(dir);
+    if ((now || 0) - tk > 1500) { tk = now || 0; try { sweep(); softAll(); } catch (e) {} } })(0);
+  return { U, sweep };
+})();
+window.__SOFT = SOFTLOOK;
+
+
 const PLAZA = (() => {
   const PS = {
     midnight: { n: '🌙 미드나잇', floor: '#2a3052', accent: '#ff6fa0', ring: '#7c8cf8', lamp: '#ffe08a', sky: 'night', bright: 1 },
@@ -2917,8 +3052,11 @@ const PLAZA = (() => {
   if (!st || typeof st !== 'object' || !st.p || !PS[st.p] && !st.floor) st = null; else ['floor', 'accent', 'ring', 'lamp', 'sky', 'bright'].forEach(k => { if (st[k] === undefined || st[k] === null || (k === 'bright' && !isFinite(+st[k]))) st[k] = (PS[st.p] || PS.aurora)[k]; });
   // 기본 광장 스타일: 오로라 (예전 미드나잇 기본값은 한 번 오로라로 바꿔 줌)
   try { if (!localStorage.getItem('nyang-plaza-v2')) { if (!st || st.p === 'midnight') st = null; localStorage.setItem('nyang-plaza-v2', '1'); } } catch (e) {}
-  if (!st) st = Object.assign({ p: 'aurora' }, PS.aurora); else if (st.p === 'midnight' && st.floor === '#141a33') st.floor = PS.midnight.floor;
+  /* 기본 세팅: 헥사 오로라 광장 + 오로라 밤 HDRI (기존 저장값도 한 번 이 구성으로 맞춰 줌) */
+  let reset3 = false; try { if (!localStorage.getItem('nyang-plaza-v3')) { st = null; reset3 = true; localStorage.setItem('nyang-plaza-v3', '1'); } } catch (e) {}
+  if (!st) st = Object.assign({ p: 'hex' }, PS.hex, { hdri: true }); else if (st.p === 'midnight' && st.floor === '#141a33') st.floor = PS.midnight.floor;
   const save = () => { try { localStorage.setItem('nyang-plaza', JSON.stringify(st)); } catch (e) {} };
+  if (reset3) save();
   try { const raw = JSON.parse(localStorage.getItem('nyang-plaza') || 'null'); if (raw !== null && (typeof raw !== 'object' || !raw.p)) save(); } catch (e) { save(); }
   const C = h => new T.Color(h);
   const TILE = new Map();
@@ -3047,6 +3185,7 @@ const PLAZA = (() => {
     hemi.intensity = (light ? .78 : .5) * st.bright; sun.intensity = (light ? .85 : .42) * st.bright;
     if (window.__DN) { const wk = window.__DN.weather(); if (wk !== 'clear') { hemi.intensity *= .82; sun.intensity *= .55; scene.fog.color.lerp(new T.Color(light ? 0xb8c2d0 : 0x30344a), .55); } }
     if (neonOn) { $('skyP').style.background = 'linear-gradient(#020208 0%,#0a0c18 58%,#151827 100%)'; scene.fog.color.set(0x07080f); stars.material.opacity = .8; hemi.intensity = .8 * st.bright; sun.intensity = .7 * st.bright; }
+    { const useH = !neonOn && st.hdri !== false; AUR.set(st.hdri !== false, neonOn); if (useH) { $('skyP').style.opacity = 0; if (window.__DN && window.__DN.weather() !== 'clear') { hemi.intensity = .5 * st.bright; sun.intensity = .3 * st.bright; } else { hemi.intensity = .56 * st.bright; sun.intensity = .36 * st.bright; } } }
     const city = st.deco === 'city'; if (city && !cityG.children.length) buildCity(); cityG.visible = false;
     const hx = st.pat === 'hex' && !neonOn; if (hx && !hexG.children.length) buildHex(); hexG.visible = hx;
     { const ft_ = TILE.get(LOOK.floors[0][0]); NEONF.set(st.pat === 'hex' && !!ft_, neonOn && window.__NEON.state ? window.__NEON.state().c : st.accent, ft_ ? ft_.repeat : new T.Vector2(1, 1)); } if (window.__GZHEX) window.__GZHEX(hx);
@@ -3054,7 +3193,7 @@ const PLAZA = (() => {
     if (window.__NEON) window.__NEON.after();
     clouds.forEach((c, i) => { if (false) { const a = i / clouds.length * Math.PI * 2 + .4; c.position.set(LBY.x + Math.sin(a) * (45 + (i % 3) * 18), 26 + (i % 4) * 3, LBY.z - Math.cos(a) * (45 + (i % 3) * 18)); } else c.position.set(0, -300, 0); });
   }
-  (function loop() { const v = lobbyGroup.visible && mode === 'crew'; if (v && !vis) apply(); if (!v && vis) $('skyP').style.opacity = 0; vis = v; requestAnimationFrame(loop); })();
+  (function loop() { const v = lobbyGroup.visible && mode === 'crew'; if (v && !vis) apply(); if (!v && vis) { $('skyP').style.opacity = 0; AUR.set(false); } vis = v; requestAnimationFrame(loop); })();
   const pnl = $('psPanel');
   function draw() {
     const bx = $('psBody'); bx.textContent = ''; const h = t => { const e = document.createElement('h4'); e.textContent = t; bx.appendChild(e); }, row = c => { const e = document.createElement('div'); e.className = c; bx.appendChild(e); return e; };
@@ -3065,7 +3204,7 @@ const PLAZA = (() => {
       nr.appendChild(chipB('레이블하우스 안에도', ns.house, () => { N.set({ house: !ns.house }); draw(); }));
       sw(N.COLS, ns.c, c => { N.set({ c, on: true }); draw(); }, '네온 색'); }
     h('테마'); const tr = row('chips'); Object.entries(PS).forEach(([id, p]) => tr.appendChild(chipB(p.n, st.p === id, () => { st = Object.assign({ p: id }, p); upd(); })));
-    h('하늘'); const sr = row('chips'); sr.appendChild(chipB('🕒 실제 시간 따라 (낮·노을·밤)', st.dn !== false, () => { st.dn = true; upd(); })); Object.entries(SK).forEach(([id, k]) => sr.appendChild(chipB(k[0], st.dn === false && st.sky === id, () => { st.sky = id; st.dn = false; st.p = 'custom'; upd(); })));
+    h('하늘'); const sr = row('chips'); sr.appendChild(chipB('🌌 오로라 밤 HDRI', st.hdri !== false, () => { st.hdri = true; upd(); })); sr.appendChild(chipB('🕒 실제 시간 따라 (낮·노을·밤)', st.hdri === false && st.dn !== false, () => { st.dn = true; st.hdri = false; upd(); })); Object.entries(SK).forEach(([id, k]) => sr.appendChild(chipB(k[0], st.hdri === false && st.dn === false && st.sky === id, () => { st.sky = id; st.dn = false; st.hdri = false; st.p = 'custom'; upd(); })));
     h('꾸밈 소품'); const dr_ = row('chips'); [['', '없음'], ['city', '🏙️ 시티 파크 (시계탑·횡단보도·잔디·소나무·가게·바다)']].forEach(([id, nm]) => dr_.appendChild(chipB(nm, (st.deco || '') === id, () => { st.deco = id; st.p = 'custom'; upd(); })));
     h('바닥 무늬'); const pr_ = row('chips'); [['', '▦ 기본 타일'], ['hex', '💠 육각 격자 + 오로라 빛']].forEach(([id, nm]) => pr_.appendChild(chipB(nm, (st.pat === 'hex' ? 'hex' : '') === id, () => { st.pat = id || undefined; st.p = 'custom'; upd(); })));
     h('바닥 타일 색'); sw(FLOORS, st.floor, c => { st.floor = c; st.p = 'custom'; upd(); }, '바닥 타일 색');
@@ -10813,7 +10952,7 @@ const DN = (() => {
   (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.1, (now - (lt || now)) / 1000); lt = now;
     const vis = mode === 'crew' && crScene === 'lobby' && lobbyGroup.visible; if ((rT -= dt) <= 0) { rT = 2; if (vis) refresh(); else lastKey = ''; }
     const w = vis ? weather() : 'clear'; rain.visible = w === 'rain'; snow.visible = w === 'snow'; if (!vis) return;
-    { const nc = window.__NEON && window.__NEON.on() ? window.__NEON.color() : null; rain.material.color.set(nc || 0xb8d4ff); snow.material.color.set(nc ? new T.Color(nc).lerp(new T.Color(0xffffff), .5) : 0xffffff); }
+    { const nc = window.__NEON && window.__NEON.on() ? window.__NEON.color() : null; rain.material.color.set(nc || (window.__AUR && window.__AUR.rainCol()) || 0xb8d4ff); const ac = !nc && window.__AUR && window.__AUR.snowCol(now); if (ac) snow.material.color.copy(ac); else snow.material.color.set(nc ? new T.Color(nc).lerp(new T.Color(0xffffff), .5) : 0xffffff); }
     const cx = camera.position.x, cy = camera.position.y - 6, cz = camera.position.z;
     if (rain.visible) { for (let i = 0; i < N_R; i++) { const o = ro[i]; o[1] -= 24 * dt; if (o[1] < 0) { o[1] += BY; o[0] = (rnd() - .5) * BX; o[2] = (rnd() - .5) * BX; } const x = cx + o[0], y = cy + o[1], z = cz + o[2], j = i * 6; rp[j] = x; rp[j + 1] = y; rp[j + 2] = z; rp[j + 3] = x + .05; rp[j + 4] = y + .7; rp[j + 5] = z; } rg.attributes.position.needsUpdate = true; }
     if (snow.visible) { for (let i = 0; i < N_S; i++) { const o = so[i]; o[1] -= 1.7 * dt; o[3] += dt; if (o[1] < 0) { o[1] += BY; o[0] = (rnd() - .5) * BX; o[2] = (rnd() - .5) * BX; } const j = i * 3; sp_[j] = cx + o[0] + Math.sin(o[3] * 1.3) * .5; sp_[j + 1] = Math.max(.05, cy + o[1]); sp_[j + 2] = cz + o[2] + Math.cos(o[3]) * .4; } sg.attributes.position.needsUpdate = true; }
@@ -10825,7 +10964,9 @@ window.__DN = DN;
 /* ---------- 네온 모드 (B안: 캐릭터 빼고 회색조 + 길·링·빛만 네온) ---------- */
 const NEON = (() => {
   const COLS = ['#3ff0ff', '#ff4fd8', '#b6ff3b', '#a78bff', '#ffb13b'];
-  let S = { on: false, c: COLS[0], house: false }; try { Object.assign(S, JSON.parse(localStorage.getItem('nyang-neon') || '{}')); } catch (e) {}
+  let S = { on: true, c: COLS[0], house: false }; try { Object.assign(S, JSON.parse(localStorage.getItem('nyang-neon') || '{}')); } catch (e) {}
+  /* 기본 세팅: 네온 모드 켬 · 시안 (기존 저장값도 한 번 맞춰 줌) */
+  try { if (!localStorage.getItem('nyang-neon-v2')) { S.on = true; S.c = COLS[0]; S.house = false; localStorage.setItem('nyang-neon-v2', '1'); localStorage.setItem('nyang-neon', JSON.stringify(S)); } } catch (e) {}
   const save = () => { try { localStorage.setItem('nyang-neon', JSON.stringify(S)); } catch (e) {} };
   const modsL = new Set(), modsH = new Set();
   const GRAY = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  float nmL = dot(gl_FragColor.rgb, vec3(.299, .587, .114)); gl_FragColor.rgb = vec3(nmL * .74, nmL * .77, nmL * .88);'); };
