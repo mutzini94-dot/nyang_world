@@ -9515,6 +9515,10 @@ const GM = (() => {
   function goCenter() { if (fading) return; const TW = typeof TOWER !== 'undefined' ? TOWER : null;
     if (TW && TW.isOn() && TW.floor() !== 'plaza') { if (TW.state() === 'idle') TW.go('plaza'); return; }
     if (TW && TW.isOn() && TW.state() !== 'idle') return;
+    /* 광장 한가운데로: 존 이동과 같은 점프 워프 */
+    { const tz = TW && TW.isOn() ? 3.6 : 0, ex = LBY.x, ez = LBY.z + tz;
+      if (typeof ZONES !== 'undefined' && ZONES.go) { if (Math.hypot(P.x - ex, P.z - ez) < 1.2) { toast('🏠 이미 광장 한가운데예요'); return; }
+        ZONES.go('plaza', { x: ex, z: ez, f: [0, 1], n: '투네 광장', css: '#4ee8a8', ic: '🏠', done: () => toast('🏠 투네 광장 한가운데로 왔어요') }); return; } }
     fading = true; $('fade').classList.add('on'); blip(300, 900, .25, 'triangle', .05);
     setTimeout(() => { const tz = TW && TW.isOn() ? 3.6 : 0; Object.assign(P, { x: LBY.x, y: 0, z: LBY.z + tz, vx: 0, vy: 0, vz: 0, face: 0 }); moveTarget = null; if (typeof marker !== 'undefined') marker.visible = false;
       cat.position.set(P.x, P.y, P.z); $('fade').classList.remove('on'); fading = false; toast('🏠 투네 광장 한가운데로 왔어요'); }, 380); }
