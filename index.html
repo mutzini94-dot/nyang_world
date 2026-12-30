@@ -3005,18 +3005,19 @@ const SOFTLOOK = (() => {
   const softAll = () => scene.traverse(o => { if (o.isLight && o.castShadow && o.shadow && o.shadow.radius < SR) { o.shadow.radius = SR; } });
   sun.shadow.radius = SR;
   /* SSS: 가장자리와 역광에서 따뜻한 빛이 털 속으로 번지는 느낌 */
-  const U = { uSssK: { value: .5 }, uSssCol: { value: new T.Color(1.0, .52, .42) }, uSunV: { value: new T.Vector3(0, 1, 0) } }, done = new WeakSet();
+  const U = { uSssK: { value: .5 }, uLift: { value: .26 }, uSssCol: { value: new T.Color(1.0, .52, .42) }, uSunV: { value: new T.Vector3(0, 1, 0) } }, done = new WeakSet();
   function patch(m) {
     if (!m || done.has(m) || !(m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) || m.transparent || m.blending !== T.NormalBlending) return; done.add(m);
     const prev = m.onBeforeCompile, pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
     m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vSssN; varying vec3 vSssV;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSssN = normalize( normalMatrix * objectNormal ); vSssV = -mvPosition.xyz;');
-      sh.fragmentShader = 'uniform float uSssK; uniform vec3 uSssCol; uniform vec3 uSunV; varying vec3 vSssN; varying vec3 vSssV;\n' + sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+      sh.fragmentShader = 'uniform float uSssK; uniform float uLift; uniform vec3 uSssCol; uniform vec3 uSunV; varying vec3 vSssN; varying vec3 vSssV;\n' + sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
         `{ vec3 sN = normalize( vSssN ) * ( gl_FrontFacing ? 1.0 : -1.0 ), sV = normalize( vSssV ), sL = normalize( uSunV );
           float rim = pow( 1.0 - clamp( dot( sN, sV ), 0.0, 1.0 ), 2.2 );
           float trans = pow( clamp( dot( sV, -normalize( sL + sN * .35 ) ), 0.0, 1.0 ), 3.0 );
           float wrap = clamp( ( dot( sN, sL ) + .5 ) / 1.5, 0.0, 1.0 ) - clamp( dot( sN, sL ), 0.0, 1.0 );
-          outgoingLight += diffuseColor.rgb * uSssCol * ( rim * .32 + trans * .55 + wrap * .28 ) * uSssK; }
+          outgoingLight += diffuseColor.rgb * uSssCol * ( rim * .32 + trans * .55 + wrap * .28 ) * uSssK;
+          outgoingLight += diffuseColor.rgb * uLift * ( .6 + .4 * max( sN.y, 0.0 ) ); /* 캐릭터 밝기 보정: 밤에도 털색이 살아 보이게 */ }
         gl_FragColor = vec4( outgoingLight, diffuseColor.a );`); };
     m.customProgramCacheKey = () => 'sss|' + (pk ? pk() : ''); m.needsUpdate = true;
   }
@@ -3024,7 +3025,7 @@ const SOFTLOOK = (() => {
   const sweep = () => roots().forEach(r => r.traverse(o => { if (!o.isMesh || o.isSprite) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch); }));
   const dir = new T.Vector3();
   (function loop(now) { requestAnimationFrame(loop);
-    dir.copy(sun.position).sub(sun.target.position).normalize().transformDirection(camera.matrixWorldInverse); U.uSunV.value.copy(dir);
+    dir.copy(sun.position).sub(sun.target.position).normalize().transformDirection(camera.matrixWorldInverse); U.uSunV.value.copy(dir); U.uLift.value = mode === 'crew' && crScene === 'lobby' ? .26 : .06;
     if ((now || 0) - tk > 1500) { tk = now || 0; try { sweep(); softAll(); } catch (e) {} } })(0);
   return { U, sweep };
 })();
@@ -9471,7 +9472,7 @@ const GM = (() => {
   function sync() {
     setTxt('gMode', modeName()); setTxt('gKern', FUN.getKern()); setTxt('gmKern', fmt(FUN.getKern()));
     const atLobby = mode === 'crew' && crScene === 'lobby'; $('gHome').classList.toggle('here', atLobby); $('gHome').setAttribute('aria-current', atLobby ? 'page' : 'false');
-    menu.querySelectorAll('[data-go]').forEach(b => { const here = b.dataset.go === mode; b.classList.toggle('here', here); b.querySelector('em').textContent = here ? '지금 여기' : ''; });
+    document.querySelectorAll('[data-go]').forEach(b => { const here = b.dataset.go === mode; b.classList.toggle('here', here); b.querySelector('em').textContent = here ? '지금 여기' : ''; });
     setTxt('gHelp', HELP[mode === 'crew' ? crScene : mode]);
     const tts = $('crTts').getAttribute('aria-pressed') === 'true'; setTxt('gTts', tts ? '🔊 음성 읽기 켬' : '🔈 음성 읽기 끔'); $('gTts').setAttribute('aria-pressed', tts);
     const hasR = ROOM.has(); setTxt('gRoom', hasR ? ROOM.name() : '방 만들기'); $('gRoom').title = hasR ? `${ROOM.name()}으로 가기` : '나만의 하우스 만들기'; $('gRoomEd').style.display = hasR ? '' : 'none'; $('gSpace').classList.toggle('one', !hasR);
@@ -9529,6 +9530,26 @@ const GM = (() => {
   $('lbRows').addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('.mk')) setTimeout(() => houses(false), 0); else if (e.target.closest('.mk')) houses(false); });
   addEventListener('keydown', e => { if (e.code === 'Escape' && document.body.classList.contains('lbShow')) { e.preventDefault(); e.stopImmediatePropagation(); houses(false); } }, true);
   (function hl() { if (document.body.classList.contains('lbShow') && !(mode === 'crew' && crScene === 'lobby')) houses(false); requestAnimationFrame(hl); })();
+  /* 우측 상단 메뉴 통합: 레이블 하우스 | 게임 모드 탭 (게임 모드는 왼쪽 메뉴에서 옮겨 왔어요) */
+  { const lb = $('lbList'), ttl = lb.querySelector('.xl-t span'), sec = menu.querySelector('.gapps') && menu.querySelector('.gapps').closest('section');
+    const pane = document.createElement('div'); pane.id = 'lbGames'; $('lbRows').after(pane);
+    if (sec) { const g = sec.querySelector('.gapps'); pane.appendChild(g); sec.remove(); g.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; houses(false); show(false); goMode(b.dataset.go); }); }
+    ttl.textContent = ''; ttl.id = 'lbTabs'; ttl.setAttribute('role', 'tablist');
+    const tab = (k, t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.t = k; b.textContent = t; b.setAttribute('role', 'tab'); b.addEventListener('click', () => setTab(k)); ttl.appendChild(b); return b; };
+    const tH = tab('h', '🏠 레이블 하우스'), tG = tab('g', '🎮 게임 모드');
+    function setTab(k) { lb.classList.toggle('tabG', k === 'g'); tH.classList.toggle('on', k !== 'g'); tG.classList.toggle('on', k === 'g'); tH.setAttribute('aria-selected', k !== 'g'); tG.setAttribute('aria-selected', k === 'g'); }
+    setTab('h'); window.__LBTAB = setTab;
+    const css = document.createElement('style'); css.textContent = `#lbTabs{display:flex!important;gap:4px;font-size:inherit!important}#lbTabs button{border:0;background:rgba(255,255,255,.08);color:#a9a3c8;font:800 13px var(--df);padding:7px 12px;border-radius:12px;cursor:pointer;white-space:nowrap}
+#lbTabs button.on{background:linear-gradient(135deg,#7c8cf8,#a78bff);color:#fff;box-shadow:0 2px 8px rgba(124,140,248,.35)}#lbTabs button:hover:not(.on){background:rgba(255,255,255,.16);color:#fff}
+body.lbShow #lbList .xl-t #lbTabs button{font-size:15px}
+#lbGames{display:none;padding:12px 6px 6px}#lbList.tabG #lbGames{display:block}#lbList.tabG #lbSearch,#lbList.tabG #lbRows,#lbList.tabG .xl-f,#lbList.tabG #lbCnt{display:none!important}
+#lbGames .gapps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px}
+#lbGames .gapps button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;font:800 12px var(--df);color:#fff;position:relative}
+#lbGames .gapps .ai{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:32px;background:linear-gradient(145deg,var(--a),var(--b));box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .12s}
+#lbGames .gapps button:hover .ai{transform:translateY(-2px) scale(1.04)}#lbGames .gapps button:active .ai{transform:scale(.95)}#lbGames .gapps b{font-weight:800;line-height:1.15;text-align:center}
+#lbGames .gapps em{position:absolute;top:-6px;right:2px;font-style:normal;font-size:10px;background:#00b086;color:#fff;border-radius:8px;padding:1px 6px;display:none}#lbGames .gapps button.here em{display:block}
+@media(max-width:700px){#lbGames .gapps{grid-template-columns:repeat(3,1fr)}#lbGames .gapps .ai{width:56px;height:56px;font-size:28px}#lbTabs button{padding:6px 9px;font-size:12px}}`;
+    document.head.appendChild(css); }
   /* 🎮 게임 모드 메뉴 */
   const gameList = () => GATES.concat([window.__pachiDoor, window.__slotDoor].filter(Boolean));
   const GSUB = { island: '과녁 연습 · 젤리 웨이브 · 강냉이 줍기', stairs: '타이밍 맞춰 끝까지 오르기', fish: '입질 읽고 챔질 · 도감', rlgl: '30인 생존 · 생존자가 풀 분배', kart: '선수 응원 · 1착 맞히기', pachi: '구슬 물리 · 추첨 · 피버', slot: '3릴 슬롯 · 세븐 3개 ×450' };
@@ -11587,7 +11608,7 @@ const SERVER = (() => {
   function addBot(i, name) {
     const pb = BOTPOOL.pop(); if (pb) { pb.name = name; tagTex(name, 'rgba(16,20,44,.72)', '#fff', 256, pb.nm.material.map); Object.assign(pb, { st: 'idle', t: rnd() * 3, ph: rnd() * 6, vy: 0, y: 0, act: null, actT: 0 }); const a = rnd() * Math.PI * 2, r = 4.6 + Math.sqrt(rnd()) * 28; pb.x = LBY.x + Math.cos(a) * r; pb.z = LBY.z + Math.sin(a) * r; pb.face = rnd() * 6; wpt(pb); pb.c.root.position.set(pb.x, 0, pb.z); pb.c.root.visible = true; crowdG.add(pb.c.root); CR.push(pb); return pb; }
     const id = CH_ORDER[(i + ((rnd() * 5) | 0)) % 5], tint = rnd() < .55 ? BPAL[(rnd() * BPAL.length) | 0] : null, pal = tint ? Object.assign({}, CH[id].pal, { body: tint, arm: tint }) : null, c = buildChar(id, pal);
-    c.root.traverse(o => { if (o.isMesh) { o.castShadow = false; if (o.material && o.material.color) { o.material = o.material.clone(); o.material.color.multiplyScalar(.74); } } }); c.root.scale.setScalar(.9); crowdG.add(c.root); if (rnd() < .6) decoBot(c, id);
+    c.root.traverse(o => { if (o.isMesh) { o.castShadow = false; if (o.material && o.material.color) { o.material = o.material.clone(); /* 예전엔 .74로 어둡게 했지만 밤 광장에선 너무 어두워 원래 색 그대로 */ } } }); c.root.scale.setScalar(.9); crowdG.add(c.root); if (rnd() < .6) decoBot(c, id);
     const nm = new T.Sprite(new T.SpriteMaterial({ map: tagTex(name, 'rgba(16,20,44,.72)', '#fff'), depthWrite: false, transparent: true })); nm.scale.set(1.3, .33, 1); nm.material.opacity = .62; nm.position.y = 2.05; nm.renderOrder = 9; c.root.add(nm); const grade = DONOR.randGrade(), don = DONOR.attach(c.root, grade, 2.7 / .9, 1 / .9, true);
     const b = { c, name, nm, grade, don, sp: 1.3 + rnd() * 1.1, st: 'idle', t: rnd() * 3, ph: rnd() * 6, vy: 0, y: 0, bub: null, bubT: 0, act: null, actT: 0 };
     const a = rnd() * Math.PI * 2, r = 4.6 + Math.sqrt(rnd()) * 28; b.x = LBY.x + Math.cos(a) * r; b.z = LBY.z + Math.sin(a) * r; b.face = rnd() * 6; wpt(b);
